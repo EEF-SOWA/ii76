@@ -1,0 +1,50 @@
+diff --git a/Scripts/cmake/APP.cmake b/Scripts/cmake/APP.cmake
+index 8850d07..f1b27a9 100644
+--- a/Scripts/cmake/APP.cmake
++++ b/Scripts/cmake/APP.cmake
+@@ -118,7 +118,7 @@ function(iplug_configure_app target project_name)
+       TARGET_DIRECTORY ${target}
+       PROPERTIES
+       LANGUAGE OBJCXX
+-      COMPILE_FLAGS "-Wno-deprecated-declarations -include ${IPLUG_DIR}/IPlugOBJCPrefix.pch"
++      COMPILE_FLAGS "-Wno-deprecated-declarations -include \"${IPLUG_DIR}/IPlugOBJCPrefix.pch\""
+     )
+   endif()
+ 
+diff --git a/Scripts/cmake/AUv3iOS.cmake b/Scripts/cmake/AUv3iOS.cmake
+index 23afa60..fc67e48 100644
+--- a/Scripts/cmake/AUv3iOS.cmake
++++ b/Scripts/cmake/AUv3iOS.cmake
+@@ -43,7 +43,7 @@ if(NOT TARGET iPlug2::AUv3iOS)
+   # Force-include ObjC prefix header to customize class names and avoid conflicts
+   # Note: Use $<COMPILE_LANGUAGE:> to avoid applying to Swift sources (Swift doesn't support -include)
+   target_compile_options(iPlug2::AUv3iOS INTERFACE
+-    "$<$<NOT:$<COMPILE_LANGUAGE:Swift>>:SHELL:-include ${IPLUG_DIR}/IPlugOBJCPrefix.pch>"
++    "$<$<NOT:$<COMPILE_LANGUAGE:Swift>>:SHELL:-include \"${IPLUG_DIR}/IPlugOBJCPrefix.pch\">"
+   )
+ 
+   # iOS-specific frameworks for AUv3
+diff --git a/Scripts/cmake/FindiPlug2.cmake b/Scripts/cmake/FindiPlug2.cmake
+index da6f596..68a578c 100644
+--- a/Scripts/cmake/FindiPlug2.cmake
++++ b/Scripts/cmake/FindiPlug2.cmake
+@@ -161,11 +161,15 @@ function(iplug_apply_objc_prefix_header target)
+   # The Xcode generator doesn't always properly map COMPILE_LANGUAGE:OBJCXX to
+   # OTHER_CPLUSPLUSFLAGS, so we apply to all C-family languages.
+   # The prefix header is guarded by #ifdef __OBJC__ so it's safe for C/C++ files.
++  # NOTE: IPLUG_DIR may contain spaces (e.g. project checked out under a path
++  # with spaces). SHELL: compile-option strings are re-split on whitespace by
++  # CMake, so the path must be quoted or it gets torn into multiple bogus
++  # tokens ("no such file or directory: 'LLM'" etc). Quote it explicitly.
+   target_compile_options(${target} PRIVATE
+-    "$<$<COMPILE_LANGUAGE:C>:SHELL:-include ${IPLUG_DIR}/IPlugOBJCPrefix.pch>"
+-    "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${IPLUG_DIR}/IPlugOBJCPrefix.pch>"
+-    "$<$<COMPILE_LANGUAGE:OBJC>:SHELL:-include ${IPLUG_DIR}/IPlugOBJCPrefix.pch>"
+-    "$<$<COMPILE_LANGUAGE:OBJCXX>:SHELL:-include ${IPLUG_DIR}/IPlugOBJCPrefix.pch>"
++    "$<$<COMPILE_LANGUAGE:C>:SHELL:-include \"${IPLUG_DIR}/IPlugOBJCPrefix.pch\">"
++    "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include \"${IPLUG_DIR}/IPlugOBJCPrefix.pch\">"
++    "$<$<COMPILE_LANGUAGE:OBJC>:SHELL:-include \"${IPLUG_DIR}/IPlugOBJCPrefix.pch\">"
++    "$<$<COMPILE_LANGUAGE:OBJCXX>:SHELL:-include \"${IPLUG_DIR}/IPlugOBJCPrefix.pch\">"
+   )
+ endfunction()
+ 

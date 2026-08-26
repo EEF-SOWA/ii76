@@ -1,0 +1,112 @@
+# 1176-style FET Compressor VST3 — 구현 로드맵
+
+> 근거 문서: `Engineering the 1176_ A Blueprint for a Circuit-Accurate VST3 Emulator on macOS.pdf`
+> 현재 상태: 코드 없음 (문서/기획 단계). 이 파일은 실행 가능한 단계별 계획이다.
+
+## 0. 전제 결정 사항 (착수 전 확정 필요)
+
+- **모델링 전략**: MNA 기반 WDF(최고 정확도, 고난도) 대신 **비헤이비어럴 모델**(Erick Tarr 'Hack Audio' 방식 + saturation curve)로 1차 착수. WDF는 Phase 5 이후 선택적 고도화 항목으로 분리.
+- **프레임워크**: ~~JUCE~~ → **iPlug2**로 전환 확정. VST3 SDK는 iPlug2가 서드파티로 벤더링하는 버전을 그대로 사용.
+- **타깃 포맷**: VST3 단독 우선 (AU/AAX는 iPlug2 프로젝트 템플릿 설정만 열어두고 뒤로 미룸).
+- **타깃 아키텍처**: Universal Binary (x86_64 + arm64) — Phase 1부터 Xcode/CMake 설정에 반영.
+- **하드웨어 리비전**: 1차 릴리스는 단일 리비전(Blackface/Rev E 특성, 상대적으로 선형)만 구현. Rev A(Bluestripe) 및 All-Buttons-In 왜곡 프로파일은 Phase 3에서 스위처블 옵션으로 추가.
+
+### 0.1 실시간 오디오 스레드 안전 원칙 (모든 Phase에 공통 적용)
+
+프로젝트 전반에서 아래 3대 원칙을 강제한다. 위반 시 크래클/팝/드롭아웃 직결이므로 코드 리뷰 체크리스트에 포함한다.
+
+1. **오디오 스레드 내 동적 할당 금지**: `new`/`malloc`/`std::vector::push_back` 등은 `OnReset()`(=`prepareToPlay` 대응)에서 사전 할당. `ProcessBlock()` 내부는 순수 연산만.
+2. **락(Mutex) 금지, atomic/lock-free만 사용**: GUI ↔ 오디오 스레드 파라미터 전달은 `std::atomic<float>`(단순 스칼라) 또는 lock-free 링버퍼(구조화된 메시지)로만 수행.
+3. **지퍼 노이즈 방지 스무딩 필수**: 모든 사용자 파라미터(Gain, Attack/Release 시정수, Ratio 전환 등)는 목표값을 즉시 대입하지 않고 1차 IIR 스무더(`α = 1 - exp(-1/(fs·t_smooth))`)로 샘플 단위 보간한다.
+
+→ Phase 1의 `StereoGainProcessor` 참조 구현이 이 3원칙의 기준 패턴이며, Phase 2 이후 모든 DSP 모듈(Attack/Release 계수, Ratio 전환, Mix 등)에 동일 패턴을 재사용한다.
+
+## Phase 1 — 프로젝트 골격 (iPlug2 + CMake/Xcode + VST3 SDK)
+
+**목표**: 빌드 가능한 스테레오 게인 플러그인 (지퍼 노이즈 없는 패스스루 + 게인)
+
+**상태: 대부분 완료 — 실제 VST3 바이너리 빌드/설치 확인됨 (2026-08-26)**
+
+- [x] iPlug2 저장소 clone (`iPlug2/`, shallow clone) — `Dependencies/IPlug/download-vst3-sdk.sh`로 VST3 SDK 확보
+- [x] `Examples/duplicate.py IPlugEffect EonGain EonAudio <path>`로 프로젝트 골격 생성 → `plugin/EonGain/`
+- [x] `config.h`: `PLUG_UNIQUE_ID 'Ee76'`, `PLUG_MFR_ID 'EonA'`, `PLUG_CHANNEL_IO "1-1 2-2"` 확정
+- [x] `EonGain.h`/`.cpp` + `StereoGainProcessor.hpp` 통합 완료:
+  - 파라미터: `kGain`(-96~+12dB) `InitGain(...)`
+  - DSP 코어(`StereoGainProcessor`)는 별도 헤더로 분리, atomic 파라미터 전달 + 1차 IIR 스무딩(지퍼 노이즈 방지) — 샘플 타입에 대해 템플릿화하여 `iplug::sample`(float/double 가변) 대응
+  - `OnReset()`→`prepare()`, `OnParamChange()`→`setGainDb()`, `ProcessBlock()`→`process()` 위임
+- [x] CMake(Ninja) 빌드 성공, `EonGain.vst3`가 `~/Library/Audio/Plug-Ins/VST3/`에 자동 설치됨
+- [x] **iPlug2 자체 버그 발견/패치**: `Scripts/cmake/{FindiPlug2,APP,AUv3iOS}.cmake`의 `-include ${IPLUG_DIR}/IPlugOBJCPrefix.pch` 플래그가 `SHELL:`/`COMPILE_FLAGS` 컨텍스트에서 따옴표 없이 넘어가, 경로에 공백이 있으면(`.../EON LLM wiki/...`) 토큰이 깨져 컴파일 실패 → 경로를 큰따옴표로 감싸도록 로컬 패치
+- [ ] **Universal Binary 미적용** — 현재 arm64 전용으로 빌드됨(`lipo -info` 확인). `CMAKE_OSX_ARCHITECTURES "x86_64;arm64"` 옵션을 CMake 설정에 추가하고 재빌드 필요
+- [ ] Steinberg `VST3PluginTestHost` 또는 실제 DAW(Logic 등)에 로드해 GUI 동작·게인 스무딩 청취 검증 (지금까지는 빌드 성공만 확인, 런타임 로드는 미검증)
+- [ ] Git 저장소 정리 — 주의: 현재 홈 디렉토리(`/Users/sungha`)가 git 루트로 잡혀 있어 `ii76` 전용 저장소가 아직 없음. 별도로 `ii76` 하위에 `git init` 필요 여부 결정
+- [ ] `.gitignore` 작성(`plugin/EonGain/build/`, `iPlug2/Dependencies/IPlug/VST3_SDK/` 등 대용량/서드파티 산출물 제외)
+
+**완료 기준**: DAW(Logic 등)에 로드되고, Gain 노브를 움직여도 지퍼 노이즈 없이 스무딩되며 오디오가 통과하는 바이너리 산출 — *빌드·자동설치까지 확인, DAW 로드 검증은 남음*
+
+## Phase 2 — 코어 DSP: 비헤이비어럴 1176 모델
+
+**목표**: 정확한 게인 리덕션 곡선 + 프로그램-디펜던트 어택/릴리즈
+
+- [ ] Envelope detector: 1차 저역통과 필터, `α = exp(-1 / (fs * tr))` 형태로 attack/release 계수 산출
+  - Attack 20µs–800µs, Release 50ms–1.1s, 노브 방향 반전(clockwise = faster) 반영
+- [ ] FET 게인 리덕션 요소를 전압 제어 가변 저항으로 모델링 → 비선형 전달 함수(soft-knee, saturation) 구현
+- [ ] Input 노브 = 실질적 임계값(내부 고정 레퍼런스 대비 드라이브), Output 노브 = 메이크업 게인으로 설계
+- [ ] Ratio별 내부 임계값 바이어스 변화 반영 (4:1 → 20:1로 갈수록 임계값 상승)
+- [ ] 단위 테스트: 사인파/임펄스 입력에 대한 GR 곡선, 어택/릴리즈 시간 상수 측정 스크립트 (Python offline 검증 or JUCE UnitTest)
+- [ ] THD 목표치(≤0.5% @ 1.1s release) 대비 스팟 체크
+
+**완료 기준**: 알려진 1176 스펙(어택/릴리즈 시간, GR 곡선)과 오차 허용범위 내 일치
+
+## Phase 3 — All-Buttons-In('British') 모드 + 리비전 스위치
+
+**목표**: 단순 5번째 비율이 아닌, 회로 전체 상태 전환 로직
+
+- [ ] 전용 상태머신 추가: `NormalMode` vs `AllButtonsInMode`
+- [ ] All-Buttons-In 진입 시:
+  - 유효 비율을 12:1~20:1 범위로 강제
+  - 바이어스 포인트 시프트를 모사하는 2차 비선형 스테이지 추가(고조파/IMD 증가, 저주파 왜곡 강조)
+  - 어택/릴리즈 시정수 변경 및 "reverse look-ahead" 유사 지연 특성 반영
+- [ ] Rev A("Bluestripe") vs Rev E("Blackface") 왜곡 프로파일 스위치 파라미터 추가 (선택적 saturation 커브 세트)
+- [ ] 참고용 오픈소스(ZeroComp, CCMkI) 아키텍처 리뷰 후 saturation/clipping 스테이지 보정
+
+**완료 기준**: All-Buttons-In 모드에서 50Hz 사인파에 대해 문서에 기술된 왜곡 증가 패턴 재현, 스펙트럴 분석으로 확인
+
+## Phase 4 — 모던 기능: Wet/Dry Mix + 레이턴시 보정
+
+**목표**: 패러렐 컴프레션 워크플로우 지원
+
+- [ ] 듀얼 패스 라우팅: dry 신호 분기 + wet 신호는 DSP 코어 통과
+- [ ] Mix 파라미터: 로그(비선형) 테이퍼 적용, `Output = Dry*(1-Mix) + Wet*Mix`
+- [ ] 레이턴시 계산 → `setLatencySamples()` / `restartComponent(kLatencyChanged)` 호출로 호스트에 정확히 보고
+- [ ] Input/Output 게인이 wet 경로에만 적용되도록 설계(UAD 방식 참고), 메이크업 게인이 GR을 보상하도록 로직 연결
+- [ ] (선택) 사이드체인 입력 추가 시 wet 경로 전용으로 라우팅
+
+**완료 기준**: Mix 노브를 0↔1로 움직여도 위상 어긋남(콤필터링) 없이 블렌드됨을 오실로스코프/상관관계 분석으로 확인
+
+## Phase 5 — macOS 플랫폼 특화 안정화
+
+**목표**: Apple Silicon에서 지터 없는 실시간 처리
+
+- [ ] 실시간 오디오 스레드에서 할당/락/블로킹 호출 제거 감사 (`ProcessBlock` 전체 리뷰, 0.1절 3대 원칙 준수 확인)
+- [ ] 파라미터 업데이트를 lock-free(atomic 또는 FIFO)로 전환 (미적용 파라미터 있는지 재점검)
+- [ ] (리스크 수용 시) `os_workgroup_join_self` 비공식 API를 통한 워크그룹 조인 프로토타입 — 실패 시 우아하게 스킵되도록 예외 처리
+- [ ] 전역/정적 상태 금지 재확인 (멀티 인스턴스 안전성)
+- [ ] Universal binary 빌드 검증 (Intel 전용 호스트에서 로드 테스트)
+
+**완료 기준**: 여러 인스턴스 동시 로드 + 고부하 상황에서 크래클/팝 없음 (Intel, Apple Silicon 각각 확인)
+
+## Phase 6 — 검증, 서명/공증, 배포
+
+- [ ] UAD 1176 등 상용 레퍼런스와의 A/B 청취 테스트, 스펙트럴 비교
+- [ ] Logic/Cubase/Ableton 등 주요 DAW 호스트 교차 테스트
+- [ ] Developer ID 서명 → zip → notarization 제출
+- [ ] `~/Library/Audio/Plug-Ins/VST3/` 설치 검증
+- [ ] 사용자 매뉴얼/프리셋 세트 작성
+
+---
+
+## 즉시 다음 액션 (Actionable Next Step)
+
+1. iPlug2 저장소 확보 방식 결정 (git submodule vs 로컬 clone) 및 `Dependencies/IPlug/Extras` 스크립트로 VST3 SDK 자동 설치
+2. 공유된 `IPlug2GainProcessor`(Plugin 클래스) + `StereoGainProcessor`(DSP 코어) 두 파일을 실제 프로젝트 구조로 배치 — 단, `IPlug2GainProcessor.h`의 `SetChannelConnections` 호출 제거 및 `kParamNames` 배열을 `inline`/삭제로 수정 필요 (ODR 위반·미존재 API, 별도 리뷰에서 지적함)
+3. Phase 1 프로젝트 골격 생성 요청 시 바로 착수 가능

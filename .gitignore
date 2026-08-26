@@ -1,0 +1,14 @@
+# 외부 프레임워크 — scripts/setup-iplug2.sh 로 재현. 통째로 커밋하지 않는다.
+/iPlug2/
+
+# CMake 빌드 산출물
+build/
+plugin/*/build/
+
+# macOS
+.DS_Store
+
+# 에디터
+.vscode/
+*.xcuserstate
+xcuserdata/
