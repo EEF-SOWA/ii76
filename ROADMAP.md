@@ -36,7 +36,7 @@
   - `OnReset()`→`prepare()`, `OnParamChange()`→`setGainDb()`, `ProcessBlock()`→`process()` 위임
 - [x] CMake(Ninja) 빌드 성공, `EonGain.vst3`가 `~/Library/Audio/Plug-Ins/VST3/`에 자동 설치됨
 - [x] **iPlug2 자체 버그 발견/패치**: `Scripts/cmake/{FindiPlug2,APP,AUv3iOS}.cmake`의 `-include ${IPLUG_DIR}/IPlugOBJCPrefix.pch` 플래그가 `SHELL:`/`COMPILE_FLAGS` 컨텍스트에서 따옴표 없이 넘어가, 경로에 공백이 있으면(`.../EON LLM wiki/...`) 토큰이 깨져 컴파일 실패 → 경로를 큰따옴표로 감싸도록 로컬 패치
-- [ ] **Universal Binary 미적용** — 현재 arm64 전용으로 빌드됨(`lipo -info` 확인). `CMAKE_OSX_ARCHITECTURES "x86_64;arm64"` 옵션을 CMake 설정에 추가하고 재빌드 필요
+- [x] **Universal Binary 적용 완료** — `CMakeLists.txt`에 `project()` 이전 `CMAKE_OSX_ARCHITECTURES "x86_64;arm64"` 기본값 추가, 별도 플래그 없이도 `lipo -info`로 x86_64+arm64 fat binary 확인됨
 - [ ] Steinberg `VST3PluginTestHost` 또는 실제 DAW(Logic 등)에 로드해 GUI 동작·게인 스무딩 청취 검증 (지금까지는 빌드 성공만 확인, 런타임 로드는 미검증)
 - [ ] Git 저장소 정리 — 주의: 현재 홈 디렉토리(`/Users/sungha`)가 git 루트로 잡혀 있어 `ii76` 전용 저장소가 아직 없음. 별도로 `ii76` 하위에 `git init` 필요 여부 결정
 - [ ] `.gitignore` 작성(`plugin/EonGain/build/`, `iPlug2/Dependencies/IPlug/VST3_SDK/` 등 대용량/서드파티 산출물 제외)
