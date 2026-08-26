@@ -1,6 +1,7 @@
 #include "Ee1176.h"
 #include "IPlug_include_in_plug_src.h"
 #include "IControls.h"
+#include <cmath>
 
 namespace
 {
@@ -14,6 +15,78 @@ constexpr double kReleaseFastSec = 0.05;
 
 double NormToAttackSec(double norm) { return kAttackSlowSec + (kAttackFastSec - kAttackSlowSec) * norm; }
 double NormToReleaseSec(double norm) { return kReleaseSlowSec + (kReleaseFastSec - kReleaseSlowSec) * norm; }
+
+// 실물 1176의 아날로그 GR(Gain Reduction) VU 미터를 흉내낸 커스텀 컨트롤.
+// ISender<1>를 통해 오디오 스레드의 GR(dB)을 메시지 스레드로 전달받아 바늘을 그린다.
+class GRMeterControl : public IControl
+{
+public:
+  explicit GRMeterControl(const IRECT& bounds)
+  : IControl(bounds)
+  {
+    mIgnoreMouse = true;
+  }
+
+  void OnMsgFromDelegate(int msgTag, int dataSize, const void* pData) override
+  {
+    if (msgTag == ISender<1>::kUpdateMessage && dataSize == static_cast<int>(sizeof(ISenderData<1, float>)))
+    {
+      const auto* pTyped = reinterpret_cast<const ISenderData<1, float>*>(pData);
+      mGrDb = pTyped->vals[0];
+      SetDirty(false);
+    }
+  }
+
+  void Draw(IGraphics& g) override
+  {
+    const IRECT r = mRECT;
+
+    // 크림색 미터 페이스
+    g.FillRoundRect(IColor(255, 226, 218, 196), r, 6.f);
+    g.DrawRoundRect(IColor(255, 20, 20, 20), r, 6.f, nullptr, 2.f);
+
+    g.DrawText(IText(11.f, IColor(255, 40, 40, 40), "Roboto-Regular", EAlign::Center), "GR", r.GetFromTop(16.f));
+
+    const float cx = r.MW();
+    const float cy = r.B - r.H() * 0.12f;
+    const float rOuter = r.W() * 0.42f;
+    const float rInner = r.W() * 0.34f;
+    const float rNeedle = r.W() * 0.40f;
+
+    // 스케일: -45deg(0dB, 정지) ~ +45deg(20dB 리덕션, 풀스윙)
+    constexpr float kMaxGrDb = 20.f;
+    constexpr float kMinAngle = -45.f;
+    constexpr float kMaxAngle = 45.f;
+
+    constexpr int kNumTicks = 6;
+    for (int i = 0; i < kNumTicks; i++)
+    {
+      const float t = static_cast<float>(i) / static_cast<float>(kNumTicks - 1);
+      const float angleDeg = kMinAngle + t * (kMaxAngle - kMinAngle);
+      const float rad = angleDeg * (static_cast<float>(M_PI) / 180.f);
+      const float x1 = cx + rInner * std::sin(rad);
+      const float y1 = cy - rInner * std::cos(rad);
+      const float x2 = cx + rOuter * std::sin(rad);
+      const float y2 = cy - rOuter * std::cos(rad);
+      g.DrawLine(IColor(255, 40, 40, 40), x1, y1, x2, y2, nullptr, 1.5f);
+    }
+
+    const float frac = Clip(mGrDb / kMaxGrDb, 0.f, 1.f);
+    const float needleAngleDeg = kMinAngle + frac * (kMaxAngle - kMinAngle);
+    const float needleRad = needleAngleDeg * (static_cast<float>(M_PI) / 180.f);
+    const float needleX = cx + rNeedle * std::sin(needleRad);
+    const float needleY = cy - rNeedle * std::cos(needleRad);
+    g.DrawLine(IColor(255, 30, 30, 30), cx, cy, needleX, needleY, nullptr, 2.f);
+    g.FillCircle(IColor(255, 30, 30, 30), cx, cy, 3.f);
+
+    char buf[16];
+    snprintf(buf, sizeof(buf), "-%.1f dB", static_cast<double>(mGrDb));
+    g.DrawText(IText(11.f, IColor(255, 60, 60, 60), "Roboto-Regular", EAlign::Center), buf, r.GetFromBottom(16.f));
+  }
+
+private:
+  float mGrDb = 0.f;
+};
 } // namespace
 
 Ee1176::Ee1176(const InstanceInfo& info)
@@ -21,9 +94,9 @@ Ee1176::Ee1176(const InstanceInfo& info)
 {
   GetParam(kParamInput)->InitGain("Input", 0.0, -20.0, 40.0, 0.1);
   GetParam(kParamOutput)->InitGain("Output", 0.0, -40.0, 20.0, 0.1);
-  GetParam(kAttack)->InitDouble("Attack", 0.5, 0.0, 1.0, 0.001, "");
-  GetParam(kRelease)->InitDouble("Release", 0.5, 0.0, 1.0, 0.001, "");
-  GetParam(kRatio)->InitEnum("Ratio", 0, {"4:1", "8:1", "12:1", "20:1"});
+  GetParam(kParamAttack)->InitDouble("Attack", 0.5, 0.0, 1.0, 0.001, "");
+  GetParam(kParamRelease)->InitDouble("Release", 0.5, 0.0, 1.0, 0.001, "");
+  GetParam(kParamRatio)->InitEnum("Ratio", 0, {"4:1", "8:1", "12:1", "20:1"});
 
 #if IPLUG_EDITOR // http://bit.ly/2S64BDd
   mMakeGraphicsFunc = [&]() {
@@ -32,26 +105,148 @@ Ee1176::Ee1176(const InstanceInfo& info)
 
   mLayoutFunc = [&](IGraphics* pGraphics) {
     pGraphics->AttachCornerResizer(EUIResizerMode::Scale, false);
-    pGraphics->AttachPanelBackground(COLOR_GRAY);
     pGraphics->LoadFont("Roboto-Regular", ROBOTO_FN);
+
     const IRECT bounds = pGraphics->GetBounds();
-    const IRECT innerBounds = bounds.GetPadded(-10.f);
-    const IRECT titleBounds = innerBounds.GetFromTop(40.f);
-    const IRECT versionBounds = innerBounds.GetFromTRHC(300, 20);
 
-    pGraphics->AttachControl(new ITextControl(titleBounds, "Ee1176", IText(36)));
+    // 브러시드 메탈 느낌의 어두운 세로 그라디언트 패널
+    pGraphics->AttachPanelBackground(IPattern::CreateLinearGradient(bounds, EDirection::Vertical,
+      {
+        {IColor(255, 40, 40, 43), 0.f},
+        {IColor(255, 20, 20, 22), 0.18f},
+        {IColor(255, 26, 26, 29), 0.55f},
+        {IColor(255, 15, 15, 17), 1.f}
+      }));
 
-    const IRECT knobRow = innerBounds.GetMidVPadded(90.f).GetVShifted(20.f);
-    const int nKnobs = 5;
-    for (int i = 0; i < nKnobs; i++)
-    {
-      const IRECT cell = knobRow.GetGridCell(0, i, 1, nKnobs);
-      pGraphics->AttachControl(new IVKnobControl(cell.GetCentredInside(90.f), kParamInput + i));
-    }
+    constexpr float earW = 44.f;
+    const IRECT leftEar = bounds.GetFromLeft(earW);
+    const IRECT rightEar = bounds.GetFromRight(earW);
+    const IRECT mainPanel = bounds.GetReducedFromLeft(earW).GetReducedFromRight(earW).GetPadded(-6.f);
 
-    WDL_String buildInfoStr;
-    GetBuildInfoStr(buildInfoStr, __DATE__, __TIME__);
-    pGraphics->AttachControl(new ITextControl(versionBounds, buildInfoStr.Get(), DEFAULT_TEXT.WithAlign(EAlign::Far)));
+    auto Column = [&](float f0, float f1) {
+      return IRECT(mainPanel.L + mainPanel.W() * f0, mainPanel.T, mainPanel.L + mainPanel.W() * f1, mainPanel.B);
+    };
+
+    const IRECT inputCol = Column(0.00f, 0.17f);
+    const IRECT outputCol = Column(0.17f, 0.34f);
+    const IRECT arCol = Column(0.34f, 0.49f);
+    const IRECT ratioCol = Column(0.49f, 0.62f);
+    const IRECT meterCol = Column(0.64f, 0.94f);
+
+    constexpr float kBigKnob = 100.f;
+    constexpr float kSmallKnob = 56.f;
+
+    const IRECT inputKnobR = inputCol.GetCentredInside(kBigKnob).GetVShifted(-6.f);
+    const IRECT outputKnobR = outputCol.GetCentredInside(kBigKnob).GetVShifted(-6.f);
+    const IRECT attackKnobR = arCol.GetFromTop(arCol.H() * 0.5f).GetCentredInside(kSmallKnob);
+    const IRECT releaseKnobR = arCol.GetFromBottom(arCol.H() * 0.5f).GetCentredInside(kSmallKnob);
+    const IRECT ratioSwitchR = ratioCol.GetCentredInside(ratioCol.W() * 0.62f, ratioCol.H() * 0.7f);
+    const IRECT meterR = meterCol.GetCentredInside(meterCol.W() * 0.95f, meterCol.H() * 0.78f);
+
+    // 정적 장식(랙 이어, 노브 눈금, 라벨, 브랜드 명판) — 한 번만 계산해 캡처하고
+    // ILambdaControl로 매 프레임 그린다. 실물 하드웨어의 브러시드 메탈 패널 느낌.
+    auto backgroundDraw = [=](ILambdaControl* /*pCaller*/, IGraphics& g, IRECT& r) {
+      auto drawEar = [&](const IRECT& ear) {
+        g.FillRect(IColor(255, 56, 56, 59), ear);
+        g.DrawLine(IColor(255, 8, 8, 8), ear.R, ear.T, ear.R, ear.B);
+        const float cx = ear.MW();
+        g.FillCircle(IColor(255, 18, 18, 18), cx, ear.T + 24.f, 6.f);
+        g.FillCircle(IColor(255, 18, 18, 18), cx, ear.B - 24.f, 6.f);
+        g.FillCircle(IColor(255, 90, 90, 93), cx, ear.T + 24.f, 2.f);
+        g.FillCircle(IColor(255, 90, 90, 93), cx, ear.B - 24.f, 2.f);
+      };
+      drawEar(leftEar);
+      drawEar(rightEar);
+
+      auto drawTicks = [&](const IRECT& knobR, int nTicks) {
+        const float cx = knobR.MW();
+        const float cy = knobR.MH();
+        const float rOuter = knobR.W() * 0.64f;
+        const float rInner = knobR.W() * 0.54f;
+        for (int i = 0; i < nTicks; i++)
+        {
+          const float t = static_cast<float>(i) / static_cast<float>(nTicks - 1);
+          const float angleDeg = -135.f + t * 270.f;
+          const float rad = angleDeg * (static_cast<float>(M_PI) / 180.f);
+          const float x1 = cx + rInner * std::sin(rad);
+          const float y1 = cy - rInner * std::cos(rad);
+          const float x2 = cx + rOuter * std::sin(rad);
+          const float y2 = cy - rOuter * std::cos(rad);
+          g.DrawLine(IColor(255, 150, 150, 155), x1, y1, x2, y2, nullptr, 1.5f);
+        }
+      };
+      drawTicks(inputKnobR, 11);
+      drawTicks(outputKnobR, 11);
+      drawTicks(attackKnobR, 8);
+      drawTicks(releaseKnobR, 8);
+
+      const IText label(12.f, IColor(255, 195, 195, 198), "Roboto-Regular", EAlign::Center);
+      g.DrawText(label, "INPUT", inputKnobR.GetVShifted(inputKnobR.H() * 0.5f + 16.f));
+      g.DrawText(label, "OUTPUT", outputKnobR.GetVShifted(outputKnobR.H() * 0.5f + 16.f));
+      g.DrawText(label.WithSize(10.f), "ATTACK", attackKnobR.GetVShifted(attackKnobR.H() * 0.5f + 11.f));
+      g.DrawText(label.WithSize(10.f), "RELEASE", releaseKnobR.GetVShifted(releaseKnobR.H() * 0.5f + 11.f));
+      g.DrawText(label.WithSize(10.f), "RATIO", ratioSwitchR.GetVShifted(-(ratioSwitchR.H() * 0.5f + 14.f)));
+
+      const IText brand(22.f, IColor(255, 228, 228, 230), "Roboto-Regular", EAlign::Near);
+      g.DrawText(brand, "Ee1176", r.GetFromBottom(30.f).GetReducedFromLeft(r.W() * 0.02f));
+      const IText brandSub(10.f, IColor(255, 150, 150, 154), "Roboto-Regular", EAlign::Near);
+      g.DrawText(brandSub, "LIMITING AMPLIFIER", r.GetFromBottom(14.f).GetReducedFromLeft(r.W() * 0.02f + 92.f));
+      const IText mfr(12.f, IColor(255, 180, 180, 184), "Roboto-Regular", EAlign::Far);
+      g.DrawText(mfr, "EON AUDIO", r.GetFromBottom(22.f).GetReducedFromRight(r.W() * 0.02f));
+
+      WDL_String buildInfoStr;
+      GetBuildInfoStr(buildInfoStr, __DATE__, __TIME__);
+      g.DrawText(IText(9.f, IColor(255, 120, 120, 124), "Roboto-Regular", EAlign::Far), buildInfoStr.Get(),
+                 r.GetFromTRHC(260.f, 14.f));
+    };
+    pGraphics->AttachControl(new ILambdaControl(bounds, backgroundDraw, 0, false, false, kNoParameter, true));
+
+    // 다크 메탈 톤의 IVStyle — 노브/스위치 공통
+    const IVColorSpec metalColors {
+      IColor(255, 15, 15, 16),   // kBG
+      IColor(255, 48, 48, 51),   // kFG (노브 바디)
+      IColor(255, 232, 232, 235),// kPR (포인터/눌림)
+      IColor(255, 8, 8, 9),      // kFR (프레임)
+      IColor(255, 255, 255, 255),// kHL (하이라이트)
+      IColor(100, 0, 0, 0),      // kSH (그림자)
+      IColor(255, 214, 160, 70), // kX1 (래시오 버튼 눌림 색 - 앰버)
+      IColor(255, 90, 90, 93),   // kX2
+      IColor(255, 60, 60, 63)    // kX3
+    };
+    const IVStyle knobStyle = IVStyle()
+      .WithColors(metalColors)
+      .WithShowLabel(false)
+      .WithShowValue(false)
+      .WithDrawShadows(true)
+      .WithFrameThickness(1.5f);
+
+    pGraphics->AttachControl(new IVKnobControl(inputKnobR, kParamInput, "", knobStyle));
+    pGraphics->AttachControl(new IVKnobControl(outputKnobR, kParamOutput, "", knobStyle));
+    pGraphics->AttachControl(new IVKnobControl(attackKnobR, kParamAttack, "", knobStyle));
+    pGraphics->AttachControl(new IVKnobControl(releaseKnobR, kParamRelease, "", knobStyle));
+
+    const IVStyle ratioStyle = IVStyle()
+      .WithColors(IVColorSpec{
+        IColor(255, 15, 15, 16),
+        IColor(255, 40, 40, 43),
+        IColor(255, 214, 160, 70), // 눌림 = 앰버
+        IColor(255, 8, 8, 9),
+        IColor(255, 255, 255, 255),
+        IColor(100, 0, 0, 0),
+        IColor(255, 214, 160, 70),
+        IColor(255, 90, 90, 93),
+        IColor(255, 60, 60, 63)
+      })
+      .WithShowLabel(false)
+      .WithLabelText(IText(10.f, IColor(255, 200, 200, 200)))
+      .WithValueText(IText(11.f, IColor(255, 225, 225, 228)))
+      .WithFrameThickness(1.f)
+      .WithRoundness(0.15f);
+
+    pGraphics->AttachControl(new IVTabSwitchControl(ratioSwitchR, kParamRatio,
+      {"4:1", "8:1", "12:1", "20:1"}, "", ratioStyle, EVShape::Rectangle, EDirection::Vertical));
+
+    pGraphics->AttachControl(new GRMeterControl(meterR), kCtrlTagGRMeter);
   };
 #endif
 }
@@ -75,18 +270,23 @@ void Ee1176::OnParamChange(int paramIdx)
     case kParamOutput:
       mCompressor.setOutputDb(static_cast<float>(GetParam(kParamOutput)->Value()));
       break;
-    case kAttack:
-      mCompressor.setAttackSec(static_cast<float>(NormToAttackSec(GetParam(kAttack)->Value())));
+    case kParamAttack:
+      mCompressor.setAttackSec(static_cast<float>(NormToAttackSec(GetParam(kParamAttack)->Value())));
       break;
-    case kRelease:
-      mCompressor.setReleaseSec(static_cast<float>(NormToReleaseSec(GetParam(kRelease)->Value())));
+    case kParamRelease:
+      mCompressor.setReleaseSec(static_cast<float>(NormToReleaseSec(GetParam(kParamRelease)->Value())));
       break;
-    case kRatio:
-      mCompressor.setRatio(static_cast<CompRatio>(GetParam(kRatio)->Int()));
+    case kParamRatio:
+      mCompressor.setRatio(static_cast<CompRatio>(GetParam(kParamRatio)->Int()));
       break;
     default:
       break;
   }
+}
+
+void Ee1176::OnIdle()
+{
+  mGRSender.TransmitData(*this);
 }
 
 void Ee1176::ProcessBlock(sample** inputs, sample** outputs, int nFrames)
@@ -105,5 +305,9 @@ void Ee1176::ProcessBlock(sample** inputs, sample** outputs, int nFrames)
 
   // DSP 코어에 위임: 오디오 스레드 내 할당/락 없이 FET 게인 리덕션 적용
   mCompressor.process(outputs, static_cast<size_t>(numOutputs), static_cast<size_t>(nFrames));
+
+  // GR 미터 값을 UI로 전달 (lock-free 큐, OnIdle()에서 메시지 스레드로 전송)
+  ISenderData<1> grData(kCtrlTagGRMeter, {mCompressor.getGainReductionDb()});
+  mGRSender.PushData(grData);
 }
 #endif

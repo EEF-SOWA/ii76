@@ -1,6 +1,7 @@
 #pragma once
 
 #include "IPlug_include_in_plug_hdr.h"
+#include "ISender.h"
 #include "FET1176Processor.hpp"
 
 const int kNumPresets = 1;
@@ -9,10 +10,16 @@ enum EParams
 {
   kParamInput = 0,
   kParamOutput,
-  kAttack,   // 0(=800us, 가장 느림/포지션1) .. 1(=20us, 가장 빠름/포지션7). 실물 노브처럼 시계방향=빠름
-  kRelease,  // 0(=1.1s, 가장 느림) .. 1(=50ms, 가장 빠름)
-  kRatio,    // 4:1 / 8:1 / 12:1 / 20:1
+  kParamAttack,   // 0(=800us, 가장 느림) .. 1(=20us, 가장 빠름). 시계방향=빠름과 자연스럽게 일치
+  kParamRelease,  // 0(=1.1s, 가장 느림) .. 1(=50ms, 가장 빠름)
+  kParamRatio,    // 4:1 / 8:1 / 12:1 / 20:1
   kNumParams
+};
+
+enum EControlTags
+{
+  kCtrlTagGRMeter = 0,
+  kNumCtrlTags
 };
 
 using namespace iplug;
@@ -27,8 +34,10 @@ public:
   void ProcessBlock(sample** inputs, sample** outputs, int nFrames) override;
   void OnReset() override;
   void OnParamChange(int paramIdx) override;
+  void OnIdle() override;
 
 private:
   FET1176Processor mCompressor;
+  ISender<1> mGRSender;
 #endif
 };
