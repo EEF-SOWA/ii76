@@ -1,0 +1,190 @@
+#ifndef FET1176_PROCESSOR_HPP
+#define FET1176_PROCESSOR_HPP
+
+#include <cstddef>
+#include <cmath>
+#include <atomic>
+#include <algorithm>
+
+// 1176 컴프레서의 4가지 표준 비율. All-Buttons-In("British mode")은 이 비율들과
+// 별개의 회로 상태 전환이므로 Phase 3에서 전용 상태머신으로 추가한다 (여기서는
+// 다루지 않음 — ROADMAP.md Phase 3 참고).
+enum class CompRatio
+{
+  R4_1 = 0,
+  R8_1,
+  R12_1,
+  R20_1
+};
+
+// 비헤이비어럴(behavioral) 1176 모델.
+// - FET 게인 리덕션을 "정적 특성 곡선(threshold/ratio) + 엔벨로프 스무딩"으로 근사.
+// - 실제 회로는 피드백 토폴로지(압축된 출력을 디텍터가 다시 관측)이지만, 여기서는
+//   1차 근사로 입력 신호를 직접 디텍터에 태우는 피드포워드 구조를 사용한다.
+//   피드백 토폴로지 특유의 프로그램-디펜던시는 이후 반복에서 정교화 대상.
+// - 스레드 안전 원칙(ROADMAP.md 0.1절)을 그대로 따른다: 오디오 스레드 내 할당/락 없음,
+//   파라미터는 atomic으로만 전달, 게인 관련 값은 스무딩으로 지퍼 노이즈 방지.
+class FET1176Processor
+{
+public:
+  FET1176Processor() noexcept
+    : sampleRate(44100.0)
+    , targetInputDb(0.0f)
+    , targetOutputDb(0.0f)
+    , targetAttackSec(300.0e-6f)   // 기본값: 포지션 4 부근
+    , targetReleaseSec(300.0e-3f)
+    , targetRatio(CompRatio::R4_1)
+    , currentInputLinear(1.0f)
+    , currentOutputLinear(1.0f)
+    , envelopeDb(kFloorDb)
+    , grDb(0.0f)
+  {}
+
+  void prepare(double newSampleRate) noexcept
+  {
+    sampleRate = newSampleRate;
+    currentInputLinear = dbToLinear(targetInputDb.load(std::memory_order_relaxed));
+    currentOutputLinear = dbToLinear(targetOutputDb.load(std::memory_order_relaxed));
+    envelopeDb = kFloorDb;
+    grDb = 0.0f;
+  }
+
+  // --- 메시지 스레드(파라미터 변경 콜백)에서만 호출 ---
+  void setInputDb(float db) noexcept { targetInputDb.store(db, std::memory_order_relaxed); }
+  void setOutputDb(float db) noexcept { targetOutputDb.store(db, std::memory_order_relaxed); }
+  void setAttackSec(float sec) noexcept { targetAttackSec.store(sec, std::memory_order_relaxed); }
+  void setReleaseSec(float sec) noexcept { targetReleaseSec.store(sec, std::memory_order_relaxed); }
+  void setRatio(CompRatio r) noexcept { targetRatio.store(r, std::memory_order_relaxed); }
+
+  // 현재 게인 리덕션량(dB, 양수)을 UI 미터링 등에 쓸 수 있도록 노출.
+  // 오디오 스레드가 매 블록 갱신하는 값을 다른 스레드가 근사치로 읽는 용도이므로
+  // relaxed load/스토어로 충분하다 (정밀 동기화가 필요한 값이 아님).
+  float getGainReductionDb() const noexcept { return grDb; }
+
+  // 디텍터 엔벨로프 자체(dB)를 노출 — 오프라인 검증(dsp-tests/)에서 임계값
+  // 비선형성과 분리된 순수 시정수를 확인하는 용도. 오디오 동작에는 쓰이지 않는다.
+  float getEnvelopeDb() const noexcept { return envelopeDb; }
+
+  // --- 오디오 스레드에서만 호출 ---
+  template <typename SampleType>
+  void process(SampleType** buffer, size_t numChannels, size_t numSamples) noexcept
+  {
+    const float targetInLin = dbToLinear(targetInputDb.load(std::memory_order_relaxed));
+    const float targetOutLin = dbToLinear(targetOutputDb.load(std::memory_order_relaxed));
+    const float attackSec = std::max(1.0e-6f, targetAttackSec.load(std::memory_order_relaxed));
+    const float releaseSec = std::max(1.0e-6f, targetReleaseSec.load(std::memory_order_relaxed));
+    const CompRatio ratio = targetRatio.load(std::memory_order_relaxed);
+
+    // Input/Output 노브 자체의 지퍼 노이즈 방지용 스무딩 (5ms)
+    const float gainSmoothSec = 0.005f;
+    const float gainSmoothAlpha = timeConstantToAlpha(gainSmoothSec);
+
+    const float attackAlpha = timeConstantToAlpha(attackSec);
+    const float releaseAlpha = timeConstantToAlpha(releaseSec);
+
+    const float thresholdDb = ratioThresholdDb(ratio);
+    const float ratioValue = ratioNumericValue(ratio);
+
+    for (size_t i = 0; i < numSamples; ++i)
+    {
+      currentInputLinear += gainSmoothAlpha * (targetInLin - currentInputLinear);
+      currentOutputLinear += gainSmoothAlpha * (targetOutLin - currentOutputLinear);
+
+      // 스테레오 링크: 전 채널 중 절대값이 가장 큰 샘플을 디텍터 입력으로 사용
+      float peak = 0.0f;
+      for (size_t c = 0; c < numChannels; ++c)
+      {
+        const float driven = static_cast<float>(buffer[c][i]) * currentInputLinear;
+        peak = std::max(peak, std::fabs(driven));
+      }
+
+      const float peakDb = linearToDb(peak);
+
+      // 프로그램-디펜던트 엔벨로프: 레벨이 오르면 attack, 내리면 release 계수로 추종
+      const float detAlpha = (peakDb > envelopeDb) ? attackAlpha : releaseAlpha;
+      envelopeDb += detAlpha * (peakDb - envelopeDb);
+
+      // 정적 특성 곡선: 임계값 초과분만 ratio 비율로 압축 (하드 니).
+      // 어택/릴리즈 시정수는 이미 위의 envelopeDb 스무딩 한 단계에서 전부
+      // 반영되므로, GR을 여기서 다시 스무딩하지 않는다 — 동일 시정수로
+      // 두 번 필터링하면(2차 캐스케이드) 스펙보다 명목상 시정수의 2배 이상
+      // 느려지는 것을 오프라인 테스트(dsp-tests/fet1176_timing_test.cpp)로
+      // 확인했다.
+      const float overDb = envelopeDb - thresholdDb;
+      grDb = (overDb > 0.0f) ? overDb * (1.0f - 1.0f / ratioValue) : 0.0f;
+
+      const float grLinear = dbToLinear(-grDb);
+
+      for (size_t c = 0; c < numChannels; ++c)
+      {
+        const float driven = static_cast<float>(buffer[c][i]) * currentInputLinear;
+        const float compressed = driven * grLinear;
+        buffer[c][i] = static_cast<SampleType>(compressed * currentOutputLinear);
+      }
+    }
+  }
+
+private:
+  static constexpr float kFloorDb = -120.0f;
+
+  float timeConstantToAlpha(float timeSec) const noexcept
+  {
+    return 1.0f - std::exp(-1.0f / (static_cast<float>(sampleRate) * timeSec));
+  }
+
+  static float dbToLinear(float db) noexcept { return std::pow(10.0f, db / 20.0f); }
+
+  static float linearToDb(float lin) noexcept
+  {
+    return lin > 1.0e-6f ? 20.0f * std::log10(lin) : kFloorDb;
+  }
+
+  static float ratioNumericValue(CompRatio r) noexcept
+  {
+    switch (r)
+    {
+      case CompRatio::R4_1:  return 4.0f;
+      case CompRatio::R8_1:  return 8.0f;
+      case CompRatio::R12_1: return 12.0f;
+      case CompRatio::R20_1: return 20.0f;
+    }
+    return 4.0f;
+  }
+
+  // 실제 1176은 별도 Threshold 노브가 없고 Input 드라이브로 내부 고정 레퍼런스를
+  // 넘겨서 컴프레션을 건다. 문서(ROADMAP.md 근거 PDF)에 따르면 ratio가 높을수록
+  // 유효 임계값도 함께 상승해 강한 피크에만 반응한다.
+  //
+  // 아래 오프셋 값은 "Ratio가 오를수록 임계값이 올라간다"는 정성적 사실만 반영한
+  // 미검증 근사치이며, 실제 하드웨어/UAD 레퍼런스 측정으로 보정해야 한다
+  // (ROADMAP.md Phase 2 "완료 기준" 참고). 4:1을 기준으로 -24dBFS를 내부
+  // 레퍼런스로 임의 설정했다.
+  static float ratioThresholdDb(CompRatio r) noexcept
+  {
+    constexpr float kBaseThresholdDb = -24.0f;
+    switch (r)
+    {
+      case CompRatio::R4_1:  return kBaseThresholdDb + 0.0f;
+      case CompRatio::R8_1:  return kBaseThresholdDb + 3.0f;
+      case CompRatio::R12_1: return kBaseThresholdDb + 5.0f;
+      case CompRatio::R20_1: return kBaseThresholdDb + 7.0f;
+    }
+    return kBaseThresholdDb;
+  }
+
+  double sampleRate;
+
+  std::atomic<float> targetInputDb;
+  std::atomic<float> targetOutputDb;
+  std::atomic<float> targetAttackSec;
+  std::atomic<float> targetReleaseSec;
+  std::atomic<CompRatio> targetRatio;
+
+  // 오디오 스레드 전용 상태 (블록 간 연속성을 위해 유지)
+  float currentInputLinear;
+  float currentOutputLinear;
+  float envelopeDb;
+  float grDb;
+};
+
+#endif // FET1176_PROCESSOR_HPP

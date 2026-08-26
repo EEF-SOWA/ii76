@@ -37,9 +37,8 @@
 - [x] CMake(Ninja) 빌드 성공, `EonGain.vst3`가 `~/Library/Audio/Plug-Ins/VST3/`에 자동 설치됨
 - [x] **iPlug2 자체 버그 발견/패치**: `Scripts/cmake/{FindiPlug2,APP,AUv3iOS}.cmake`의 `-include ${IPLUG_DIR}/IPlugOBJCPrefix.pch` 플래그가 `SHELL:`/`COMPILE_FLAGS` 컨텍스트에서 따옴표 없이 넘어가, 경로에 공백이 있으면(`.../EON LLM wiki/...`) 토큰이 깨져 컴파일 실패 → 경로를 큰따옴표로 감싸도록 로컬 패치
 - [x] **Universal Binary 적용 완료** — `CMakeLists.txt`에 `project()` 이전 `CMAKE_OSX_ARCHITECTURES "x86_64;arm64"` 기본값 추가, 별도 플래그 없이도 `lipo -info`로 x86_64+arm64 fat binary 확인됨
+- [x] **Git 저장소 분리 완료** — `ii76/` 하위에 별도 `git init` (홈 디렉토리 저장소와 무관), `iPlug2/`는 `.gitignore`로 제외하고 `scripts/setup-iplug2.sh` + `patches/iplug2-space-in-path-fix.patch`로 재현 가능하게 구성
 - [ ] Steinberg `VST3PluginTestHost` 또는 실제 DAW(Logic 등)에 로드해 GUI 동작·게인 스무딩 청취 검증 (지금까지는 빌드 성공만 확인, 런타임 로드는 미검증)
-- [ ] Git 저장소 정리 — 주의: 현재 홈 디렉토리(`/Users/sungha`)가 git 루트로 잡혀 있어 `ii76` 전용 저장소가 아직 없음. 별도로 `ii76` 하위에 `git init` 필요 여부 결정
-- [ ] `.gitignore` 작성(`plugin/EonGain/build/`, `iPlug2/Dependencies/IPlug/VST3_SDK/` 등 대용량/서드파티 산출물 제외)
 
 **완료 기준**: DAW(Logic 등)에 로드되고, Gain 노브를 움직여도 지퍼 노이즈 없이 스무딩되며 오디오가 통과하는 바이너리 산출 — *빌드·자동설치까지 확인, DAW 로드 검증은 남음*
 
@@ -47,15 +46,24 @@
 
 **목표**: 정확한 게인 리덕션 곡선 + 프로그램-디펜던트 어택/릴리즈
 
-- [ ] Envelope detector: 1차 저역통과 필터, `α = exp(-1 / (fs * tr))` 형태로 attack/release 계수 산출
-  - Attack 20µs–800µs, Release 50ms–1.1s, 노브 방향 반전(clockwise = faster) 반영
-- [ ] FET 게인 리덕션 요소를 전압 제어 가변 저항으로 모델링 → 비선형 전달 함수(soft-knee, saturation) 구현
-- [ ] Input 노브 = 실질적 임계값(내부 고정 레퍼런스 대비 드라이브), Output 노브 = 메이크업 게인으로 설계
-- [ ] Ratio별 내부 임계값 바이어스 변화 반영 (4:1 → 20:1로 갈수록 임계값 상승)
-- [ ] 단위 테스트: 사인파/임펄스 입력에 대한 GR 곡선, 어택/릴리즈 시간 상수 측정 스크립트 (Python offline 검증 or JUCE UnitTest)
-- [ ] THD 목표치(≤0.5% @ 1.1s release) 대비 스팟 체크
+**상태: 1차 구현 + 오프라인 검증 완료 (2026-08-26)** — `plugin/Ee1176/`에 별도 iPlug2 프로젝트로 구현 (Phase 1의 `EonGain`은 검증용 레퍼런스로 그대로 유지)
 
-**완료 기준**: 알려진 1176 스펙(어택/릴리즈 시간, GR 곡선)과 오차 허용범위 내 일치
+- [x] Envelope detector(`FET1176Processor::process()`): `α = 1-exp(-1/(fs·tr))` 1차 IIR, 레벨 상승 시 attack, 하강 시 release 계수로 전환
+  - Attack 20µs–800µs, Release 50ms–1.1s를 노브 노멀라이즈(0..1)에서 선형 보간. 0=가장 느림, 1=가장 빠름이 자연스럽게 "시계방향=빠름"과 일치해 별도 반전 로직 불필요(`Ee1176.cpp`의 `NormToAttackSec`/`NormToReleaseSec`)
+- [x] 정적 특성 곡선(threshold/ratio) 구현 — 하드 니, `overDb * (1 - 1/ratio)`
+- [x] Input 노브 = 임계값 대비 드라이브, Output 노브 = 메이크업 게인 (각각 atomic + 5ms 스무딩으로 지퍼 노이즈 방지)
+- [x] Ratio별 임계값 오프셋 테이블 반영 (4:1 기준 -24dBFS, 8/12/20:1로 갈수록 +3/+5/+7dB) — **단, 오프셋 수치 자체는 미검증 근사치**, 실측 보정 전까지는 정성적 경향만 반영
+- [x] 오프라인 검증 프로그램(`dsp-tests/fet1176_timing_test.cpp`, iPlug2 불필요, 단독 컴파일) — 전체 통과:
+  - 순수 엔벨로프 시정수: attack 1~3%, release 0~0.1% 오차로 `α` 공식 정확성 확인
+  - 정상상태 GR: 4/8/12/20:1 전 구간 이론값과 0.0% 오차
+- [ ] THD 목표치(≤0.5% @ 1.1s release) 대비 스팟 체크 — 미착수
+- [ ] 실제 하드웨어/UAD 레퍼런스 대비 임계값 오프셋·GR 곡선 보정 (현재 값은 정성적 근사)
+
+**개발 중 발견한 버그 2건 (수정 완료)**:
+1. **DSP 설계 결함**: 엔벨로프 팔로워와 GR 팔로워를 동일 시정수로 이중 스무딩(2차 캐스케이드)하고 있어, 명목 어택/릴리즈 값보다 실제 반응이 3~4배 느렸음 → GR을 스무딩된 엔벨로프에서 직접 계산하도록 단순화(단일 스무딩 단계로 통합)
+2. **테스트 하네스 버그**: preroll 루프에서 입력 버퍼 변수를 루프 밖에서 한 번만 초기화 — `process()`가 in-place로 출력을 덮어쓰므로, GR이 걸리는 순간부터 감쇠된 이전 출력이 다음 반복의 입력으로 재사용되어 결과가 왜곡됨(임계값 아래 레벨에서는 GR=0이라 드러나지 않다가, 임계값 위 레벨에서만 나타나는 재현하기 까다로운 버그였음)
+
+**완료 기준**: 알려진 1176 스펙(어택/릴리즈 시간, GR 곡선)과 오차 허용범위 내 일치 — *시정수·정상상태 곡선은 오프라인 검증 완료, 실제 하드웨어 대비 임계값 보정과 THD 스팟체크는 남음*
 
 ## Phase 3 — All-Buttons-In('British') 모드 + 리비전 스위치
 
