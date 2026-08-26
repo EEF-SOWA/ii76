@@ -18,7 +18,8 @@ enum class CompRatio
 };
 
 // 비헤이비어럴(behavioral) 1176 모델.
-// - FET 게인 리덕션을 "정적 특성 곡선(threshold/ratio) + 엔벨로프 스무딩"으로 근사.
+// - FET 게인 리덕션을 "정적 특성 곡선(threshold/ratio) + 엔벨로프 스무딩"으로 근사하고,
+//   GR 크기에 비례해 tanh 새츄레이션을 블렌드하는 것으로 FET 비선형성을 흉내낸다.
 // - 실제 회로는 피드백 토폴로지(압축된 출력을 디텍터가 다시 관측)이지만, 여기서는
 //   1차 근사로 입력 신호를 직접 디텍터에 태우는 피드포워드 구조를 사용한다.
 //   피드백 토폴로지 특유의 프로그램-디펜던시는 이후 반복에서 정교화 대상.
@@ -88,11 +89,12 @@ public:
     // All-Buttons-In("British mode"): 4개 비율 버튼을 동시에 누른 상태를 모사.
     // 실제 회로는 바이어스 포인트 전체가 재구성되며 유효 비율이 12:1~20:1 사이
     // 불안정한 값으로 튀는데, 여기서는 1차 근사로 (1) 유효 비율을 고정값으로
-    // 올리고 (2) 임계값을 낮춰 더 쉽게 걸리게 하고 (3) 압축 후 soft clip으로
-    // 배음 증가를 흉내낸다 — 정교한 회로 모델링은 ROADMAP.md Phase 3 몫이다.
+    // 올리고 (2) 임계값을 낮춰 더 쉽게 걸리게 한다 — 정교한 회로 모델링은
+    // ROADMAP.md Phase 3 몫이다. 배음 증가는 아래 FET saturation 스테이지에서
+    // "항상 최소 이만큼은 섞는다"는 형태로 함께 처리한다.
     constexpr float kAllButtonsRatio = 16.0f;
     constexpr float kAllButtonsThresholdDropDb = 6.0f;
-    constexpr float kAllButtonsDrive = 1.8f;
+    constexpr float kAllButtonsExtraSaturationMix = 0.6f;
 
     const float thresholdDb = allButtonsIn
       ? ratioThresholdDb(ratio) - kAllButtonsThresholdDropDb
@@ -129,19 +131,29 @@ public:
 
       const float grLinear = dbToLinear(-grDb);
 
+      // FET 비선형 전달함수 근사: 실제 FET는 게인 리덕션 스테이지에서 전압
+      // 제어 가변 저항으로 동작하는데, 이 저항 변화 자체가 비선형이라
+      // 압축이 걸릴수록(=FET가 더 크게 저항을 바꿀수록) 배음이 늘어난다.
+      // GR이 0dB면 사실상 클린(mix=0)이고, GR이 커질수록 saturate()와의
+      // 블렌드 비중이 늘어나 THD가 함께 증가한다 — THD 스팟 체크
+      // (dsp-tests/fet1176_thd_test.cpp)에서 이 스테이지가 없으면 정상 모드
+      // THD가 사실상 0%로 나온다는 걸 확인한 뒤 추가했다. All-Buttons-In은
+      // 회로 전체 재구성으로 GR과 무관하게 항상 왜곡이 실리므로 최소 블렌드
+      // 비중을 더한다. 곡선 자체는 실측 보정 전 정성적 근사.
+      constexpr float kFetSaturationDrive = 2.5f;
+      constexpr float kFetSaturationGrDbForFullMix = 20.0f;
+      float saturationMix = std::min(grDb / kFetSaturationGrDbForFullMix, 1.0f);
+      if (allButtonsIn)
+        saturationMix = std::min(saturationMix + kAllButtonsExtraSaturationMix, 1.0f);
+
       for (size_t c = 0; c < numChannels; ++c)
       {
         const float driven = static_cast<float>(buffer[c][i]) * currentInputLinear;
-        float compressed = driven * grLinear;
+        const float compressed = driven * grLinear;
+        const float saturated = std::tanh(compressed * kFetSaturationDrive) / std::tanh(kFetSaturationDrive);
+        const float shaped = compressed + saturationMix * (saturated - compressed);
 
-        if (allButtonsIn)
-        {
-          // 정규화된 tanh soft clip: 레벨을 과하게 밀어올리지 않으면서
-          // 배음(고조파)만 추가해 "British mode" 특유의 거친 질감을 낸다.
-          compressed = std::tanh(compressed * kAllButtonsDrive) / std::tanh(kAllButtonsDrive);
-        }
-
-        buffer[c][i] = static_cast<SampleType>(compressed * currentOutputLinear);
+        buffer[c][i] = static_cast<SampleType>(shaped * currentOutputLinear);
       }
     }
   }
