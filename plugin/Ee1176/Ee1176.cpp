@@ -16,6 +16,53 @@ constexpr double kReleaseFastSec = 0.05;
 double NormToAttackSec(double norm) { return kAttackSlowSec + (kAttackFastSec - kAttackSlowSec) * norm; }
 double NormToReleaseSec(double norm) { return kReleaseSlowSec + (kReleaseFastSec - kReleaseSlowSec) * norm; }
 
+// RATIO 버튼 열: 일반 클릭은 기존 IVTabSwitchControl 동작(4:1/8:1/12:1/20:1 중 선택)
+// 그대로 두고, Shift+클릭만 가로채서 All-Buttons-In("British mode")을 토글한다.
+// 실물 1176에서 네 버튼을 동시에 누르는 동작을 흉내낸 것 — 활성화되면 버튼 4개를
+// 전부 눌림 상태로 오버레이해서 시각적으로도 명확히 표시한다.
+class AllButtonsTabSwitchControl : public IVTabSwitchControl
+{
+public:
+  AllButtonsTabSwitchControl(const IRECT& bounds, int paramIdx, const std::vector<const char*>& options,
+                             const IVStyle& style, std::function<void(bool)> onAllButtonsChanged)
+  : IVTabSwitchControl(bounds, paramIdx, options, "", style, EVShape::Rectangle, EDirection::Vertical)
+  , mOnAllButtonsChanged(std::move(onAllButtonsChanged))
+  {}
+
+  void OnMouseDown(float x, float y, const IMouseMod& mod) override
+  {
+    if (mod.S)
+    {
+      mAllButtonsIn = !mAllButtonsIn;
+      if (mOnAllButtonsChanged)
+        mOnAllButtonsChanged(mAllButtonsIn);
+      SetDirty(false);
+      return;
+    }
+    IVTabSwitchControl::OnMouseDown(x, y, mod);
+  }
+
+  void Draw(IGraphics& g) override
+  {
+    IVTabSwitchControl::Draw(g);
+
+    if (mAllButtonsIn)
+    {
+      for (int i = 0; i < mNumStates; i++)
+      {
+        const IRECT r = mButtons.Get()[i];
+        DrawButton(g, r, true, false, ETabSegment::Mid, false);
+        if (mTabLabels.Get(i))
+          DrawButtonText(g, r, true, false, ETabSegment::Mid, false, mTabLabels.Get(i)->Get());
+      }
+    }
+  }
+
+private:
+  bool mAllButtonsIn = false;
+  std::function<void(bool)> mOnAllButtonsChanged;
+};
+
 // 실물 1176의 아날로그 GR(Gain Reduction) VU 미터를 흉내낸 커스텀 컨트롤.
 // ISender<1>를 통해 오디오 스레드의 GR(dB)을 메시지 스레드로 전달받아 바늘을 그린다.
 class GRMeterControl : public IControl
@@ -243,8 +290,9 @@ Ee1176::Ee1176(const InstanceInfo& info)
       .WithFrameThickness(1.f)
       .WithRoundness(0.15f);
 
-    pGraphics->AttachControl(new IVTabSwitchControl(ratioSwitchR, kParamRatio,
-      {"4:1", "8:1", "12:1", "20:1"}, "", ratioStyle, EVShape::Rectangle, EDirection::Vertical));
+    pGraphics->AttachControl(new AllButtonsTabSwitchControl(ratioSwitchR, kParamRatio,
+      {"4:1", "8:1", "12:1", "20:1"}, ratioStyle,
+      [this](bool enabled) { mCompressor.setAllButtonsIn(enabled); }));
 
     pGraphics->AttachControl(new GRMeterControl(meterR), kCtrlTagGRMeter);
   };

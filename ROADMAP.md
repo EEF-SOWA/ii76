@@ -85,15 +85,21 @@
 
 **목표**: 단순 5번째 비율이 아닌, 회로 전체 상태 전환 로직
 
-- [ ] 전용 상태머신 추가: `NormalMode` vs `AllButtonsInMode`
-- [ ] All-Buttons-In 진입 시:
-  - 유효 비율을 12:1~20:1 범위로 강제
-  - 바이어스 포인트 시프트를 모사하는 2차 비선형 스테이지 추가(고조파/IMD 증가, 저주파 왜곡 강조)
-  - 어택/릴리즈 시정수 변경 및 "reverse look-ahead" 유사 지연 특성 반영
-- [ ] Rev A("Bluestripe") vs Rev E("Blackface") 왜곡 프로파일 스위치 파라미터 추가 (선택적 saturation 커브 세트)
-- [ ] 참고용 오픈소스(ZeroComp, CCMkI) 아키텍처 리뷰 후 saturation/clipping 스테이지 보정
+**상태: 1차 근사 구현 완료 (2026-08-26, 사용자 요청으로 UI Shift+클릭 트리거와 함께 조기 착수)**
 
-**완료 기준**: All-Buttons-In 모드에서 50Hz 사인파에 대해 문서에 기술된 왜곡 증가 패턴 재현, 스펙트럴 분석으로 확인
+- [x] `FET1176Processor::setAllButtonsIn(bool)` — 전용 상태 플래그(atomic bool), ratio/threshold 계산과 별개로 독립 on/off
+- [x] All-Buttons-In 진입 시(1차 근사):
+  - 유효 비율을 고정값 16:1로 강제(문서상 "12:1~20:1 사이 불안정한 값" 근사 — 실제로는 튀는 값이지 고정값이 아니므로 추후 랜덤/프로그램-디펜던트 변동 추가 여지 있음)
+  - 임계값을 6dB 낮춰 더 쉽게 걸리도록(바이어스 시프트의 거친 근사)
+  - 압축 후 정규화된 `tanh` soft-clip(drive=1.8)으로 배음 증가를 흉내냄
+  - **미구현**: 저주파 왜곡 강조, "reverse look-ahead" 지연 특성, 정교한 바이어스 포인트 모델링 — 모두 근사치이며 스펙트럴 분석 기반 보정 필요
+- [x] UI 트리거: RATIO 버튼 열에서 **Shift+클릭**으로 토글 (`AllButtonsTabSwitchControl`, `Ee1176.cpp`) — 실물 하드웨어의 "4버튼 동시 누름"을 흉내내어 활성화 시 4개 버튼 전부 눌림 상태로 오버레이 표시. 일반 클릭은 기존 ratio 단일 선택 동작 그대로 유지(로직상 독립적)
+- [x] Standalone app에서 Shift+클릭 시 4버튼 전부 하이라이트되는 것 시각 확인, pluginval level 6 재검증 SUCCESS
+- [ ] Rev A("Bluestripe") vs Rev E("Blackface") 왜곡 프로파일 스위치 파라미터 — 미착수
+- [ ] 참고용 오픈소스(ZeroComp, CCMkI) 아키텍처 리뷰 후 saturation/clipping 스테이지 보정 — 미착수
+- [ ] 50Hz 사인파 스펙트럴 분석으로 문서 기술 왜곡 패턴과 비교 검증 — 미착수(현재는 청감/시각 확인만)
+
+**완료 기준**: All-Buttons-In 모드에서 50Hz 사인파에 대해 문서에 기술된 왜곡 증가 패턴 재현, 스펙트럴 분석으로 확인 — *온/오프 토글과 1차 근사 사운드 변화는 동작하나, 스펙트럴 검증과 리비전 스위치는 남음*
 
 ## Phase 4 — 모던 기능: Wet/Dry Mix + 레이턴시 보정
 

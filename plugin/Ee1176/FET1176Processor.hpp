@@ -7,8 +7,8 @@
 #include <algorithm>
 
 // 1176 컴프레서의 4가지 표준 비율. All-Buttons-In("British mode")은 이 비율들과
-// 별개의 회로 상태 전환이므로 Phase 3에서 전용 상태머신으로 추가한다 (여기서는
-// 다루지 않음 — ROADMAP.md Phase 3 참고).
+// 무관하게 setAllButtonsIn()으로 켜는 별도 상태 플래그다 — ROADMAP.md Phase 3에서
+// 서술한 회로 전체 재구성(바이어스 시프트, IMD 증가 등)의 1차 근사만 구현했다.
 enum class CompRatio
 {
   R4_1 = 0,
@@ -34,6 +34,7 @@ public:
     , targetAttackSec(300.0e-6f)   // 기본값: 포지션 4 부근
     , targetReleaseSec(300.0e-3f)
     , targetRatio(CompRatio::R4_1)
+    , targetAllButtonsIn(false)
     , currentInputLinear(1.0f)
     , currentOutputLinear(1.0f)
     , envelopeDb(kFloorDb)
@@ -55,6 +56,7 @@ public:
   void setAttackSec(float sec) noexcept { targetAttackSec.store(sec, std::memory_order_relaxed); }
   void setReleaseSec(float sec) noexcept { targetReleaseSec.store(sec, std::memory_order_relaxed); }
   void setRatio(CompRatio r) noexcept { targetRatio.store(r, std::memory_order_relaxed); }
+  void setAllButtonsIn(bool enabled) noexcept { targetAllButtonsIn.store(enabled, std::memory_order_relaxed); }
 
   // 현재 게인 리덕션량(dB, 양수)을 UI 미터링 등에 쓸 수 있도록 노출.
   // 오디오 스레드가 매 블록 갱신하는 값을 다른 스레드가 근사치로 읽는 용도이므로
@@ -74,6 +76,7 @@ public:
     const float attackSec = std::max(1.0e-6f, targetAttackSec.load(std::memory_order_relaxed));
     const float releaseSec = std::max(1.0e-6f, targetReleaseSec.load(std::memory_order_relaxed));
     const CompRatio ratio = targetRatio.load(std::memory_order_relaxed);
+    const bool allButtonsIn = targetAllButtonsIn.load(std::memory_order_relaxed);
 
     // Input/Output 노브 자체의 지퍼 노이즈 방지용 스무딩 (5ms)
     const float gainSmoothSec = 0.005f;
@@ -82,8 +85,19 @@ public:
     const float attackAlpha = timeConstantToAlpha(attackSec);
     const float releaseAlpha = timeConstantToAlpha(releaseSec);
 
-    const float thresholdDb = ratioThresholdDb(ratio);
-    const float ratioValue = ratioNumericValue(ratio);
+    // All-Buttons-In("British mode"): 4개 비율 버튼을 동시에 누른 상태를 모사.
+    // 실제 회로는 바이어스 포인트 전체가 재구성되며 유효 비율이 12:1~20:1 사이
+    // 불안정한 값으로 튀는데, 여기서는 1차 근사로 (1) 유효 비율을 고정값으로
+    // 올리고 (2) 임계값을 낮춰 더 쉽게 걸리게 하고 (3) 압축 후 soft clip으로
+    // 배음 증가를 흉내낸다 — 정교한 회로 모델링은 ROADMAP.md Phase 3 몫이다.
+    constexpr float kAllButtonsRatio = 16.0f;
+    constexpr float kAllButtonsThresholdDropDb = 6.0f;
+    constexpr float kAllButtonsDrive = 1.8f;
+
+    const float thresholdDb = allButtonsIn
+      ? ratioThresholdDb(ratio) - kAllButtonsThresholdDropDb
+      : ratioThresholdDb(ratio);
+    const float ratioValue = allButtonsIn ? kAllButtonsRatio : ratioNumericValue(ratio);
 
     for (size_t i = 0; i < numSamples; ++i)
     {
@@ -118,7 +132,15 @@ public:
       for (size_t c = 0; c < numChannels; ++c)
       {
         const float driven = static_cast<float>(buffer[c][i]) * currentInputLinear;
-        const float compressed = driven * grLinear;
+        float compressed = driven * grLinear;
+
+        if (allButtonsIn)
+        {
+          // 정규화된 tanh soft clip: 레벨을 과하게 밀어올리지 않으면서
+          // 배음(고조파)만 추가해 "British mode" 특유의 거친 질감을 낸다.
+          compressed = std::tanh(compressed * kAllButtonsDrive) / std::tanh(kAllButtonsDrive);
+        }
+
         buffer[c][i] = static_cast<SampleType>(compressed * currentOutputLinear);
       }
     }
@@ -179,6 +201,7 @@ private:
   std::atomic<float> targetAttackSec;
   std::atomic<float> targetReleaseSec;
   std::atomic<CompRatio> targetRatio;
+  std::atomic<bool> targetAllButtonsIn;
 
   // 오디오 스레드 전용 상태 (블록 간 연속성을 위해 유지)
   float currentInputLinear;
