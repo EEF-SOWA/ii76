@@ -38,7 +38,9 @@
 - [x] **iPlug2 자체 버그 발견/패치**: `Scripts/cmake/{FindiPlug2,APP,AUv3iOS}.cmake`의 `-include ${IPLUG_DIR}/IPlugOBJCPrefix.pch` 플래그가 `SHELL:`/`COMPILE_FLAGS` 컨텍스트에서 따옴표 없이 넘어가, 경로에 공백이 있으면(`.../EON LLM wiki/...`) 토큰이 깨져 컴파일 실패 → 경로를 큰따옴표로 감싸도록 로컬 패치
 - [x] **Universal Binary 적용 완료** — `CMakeLists.txt`에 `project()` 이전 `CMAKE_OSX_ARCHITECTURES "x86_64;arm64"` 기본값 추가, 별도 플래그 없이도 `lipo -info`로 x86_64+arm64 fat binary 확인됨
 - [x] **Git 저장소 분리 완료** — `ii76/` 하위에 별도 `git init` (홈 디렉토리 저장소와 무관), `iPlug2/`는 `.gitignore`로 제외하고 `scripts/setup-iplug2.sh` + `patches/iplug2-space-in-path-fix.patch`로 재현 가능하게 구성
-- [ ] Steinberg `VST3PluginTestHost` 또는 실제 DAW(Logic 등)에 로드해 GUI 동작·게인 스무딩 청취 검증 (지금까지는 빌드 성공만 확인, 런타임 로드는 미검증)
+- [x] **로드 테스트 완료 (pluginval)** — `EonGain.vst3`, `Ee1176.vst3` 둘 다 strictness-level 5(오디오 처리/자동화/스테이트/버스 구성, 샘플레이트 44.1k·48k·96k × 블록 64~1024 전 조합) 및 `Ee1176`은 level 10(파라미터 퍼징 포함)까지 SUCCESS. 실제 DAW 청취 검증(Logic 등)은 여전히 미실시 — 자동화 도구로는 크래시/스레드 안전성/버스 협상까지만 확인 가능
+  - Steinberg VST3 SDK의 공식 `validator` 툴은 시도했으나 `Dependencies/IPlug/VST3_SDK/public.sdk/samples/vst-hosting`가 서브모듈 체크아웃에 존재하지 않아 빌드 불가(업스트림 구조 확인 필요) — pluginval로 대체
+  - 검증 중 공유 폴더(`~/Library/Audio/Plug-Ins/VST3/`)에서 우리가 만들지 않은 `EE-1073.vst3`/`EE-1176.vst3`(JUCE 빌드, `moduleinfo.json` 존재)를 발견 — 다른 세션/작업의 산물로 추정, 손대지 않고 그대로 둠
 
 **완료 기준**: DAW(Logic 등)에 로드되고, Gain 노브를 움직여도 지퍼 노이즈 없이 스무딩되며 오디오가 통과하는 바이너리 산출 — *빌드·자동설치까지 확인, DAW 로드 검증은 남음*
 
