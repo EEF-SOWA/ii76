@@ -153,16 +153,32 @@
 
 ## Phase 6 — 검증, 서명/공증, 배포
 
-- [ ] UAD 1176 등 상용 레퍼런스와의 A/B 청취 테스트, 스펙트럴 비교
-- [ ] Logic/Cubase/Ableton 등 주요 DAW 호스트 교차 테스트
-- [ ] Developer ID 서명 → zip → notarization 제출
-- [ ] `~/Library/Audio/Plug-Ins/VST3/` 설치 검증
-- [ ] 사용자 매뉴얼/프리셋 세트 작성
+**상태: 자동 검증 가능한 항목 완료 (2026-08-27), 서명·청취 검증은 외부 조건 대기**
+
+- [x] **AU(Audio Unit) 포맷 빌드 + Apple 공식 `auval` 검증 통과** — `AU VALIDATION SUCCEEDED`
+- [x] **템플릿 식별자 잔재 버그 발견·수정 (배포 블로커였음)** — `duplicate.py`가 `config.h`만 갱신하고 `resources/*.plist`는 손대지 않아, AU가 템플릿 기본값 `aufx Ipef Acme`로 등록되고 있었다. VST3는 `config.h`의 `PLUG_UNIQUE_ID`를 런타임에 쓰지만 **AU는 plist를 읽기 때문에** VST3 검증만으로는 드러나지 않았던 문제. 그대로 배포했다면 이름을 바꾸지 않은 다른 IPlugEffect 파생 플러그인과 AU 등록이 충돌했을 것
+  - 전체 plist의 `Ipef`→`Ee11`, `Acme`→`EonA`, 저작권 문자열 `Copyright 2025 Acme Inc`→`Copyright 2026 Eon Audio` 수정
+  - `config.h`의 AAX 식별자(`IEF1`/`IEA1`)와 `AAX_PLUG_MFR_STR "Acme"`, 그리고 게인 플러그인 시절 그대로였던 `CLAP_DESCRIPTION`도 함께 정리
+  - 수정 후 `aufx Ee11 EonA`로 정상 등록 확인
+- [x] **다중 인스턴스 동시 부하 테스트** — pluginval level 10(퍼징 포함)을 6개 프로세스 동시 + 랜덤 순서 2회 반복으로 실행, 전부 SUCCESS. 전역/정적 상태 없음(Phase 5)이 실제로도 확인됨
+- [x] `~/Library/Audio/Plug-Ins/VST3/` 및 `~/Library/Audio/Plug-Ins/Components/` 설치 검증 — 빌드 시 자동 배포되고 호스트가 정상 인식
+- [x] 서명/공증 스크립트 작성(`scripts/sign-and-notarize.sh`) — Developer ID 서명 + Hardened Runtime + timestamp → `ditto` zip → `notarytool submit --wait` → `stapler staple` → `spctl` 확인까지 자동화. 인증서가 없으면 제출 단계까지 가지 않고 즉시 명확한 오류를 내도록 사전 검사 포함(검증 완료)
+- [ ] **Developer ID 서명 + 공증 실행 — 사용자 조치 필요(블로커)**. 현재 이 Mac에는 `Apple Development` 인증서만 있고 배포에 필요한 **`Developer ID Application` 인증서가 없다**. 이건 Apple Developer Program 유료 멤버십으로 발급받아야 하는 것이라 대신 처리할 수 없다. 발급 후 `SIGN_IDENTITY`/`NOTARY_PROFILE`을 설정하고 위 스크립트를 실행하면 된다
+  - 현재 빌드는 ad-hoc(linker-signed) 상태 — 이 Mac에서는 동작하지만 다른 사람에게 배포하면 Gatekeeper에 막힌다
+- [ ] UAD 1176 등 상용 레퍼런스와의 A/B 청취 테스트, 스펙트럴 비교 — 미실시(레퍼런스 플러그인 필요)
+- [ ] Logic/Cubase/Ableton 등 주요 DAW 호스트 교차 테스트 — 미실시. 자동 검증(pluginval/auval)은 크래시·API 준수·스레드 안전성까지만 보증하며, 실제 호스트에서의 청취 품질은 확인 불가
+- [ ] 사용자 매뉴얼/프리셋 세트 작성 — 미착수
 
 ---
 
-## 즉시 다음 액션 (Actionable Next Step)
+## 남은 작업 요약
 
-1. iPlug2 저장소 확보 방식 결정 (git submodule vs 로컬 clone) 및 `Dependencies/IPlug/Extras` 스크립트로 VST3 SDK 자동 설치
-2. 공유된 `IPlug2GainProcessor`(Plugin 클래스) + `StereoGainProcessor`(DSP 코어) 두 파일을 실제 프로젝트 구조로 배치 — 단, `IPlug2GainProcessor.h`의 `SetChannelConnections` 호출 제거 및 `kParamNames` 배열을 `inline`/삭제로 수정 필요 (ODR 위반·미존재 API, 별도 리뷰에서 지적함)
-3. Phase 1 프로젝트 골격 생성 요청 시 바로 착수 가능
+**코드로 더 진행할 수 있는 것**
+1. Phase 3의 정밀화 — Rev A/Rev E 리비전 스위치, 50Hz 사인파 스펙트럴 분석 기반 왜곡 패턴 검증
+2. 프리셋 세트 + 사용자 매뉴얼 작성
+3. (선택) 사이드체인 입력, `os_workgroup_join_self` 워크그룹 조인 프로토타입
+
+**외부 조건이 필요해 대신 처리할 수 없는 것**
+1. **Developer ID Application 인증서** — Apple Developer Program 멤버십 필요. 이것 없이는 배포용 서명·공증 불가
+2. **실제 하드웨어/UAD 레퍼런스 측정치** — 현재 임계값 오프셋 테이블, saturation 드라이브 상수(0.8), All-Buttons-In 상수(16:1, -6dB)는 모두 정성적 근사이거나 스펙에 역산해 맞춘 값이다. 실측 없이는 "1176처럼 들린다"를 정량적으로 보장할 수 없다
+3. **DAW 청취 테스트** — 자동 검증으로 대체 불가

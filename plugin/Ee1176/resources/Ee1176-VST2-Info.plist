@@ -7,7 +7,7 @@
 	<key>CFBundleExecutable</key>
 	<string>Ee1176</string>
 	<key>CFBundleGetInfoString</key>
-	<string>Ee1176 v1.0.0 Copyright 2025 Acme Inc</string>
+	<string>Ee1176 v1.0.0 Copyright 2026 Eon Audio</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.EonAudio.vst.Ee1176</string>
 	<key>CFBundleInfoDictionaryVersion</key>
@@ -19,7 +19,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>1.0.0</string>
 	<key>CFBundleSignature</key>
-	<string>Ipef</string>
+	<string>Ee11</string>
 	<key>CFBundleVersion</key>
 	<string>1.0.0</string>
 	<key>CSResourcesFileMapped</key>

@@ -34,13 +34,13 @@
 					<key>factoryFunction</key>
 					<string>IPlugAUViewController_vEe1176</string>
 					<key>manufacturer</key>
-					<string>Acme</string>
+					<string>EonA</string>
 					<key>name</key>
 					<string>EonAudio: Ee1176</string>
 					<key>sandboxSafe</key>
 					<true/>
 					<key>subtype</key>
-					<string>Ipef</string>
+					<string>Ee11</string>
 					<key>tags</key>
 					<array>
 						<string>Effects</string>

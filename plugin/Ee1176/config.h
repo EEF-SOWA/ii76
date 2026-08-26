@@ -36,10 +36,10 @@
 #define AUV2_VIEW_CLASS Ee1176_View
 #define AUV2_VIEW_CLASS_STR "Ee1176_View"
 
-#define AAX_TYPE_IDS 'IEF1', 'IEF2'
-#define AAX_TYPE_IDS_AUDIOSUITE 'IEA1', 'IEA2'
-#define AAX_PLUG_MFR_STR "Acme"
-#define AAX_PLUG_NAME_STR "Ee1176\nIPEF"
+#define AAX_TYPE_IDS 'EE11', 'EE12'
+#define AAX_TYPE_IDS_AUDIOSUITE 'EEA1', 'EEA2'
+#define AAX_PLUG_MFR_STR "Eon Audio"
+#define AAX_PLUG_NAME_STR "Ee1176\nEE11"
 #define AAX_PLUG_CATEGORY_STR "Effect"
 #define AAX_DOES_AUDIOSUITE 1
 
@@ -47,7 +47,7 @@
 
 #define CLAP_MANUAL_URL "https://example.com/manuals/example_manual.pdf"
 #define CLAP_SUPPORT_URL "https://github.com/iPlug2/iPlug2/wiki"
-#define CLAP_DESCRIPTION "A simple audio effect for modifying gain"
+#define CLAP_DESCRIPTION "FET-style limiting amplifier modelled on the 1176"
 #define CLAP_FEATURES "audio-effect"//, "utility"
 
 #define APP_NUM_CHANNELS 2
