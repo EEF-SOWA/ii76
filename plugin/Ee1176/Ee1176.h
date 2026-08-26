@@ -4,7 +4,7 @@
 #include "ISender.h"
 #include "FET1176Processor.hpp"
 
-const int kNumPresets = 1;
+const int kNumPresets = 8;
 
 enum EParams
 {
@@ -14,12 +14,18 @@ enum EParams
   kParamRelease,  // 0(=1.1s, 가장 느림) .. 1(=50ms, 가장 빠름)
   kParamRatio,    // 4:1 / 8:1 / 12:1 / 20:1
   kParamMix,      // 0% = dry(바이패스) .. 100% = 완전 wet. 병렬 컴프레션용
+  // 실물에는 없는 파라미터(노브가 아니라 RATIO 열 Shift+클릭으로만 조작)지만,
+  // 정식 IParam으로 만들어야 프리셋/세션 상태 저장과 호스트 오토메이션에
+  // 실린다 — 이전에는 오디오 스레드 플래그로만 존재해서 DAW 프로젝트를
+  // 닫았다 열면 British mode 활성화 여부가 사라지는 문제가 있었다.
+  kParamAllButtonsIn,
   kNumParams
 };
 
 enum EControlTags
 {
   kCtrlTagGRMeter = 0,
+  kCtrlTagRatioSwitch,
   kNumCtrlTags
 };
 
@@ -30,6 +36,11 @@ class Ee1176 final : public Plugin
 {
 public:
   Ee1176(const InstanceInfo& info);
+
+  // kParamAllButtonsIn은 노브가 없어 다른 파라미터처럼 자동으로 UI에 반영되지
+  // 않으므로, 에디터가 열릴 때(프리셋을 이미 로드한 상태로 열리는 경우 포함)
+  // RATIO 스위치의 시각 오버레이를 현재 파라미터 값에 맞춰 동기화한다.
+  void OnUIOpen() override;
 
 #if IPLUG_DSP // http://bit.ly/2S64BDd
   void ProcessBlock(sample** inputs, sample** outputs, int nFrames) override;

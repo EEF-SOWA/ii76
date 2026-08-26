@@ -35,3 +35,10 @@ iplug_add_plugin(${PROJECT_NAME}
   RESOURCES
     resources/fonts/Roboto-Regular.ttf
 )
+
+# VST3_PRESET_LIST는 opt-in 플래그다(IPlugVST3_ControllerBase.h 참고) — 이게
+# 없으면 IUnitInfo가 항상 "programCount=0"을 보고해서 호스트의 프리셋
+# 드롭다운에 팩토리 프리셋이 아예 안 뜬다. VST3 타겟이 있을 때만 정의한다.
+if(TARGET ${PROJECT_NAME}-vst3)
+  target_compile_definitions(${PROJECT_NAME}-vst3 PRIVATE VST3_PRESET_LIST)
+endif()

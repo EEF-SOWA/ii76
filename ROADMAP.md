@@ -137,7 +137,7 @@
 - [x] 실시간 오디오 스레드 할당/락/블로킹 호출 감사 (`ProcessBlock` + `FET1176Processor::process()` 전체 리뷰) — 위반 없음:
   - `ProcessBlock`은 스택 변수만 사용. `ISenderData<1>`는 `std::array` 기반 POD로 스택에 잡히고, `mGRSender.PushData()`는 미리 할당된 lock-free 큐(`IPlugQueue`)에 쓴다
   - `process()`는 in-place로 동작하며 임시 버퍼를 잡지 않는다. Wet/Dry 믹스도 별도 dry 버퍼 없이 구현(블렌드 시점에 원본 샘플이 아직 버퍼에 남아 있음)
-- [x] 파라미터 전달 재점검 — 6개 파라미터(Input/Output/Attack/Release/Ratio/Mix) + All-Buttons-In 플래그 전부 `std::atomic` 경유. 미적용 항목 없음
+- [x] 파라미터 전달 재점검 — 7개 파라미터(Input/Output/Attack/Release/Ratio/Mix/All-Buttons-In) 전부 `std::atomic` 경유. 미적용 항목 없음
 - [x] **감사에서 실제 버그 2건 발견·수정**:
   1. **파라미터 전환 시 클릭(가청 결함)** — Ratio/All-Buttons-In 전환이 threshold와 ratio를 동시에 바꿔 `grDb`가 한 샘플 만에 점프했다. All-Buttons-In 토글 시 GR이 25dB→37dB로 튀어 **샘플 간 변화량이 평상시의 23배**. threshold/ratio도 5ms 스무딩을 태워 해결(0.47배로 감소). 어택/릴리즈 시정수에는 영향 없음 — 파라미터 고정 시 스무딩 값이 목표값과 같아져 계산식이 동일해지기 때문(타이밍 테스트로 확인)
      - Ratio 전환만 놓고 보면 스무딩 없이도 점프가 거의 없다: 비율이 오를 때 임계값도 함께 오르는 테이블 때문에 GR 변화가 상쇄되기 때문(4:1에서 25.08dB, 20:1에서 25.12dB). All-Buttons-In은 임계값을 *낮추면서* 비율을 올려 두 효과가 겹치는 게 차이
@@ -167,7 +167,8 @@
   - 현재 빌드는 ad-hoc(linker-signed) 상태 — 이 Mac에서는 동작하지만 다른 사람에게 배포하면 Gatekeeper에 막힌다
 - [ ] UAD 1176 등 상용 레퍼런스와의 A/B 청취 테스트, 스펙트럴 비교 — 미실시(레퍼런스 플러그인 필요)
 - [ ] Logic/Cubase/Ableton 등 주요 DAW 호스트 교차 테스트 — 미실시. 자동 검증(pluginval/auval)은 크래시·API 준수·스레드 안전성까지만 보증하며, 실제 호스트에서의 청취 품질은 확인 불가
-- [ ] 사용자 매뉴얼/프리셋 세트 작성 — 미착수
+- [ ] 사용자 매뉴얼 작성 — 미착수
+- [x] **팩토리 프리셋 8종 + UI 메뉴 구현** — `Init`, `Vocal Smooth`, `Vocal British Mode`, `Drum Bus Punch`, `Bass Tighten`, `Master Bus Glue`, `Parallel NY Drums`, `Fast Limiter`. VST3 `VST3_PRESET_LIST`를 활성화해 호스트 프로그램 목록에도 노출하고, UI의 `PRESETS` 메뉴에서 `RestorePreset()`으로 호출한다. All-Buttons-In은 정식 파라미터로 저장·복원되며 Shift+클릭 시각 상태도 함께 동기화된다.
 
 ---
 

@@ -1,4 +1,4 @@
-#define PLUG_NAME "Ee1176"
+#define PLUG_NAME "EE-1176 mkii"
 #define PLUG_MFR "EonAudio"
 #define PLUG_VERSION_HEX 0x00010000
 #define PLUG_VERSION_STR "1.0.0"
@@ -39,7 +39,7 @@
 #define AAX_TYPE_IDS 'EE11', 'EE12'
 #define AAX_TYPE_IDS_AUDIOSUITE 'EEA1', 'EEA2'
 #define AAX_PLUG_MFR_STR "Eon Audio"
-#define AAX_PLUG_NAME_STR "Ee1176\nEE11"
+#define AAX_PLUG_NAME_STR "EE-1176 mkii\nEE11"
 #define AAX_PLUG_CATEGORY_STR "Effect"
 #define AAX_DOES_AUDIOSUITE 1
 

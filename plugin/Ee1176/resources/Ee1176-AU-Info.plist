@@ -6,13 +6,13 @@
 	<array>
 		<dict>
 			<key>description</key>
-			<string>Ee1176</string>
+			<string>EE-1176 mkii</string>
 			<key>factoryFunction</key>
 			<string>Ee1176_Factory</string>
 			<key>manufacturer</key>
 			<string>EonA</string>
 			<key>name</key>
-			<string>EonAudio: Ee1176</string>
+			<string>EonAudio: EE-1176 mkii</string>
 			<key>sandboxSafe</key>
 			<true/>
 			<key>subtype</key>
@@ -28,15 +28,15 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
 	<key>CFBundleExecutable</key>
-	<string>Ee1176</string>
+	<string>EE-1176 mkii</string>
 	<key>CFBundleGetInfoString</key>
-	<string>Ee1176 v1.0.0 Copyright 2026 Eon Audio</string>
+	<string>EE-1176 mkii v1.0.0 Copyright 2026 Eon Audio</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.EonAudio.audiounit.Ee1176</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Ee1176</string>
+	<string>EE-1176 mkii</string>
 	<key>CFBundlePackageType</key>
 	<string>BNDL</string>
 	<key>CFBundleShortVersionString</key>

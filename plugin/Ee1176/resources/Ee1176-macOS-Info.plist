@@ -5,9 +5,9 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
 	<key>CFBundleExecutable</key>
-	<string>Ee1176</string>
+	<string>EE-1176 mkii</string>
 	<key>CFBundleGetInfoString</key>
-	<string>Ee1176 v1.0.0 Copyright 2026 Eon Audio</string>
+	<string>EE-1176 mkii v1.0.0 Copyright 2026 Eon Audio</string>
 	<key>CFBundleIconFile</key>
 	<string>Ee1176.icns</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Ee1176</string>
+	<string>EE-1176 mkii</string>
 	<key>CFBundlePackageType</key>
 	<string>BNDL</string>
 	<key>CFBundleShortVersionString</key>
