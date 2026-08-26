@@ -36,8 +36,10 @@ public:
     , targetReleaseSec(300.0e-3f)
     , targetRatio(CompRatio::R4_1)
     , targetAllButtonsIn(false)
+    , targetMix(1.0f)
     , currentInputLinear(1.0f)
     , currentOutputLinear(1.0f)
+    , currentMix(1.0f)
     , envelopeDb(kFloorDb)
     , grDb(0.0f)
   {}
@@ -47,6 +49,7 @@ public:
     sampleRate = newSampleRate;
     currentInputLinear = dbToLinear(targetInputDb.load(std::memory_order_relaxed));
     currentOutputLinear = dbToLinear(targetOutputDb.load(std::memory_order_relaxed));
+    currentMix = targetMix.load(std::memory_order_relaxed);
     envelopeDb = kFloorDb;
     grDb = 0.0f;
   }
@@ -58,6 +61,8 @@ public:
   void setReleaseSec(float sec) noexcept { targetReleaseSec.store(sec, std::memory_order_relaxed); }
   void setRatio(CompRatio r) noexcept { targetRatio.store(r, std::memory_order_relaxed); }
   void setAllButtonsIn(bool enabled) noexcept { targetAllButtonsIn.store(enabled, std::memory_order_relaxed); }
+  // 0.0 = 완전 dry(바이패스), 1.0 = 완전 wet. 병렬(뉴욕) 컴프레션용.
+  void setMix(float mix) noexcept { targetMix.store(mix, std::memory_order_relaxed); }
 
   // 현재 게인 리덕션량(dB, 양수)을 UI 미터링 등에 쓸 수 있도록 노출.
   // 오디오 스레드가 매 블록 갱신하는 값을 다른 스레드가 근사치로 읽는 용도이므로
@@ -74,6 +79,7 @@ public:
   {
     const float targetInLin = dbToLinear(targetInputDb.load(std::memory_order_relaxed));
     const float targetOutLin = dbToLinear(targetOutputDb.load(std::memory_order_relaxed));
+    const float targetMixValue = targetMix.load(std::memory_order_relaxed);
     const float attackSec = std::max(1.0e-6f, targetAttackSec.load(std::memory_order_relaxed));
     const float releaseSec = std::max(1.0e-6f, targetReleaseSec.load(std::memory_order_relaxed));
     const CompRatio ratio = targetRatio.load(std::memory_order_relaxed);
@@ -105,6 +111,7 @@ public:
     {
       currentInputLinear += gainSmoothAlpha * (targetInLin - currentInputLinear);
       currentOutputLinear += gainSmoothAlpha * (targetOutLin - currentOutputLinear);
+      currentMix += gainSmoothAlpha * (targetMixValue - currentMix);
 
       // 스테레오 링크: 전 채널 중 절대값이 가장 큰 샘플을 디텍터 입력으로 사용
       float peak = 0.0f;
@@ -134,13 +141,15 @@ public:
       // FET 비선형 전달함수 근사: 실제 FET는 게인 리덕션 스테이지에서 전압
       // 제어 가변 저항으로 동작하는데, 이 저항 변화 자체가 비선형이라
       // 압축이 걸릴수록(=FET가 더 크게 저항을 바꿀수록) 배음이 늘어난다.
-      // GR이 0dB면 사실상 클린(mix=0)이고, GR이 커질수록 saturate()와의
-      // 블렌드 비중이 늘어나 THD가 함께 증가한다 — THD 스팟 체크
-      // (dsp-tests/fet1176_thd_test.cpp)에서 이 스테이지가 없으면 정상 모드
-      // THD가 사실상 0%로 나온다는 걸 확인한 뒤 추가했다. All-Buttons-In은
-      // 회로 전체 재구성으로 GR과 무관하게 항상 왜곡이 실리므로 최소 블렌드
-      // 비중을 더한다. 곡선 자체는 실측 보정 전 정성적 근사.
-      constexpr float kFetSaturationDrive = 2.5f;
+      // GR이 0dB면 사실상 클린(mix=0)이고, GR이 커질수록 배음이 증가한다.
+      //
+      // 중요 — 적용 순서: 새츄레이션은 GR 감쇠를 적용하기 *전*의 driven 신호에
+      // 건다. 감쇠 후에 걸면 압축이 셀수록 진폭이 작아져 tanh의 거의 선형인
+      // 구간으로 밀려나고, 그 결과 "압축을 세게 걸수록 THD가 오히려 떨어지는"
+      // 역설이 생긴다(실제로 All-Buttons-In THD가 정상 모드보다 낮게 측정됐던
+      // 원인). 실제 FET도 감쇠된 출력이 아니라 통과 중인 신호 자체를 왜곡하므로
+      // 이 순서가 물리적으로도 맞다. 곡선 자체는 실측 보정 전 정성적 근사.
+      constexpr float kFetSaturationDrive = 0.8f;
       constexpr float kFetSaturationGrDbForFullMix = 20.0f;
       float saturationMix = std::min(grDb / kFetSaturationGrDbForFullMix, 1.0f);
       if (allButtonsIn)
@@ -148,12 +157,20 @@ public:
 
       for (size_t c = 0; c < numChannels; ++c)
       {
-        const float driven = static_cast<float>(buffer[c][i]) * currentInputLinear;
-        const float compressed = driven * grLinear;
-        const float saturated = std::tanh(compressed * kFetSaturationDrive) / std::tanh(kFetSaturationDrive);
-        const float shaped = compressed + saturationMix * (saturated - compressed);
+        const float dry = static_cast<float>(buffer[c][i]);
+        const float driven = dry * currentInputLinear;
+        const float saturated = std::tanh(driven * kFetSaturationDrive) / std::tanh(kFetSaturationDrive);
+        const float shaped = driven + saturationMix * (saturated - driven);
+        const float wet = shaped * grLinear * currentOutputLinear;
 
-        buffer[c][i] = static_cast<SampleType>(shaped * currentOutputLinear);
+        // Wet/Dry 믹스(병렬 컴프레션). Input/Output 게인은 wet 경로에만 적용되고
+        // dry는 원본 그대로 유지된다 — UAD 방식과 동일하게, Mix를 줄였을 때
+        // dry 신호가 Input 드라이브만큼 커지는 부작용이 없도록 한 것.
+        // 별도 dry 버퍼가 필요 없는 이유: process()는 in-place지만 이 시점의
+        // buffer[c][i]는 아직 덮어쓰기 전이라 원본 dry 샘플이 그대로 남아 있다.
+        // 지연 요소(룩어헤드/오버샘플링)가 없어 dry/wet 위상이 샘플 단위로
+        // 정렬되므로 레이턴시 보정도 필요 없다(호스트에 0 보고).
+        buffer[c][i] = static_cast<SampleType>(dry + currentMix * (wet - dry));
       }
     }
   }
@@ -214,10 +231,12 @@ private:
   std::atomic<float> targetReleaseSec;
   std::atomic<CompRatio> targetRatio;
   std::atomic<bool> targetAllButtonsIn;
+  std::atomic<float> targetMix;
 
   // 오디오 스레드 전용 상태 (블록 간 연속성을 위해 유지)
   float currentInputLinear;
   float currentOutputLinear;
+  float currentMix;
   float envelopeDb;
   float grDb;
 };

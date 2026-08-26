@@ -109,17 +109,27 @@ int main()
   std::printf("  측정 THD = %.5f%%  (%s 0.5%% 스펙)\n\n", thdNormal, thdNormal <= 0.5 ? "충족" : "초과");
 
   const double thdAllButtons = MeasureThdPercent(CompRatio::R4_1, 1.1f, 15.0, true);
-  std::printf("[All-Buttons-In] 동일 조건, soft-clip 활성화\n");
+  std::printf("[All-Buttons-In] 동일 조건, 강제 16:1 + saturation mix 상향\n");
   std::printf("  측정 THD = %.5f%%\n\n", thdAllButtons);
 
-  std::printf("해석: 일반 모드 THD가 사실상 0%%에 가까운 것은 스펙을 '통과'했다기보다,\n");
-  std::printf("현재 모델이 정적 threshold/ratio 곡선으로 계산한 게인을 신호에 곱하기만\n");
-  std::printf("할 뿐 파형 자체를 왜곡하는 비선형 전달함수(FET saturation)가 아직 없기\n");
-  std::printf("때문이다. 실제 1176은 FET 자체의 비선형성 때문에 상당한(때로는 %%대) THD를\n");
-  std::printf("만들어내며, 그 캐릭터가 이 컴프레서의 핵심 매력이다. 즉 이 수치는 '스펙 통과'가\n");
-  std::printf("아니라 'FET 비선형 전달함수가 아직 미구현'이라는 것을 정량적으로 보여준다\n");
-  std::printf("(ROADMAP.md Phase 2 목록의 미해결 항목).\n");
-  std::printf("All-Buttons-In의 %.3f%%는 의도적으로 추가한 tanh soft-clip에서 나온 값이다.\n", thdAllButtons);
+  // 회귀 방지용 자동 판정 2가지.
+  const bool normalWithinSpec = thdNormal <= 0.5;
+  // All-Buttons-In이 정상 모드보다 반드시 더 왜곡되어야 한다. 예전에 saturation을
+  // GR 감쇠 '이후'에 적용했을 때는 압축이 셀수록 tanh의 선형 구간으로 밀려나
+  // 이 관계가 뒤집혔었다(THD 역설). 그 회귀를 잡기 위한 검사.
+  const bool allButtonsIsDirtier = thdAllButtons > thdNormal;
 
-  return 0;
+  std::printf("[판정]\n");
+  std::printf("  정상 모드가 0.5%% 스펙 이내: %s\n", normalWithinSpec ? "OK" : "FAIL");
+  std::printf("  All-Buttons-In이 정상 모드보다 왜곡 큼: %s (%.3f%% > %.3f%%)\n",
+              allButtonsIsDirtier ? "OK" : "FAIL", thdAllButtons, thdNormal);
+
+  std::printf("\n해석: 두 수치 모두 tanh 새츄레이션 스테이지에서 나온다. 이 스테이지는\n");
+  std::printf("GR 감쇠를 적용하기 *전*의 신호에 걸어야 한다 — 감쇠 후에 걸면 압축이\n");
+  std::printf("셀수록 진폭이 작아져 tanh의 거의 선형인 구간으로 밀려나고, 그 결과\n");
+  std::printf("All-Buttons-In이 정상 모드보다 THD가 낮게 나오는 역설이 생긴다.\n");
+  std::printf("드라이브 상수는 정상 모드가 0.5%% 스펙에 들어오도록 맞춘 값이며,\n");
+  std::printf("실제 하드웨어 THD 측정치로 재보정하는 것이 남아 있다(ROADMAP.md Phase 2).\n");
+
+  return (normalWithinSpec && allButtonsIsDirtier) ? 0 : 1;
 }

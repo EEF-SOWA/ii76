@@ -144,6 +144,7 @@ Ee1176::Ee1176(const InstanceInfo& info)
   GetParam(kParamAttack)->InitDouble("Attack", 0.5, 0.0, 1.0, 0.001, "");
   GetParam(kParamRelease)->InitDouble("Release", 0.5, 0.0, 1.0, 0.001, "");
   GetParam(kParamRatio)->InitEnum("Ratio", 0, {"4:1", "8:1", "12:1", "20:1"});
+  GetParam(kParamMix)->InitPercentage("Mix", 100.0);
 
 #if IPLUG_EDITOR // http://bit.ly/2S64BDd
   mMakeGraphicsFunc = [&]() {
@@ -178,7 +179,10 @@ Ee1176::Ee1176(const InstanceInfo& info)
     const IRECT outputCol = Column(0.17f, 0.34f);
     const IRECT arCol = Column(0.34f, 0.49f);
     const IRECT ratioCol = Column(0.49f, 0.62f);
-    const IRECT meterCol = Column(0.64f, 0.94f);
+    const IRECT meterCol = Column(0.64f, 0.88f);
+    // MIX는 실물 1176에 없는 모던 확장(병렬 컴프레션)이므로, 오리지널 컨트롤
+    // 영역과 섞이지 않게 미터 오른쪽 끝에 따로 둔다.
+    const IRECT mixCol = Column(0.88f, 1.00f);
 
     constexpr float kBigKnob = 100.f;
     constexpr float kSmallKnob = 56.f;
@@ -188,6 +192,7 @@ Ee1176::Ee1176(const InstanceInfo& info)
     const IRECT attackKnobR = arCol.GetFromTop(arCol.H() * 0.5f).GetCentredInside(kSmallKnob);
     const IRECT releaseKnobR = arCol.GetFromBottom(arCol.H() * 0.5f).GetCentredInside(kSmallKnob);
     const IRECT ratioSwitchR = ratioCol.GetCentredInside(ratioCol.W() * 0.62f, ratioCol.H() * 0.7f);
+    const IRECT mixKnobR = mixCol.GetCentredInside(kSmallKnob).GetVShifted(-6.f);
     const IRECT meterR = meterCol.GetCentredInside(meterCol.W() * 0.95f, meterCol.H() * 0.78f);
 
     // 정적 장식(랙 이어, 노브 눈금, 라벨, 브랜드 명판) — 한 번만 계산해 캡처하고
@@ -226,6 +231,7 @@ Ee1176::Ee1176(const InstanceInfo& info)
       drawTicks(outputKnobR, 11);
       drawTicks(attackKnobR, 8);
       drawTicks(releaseKnobR, 8);
+      drawTicks(mixKnobR, 8);
 
       const IText label(12.f, IColor(255, 195, 195, 198), "Roboto-Regular", EAlign::Center);
       g.DrawText(label, "INPUT", inputKnobR.GetVShifted(inputKnobR.H() * 0.5f + 16.f));
@@ -233,6 +239,7 @@ Ee1176::Ee1176(const InstanceInfo& info)
       g.DrawText(label.WithSize(10.f), "ATTACK", attackKnobR.GetVShifted(attackKnobR.H() * 0.5f + 11.f));
       g.DrawText(label.WithSize(10.f), "RELEASE", releaseKnobR.GetVShifted(releaseKnobR.H() * 0.5f + 11.f));
       g.DrawText(label.WithSize(10.f), "RATIO", ratioSwitchR.GetVShifted(-(ratioSwitchR.H() * 0.5f + 14.f)));
+      g.DrawText(label.WithSize(10.f), "MIX", mixKnobR.GetVShifted(mixKnobR.H() * 0.5f + 11.f));
 
       const IText brand(22.f, IColor(255, 228, 228, 230), "Roboto-Regular", EAlign::Near);
       g.DrawText(brand, "Ee1176", r.GetFromBottom(30.f).GetReducedFromLeft(r.W() * 0.02f));
@@ -271,6 +278,7 @@ Ee1176::Ee1176(const InstanceInfo& info)
     pGraphics->AttachControl(new IVKnobControl(outputKnobR, kParamOutput, "", knobStyle));
     pGraphics->AttachControl(new IVKnobControl(attackKnobR, kParamAttack, "", knobStyle));
     pGraphics->AttachControl(new IVKnobControl(releaseKnobR, kParamRelease, "", knobStyle));
+    pGraphics->AttachControl(new IVKnobControl(mixKnobR, kParamMix, "", knobStyle));
 
     const IVStyle ratioStyle = IVStyle()
       .WithColors(IVColorSpec{
@@ -305,6 +313,12 @@ void Ee1176::OnReset()
   // 호스트가 재생을 멈춘 상태에서만 호출된다는 iPlug2 규약을 전제로,
   // ProcessBlock()과 겹치지 않는 시점에 sample rate를 반영한다.
   mCompressor.prepare(GetSampleRate());
+
+  // 레이턴시 0을 명시적으로 보고한다. 이 DSP에는 룩어헤드도 오버샘플링도
+  // 없어 dry/wet이 샘플 단위로 정렬되어 있다(dsp-tests/fet1176_mix_test.cpp의
+  // "Mix=50%가 선형 보간과 정확히 일치" 검사로 확인). 나중에 지연 요소를
+  // 추가하면 반드시 이 값을 갱신해야 호스트의 PDC가 어긋나지 않는다.
+  SetLatency(0);
 }
 
 void Ee1176::OnParamChange(int paramIdx)
@@ -326,6 +340,9 @@ void Ee1176::OnParamChange(int paramIdx)
       break;
     case kParamRatio:
       mCompressor.setRatio(static_cast<CompRatio>(GetParam(kParamRatio)->Int()));
+      break;
+    case kParamMix:
+      mCompressor.setMix(static_cast<float>(GetParam(kParamMix)->Value() / 100.0));
       break;
     default:
       break;
