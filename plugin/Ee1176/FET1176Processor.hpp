@@ -28,6 +28,15 @@ enum class CompRatio
 class FET1176Processor
 {
 public:
+  // All-Buttons-In("British mode") 상수. process()와 prepare() 양쪽에서
+  // 쓰이므로 한 곳에 모아 값이 어긋나지 않게 한다.
+  // 실제 회로는 바이어스 포인트 전체가 재구성되며 유효 비율이 12:1~20:1 사이
+  // 불안정한 값으로 튀는데, 여기서는 고정 비율 + 임계값 하향 + 새츄레이션
+  // 가산이라는 1차 근사만 구현했다(ROADMAP.md Phase 3).
+  static constexpr float kAllButtonsRatio = 16.0f;
+  static constexpr float kAllButtonsThresholdDropDb = 6.0f;
+  static constexpr float kAllButtonsExtraSaturationMix = 0.6f;
+
   FET1176Processor() noexcept
     : sampleRate(44100.0)
     , targetInputDb(0.0f)
@@ -40,6 +49,8 @@ public:
     , currentInputLinear(1.0f)
     , currentOutputLinear(1.0f)
     , currentMix(1.0f)
+    , currentThresholdDb(ratioThresholdDb(CompRatio::R4_1))
+    , currentRatioValue(ratioNumericValue(CompRatio::R4_1))
     , envelopeDb(kFloorDb)
     , grDb(0.0f)
   {}
@@ -50,6 +61,15 @@ public:
     currentInputLinear = dbToLinear(targetInputDb.load(std::memory_order_relaxed));
     currentOutputLinear = dbToLinear(targetOutputDb.load(std::memory_order_relaxed));
     currentMix = targetMix.load(std::memory_order_relaxed);
+
+    // 재생 시작 시점에 스무딩 램프가 남아 있지 않도록 목표값으로 바로 맞춘다.
+    {
+      const CompRatio r = targetRatio.load(std::memory_order_relaxed);
+      const bool abi = targetAllButtonsIn.load(std::memory_order_relaxed);
+      currentThresholdDb = abi ? ratioThresholdDb(r) - kAllButtonsThresholdDropDb : ratioThresholdDb(r);
+      currentRatioValue = abi ? kAllButtonsRatio : ratioNumericValue(r);
+    }
+
     envelopeDb = kFloorDb;
     grDb = 0.0f;
   }
@@ -92,26 +112,27 @@ public:
     const float attackAlpha = timeConstantToAlpha(attackSec);
     const float releaseAlpha = timeConstantToAlpha(releaseSec);
 
-    // All-Buttons-In("British mode"): 4개 비율 버튼을 동시에 누른 상태를 모사.
-    // 실제 회로는 바이어스 포인트 전체가 재구성되며 유효 비율이 12:1~20:1 사이
-    // 불안정한 값으로 튀는데, 여기서는 1차 근사로 (1) 유효 비율을 고정값으로
-    // 올리고 (2) 임계값을 낮춰 더 쉽게 걸리게 한다 — 정교한 회로 모델링은
-    // ROADMAP.md Phase 3 몫이다. 배음 증가는 아래 FET saturation 스테이지에서
-    // "항상 최소 이만큼은 섞는다"는 형태로 함께 처리한다.
-    constexpr float kAllButtonsRatio = 16.0f;
-    constexpr float kAllButtonsThresholdDropDb = 6.0f;
-    constexpr float kAllButtonsExtraSaturationMix = 0.6f;
-
-    const float thresholdDb = allButtonsIn
+    // All-Buttons-In: 유효 비율을 올리고 임계값을 낮춰 더 쉽게 걸리게 한다.
+    // 배음 증가는 아래 FET saturation 스테이지에서 "항상 최소 이만큼은 섞는다"는
+    // 형태로 함께 처리한다(kAllButtonsExtraSaturationMix).
+    const float targetThresholdDb = allButtonsIn
       ? ratioThresholdDb(ratio) - kAllButtonsThresholdDropDb
       : ratioThresholdDb(ratio);
-    const float ratioValue = allButtonsIn ? kAllButtonsRatio : ratioNumericValue(ratio);
+    const float targetRatioValue = allButtonsIn ? kAllButtonsRatio : ratioNumericValue(ratio);
 
     for (size_t i = 0; i < numSamples; ++i)
     {
-      currentInputLinear += gainSmoothAlpha * (targetInLin - currentInputLinear);
-      currentOutputLinear += gainSmoothAlpha * (targetOutLin - currentOutputLinear);
-      currentMix += gainSmoothAlpha * (targetMixValue - currentMix);
+      smoothTowards(currentInputLinear, targetInLin, gainSmoothAlpha);
+      smoothTowards(currentOutputLinear, targetOutLin, gainSmoothAlpha);
+      smoothTowards(currentMix, targetMixValue, gainSmoothAlpha);
+
+      // Ratio 전환과 All-Buttons-In 토글도 스무딩한다. 이 둘은 threshold와
+      // ratio를 동시에 바꾸므로 그대로 두면 grDb가 한 샘플 만에 몇 dB씩 점프해
+      // 딸깍 소리가 난다. 여기서 스무딩해도 어택/릴리즈 시정수에는 영향이
+      // 없다 — 파라미터가 고정된 정상 상태에서는 current*가 target*과 같아
+      // 아래 GR 계산식이 완전히 동일해지기 때문(타이밍 테스트로 확인).
+      smoothTowards(currentThresholdDb, targetThresholdDb, gainSmoothAlpha);
+      smoothTowards(currentRatioValue, targetRatioValue, gainSmoothAlpha);
 
       // 스테레오 링크: 전 채널 중 절대값이 가장 큰 샘플을 디텍터 입력으로 사용
       float peak = 0.0f;
@@ -133,8 +154,8 @@ public:
       // 두 번 필터링하면(2차 캐스케이드) 스펙보다 명목상 시정수의 2배 이상
       // 느려지는 것을 오프라인 테스트(dsp-tests/fet1176_timing_test.cpp)로
       // 확인했다.
-      const float overDb = envelopeDb - thresholdDb;
-      grDb = (overDb > 0.0f) ? overDb * (1.0f - 1.0f / ratioValue) : 0.0f;
+      const float overDb = envelopeDb - currentThresholdDb;
+      grDb = (overDb > 0.0f) ? overDb * (1.0f - 1.0f / currentRatioValue) : 0.0f;
 
       const float grLinear = dbToLinear(-grDb);
 
@@ -184,6 +205,19 @@ private:
   }
 
   static float dbToLinear(float db) noexcept { return std::pow(10.0f, db / 20.0f); }
+
+  // 1차 IIR 스무더. 목표값에 지수적으로 수렴하므로 잔차가 무한히 작아지는데,
+  // 그대로 두면 denormal 영역에 진입해 일부 CPU에서 수십~수백 배 느려질 수
+  // 있다(오디오 스레드에서는 곧 드롭아웃). 잔차가 충분히 작으면 목표값으로
+  // 스냅해 denormal 자체를 만들지 않는다.
+  static void smoothTowards(float& current, float target, float alpha) noexcept
+  {
+    const float delta = target - current;
+    if (std::fabs(delta) < 1.0e-20f)
+      current = target;
+    else
+      current += alpha * delta;
+  }
 
   static float linearToDb(float lin) noexcept
   {
@@ -237,6 +271,8 @@ private:
   float currentInputLinear;
   float currentOutputLinear;
   float currentMix;
+  float currentThresholdDb;
+  float currentRatioValue;
   float envelopeDb;
   float grDb;
 };

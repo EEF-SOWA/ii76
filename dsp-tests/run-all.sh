@@ -10,7 +10,7 @@ set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 INCLUDE_DIR="../plugin/Ee1176"
-TESTS=(fet1176_timing_test fet1176_thd_test fet1176_mix_test)
+TESTS=(fet1176_timing_test fet1176_thd_test fet1176_mix_test fet1176_paramjump_test)
 
 failed=0
 

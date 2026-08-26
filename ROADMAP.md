@@ -132,13 +132,24 @@
 
 **목표**: Apple Silicon에서 지터 없는 실시간 처리
 
-- [ ] 실시간 오디오 스레드에서 할당/락/블로킹 호출 제거 감사 (`ProcessBlock` 전체 리뷰, 0.1절 3대 원칙 준수 확인)
-- [ ] 파라미터 업데이트를 lock-free(atomic 또는 FIFO)로 전환 (미적용 파라미터 있는지 재점검)
-- [ ] (리스크 수용 시) `os_workgroup_join_self` 비공식 API를 통한 워크그룹 조인 프로토타입 — 실패 시 우아하게 스킵되도록 예외 처리
-- [ ] 전역/정적 상태 금지 재확인 (멀티 인스턴스 안전성)
-- [ ] Universal binary 빌드 검증 (Intel 전용 호스트에서 로드 테스트)
+**상태: 코드 감사 완료 (2026-08-26), 실기기 부하 테스트만 남음**
 
-**완료 기준**: 여러 인스턴스 동시 로드 + 고부하 상황에서 크래클/팝 없음 (Intel, Apple Silicon 각각 확인)
+- [x] 실시간 오디오 스레드 할당/락/블로킹 호출 감사 (`ProcessBlock` + `FET1176Processor::process()` 전체 리뷰) — 위반 없음:
+  - `ProcessBlock`은 스택 변수만 사용. `ISenderData<1>`는 `std::array` 기반 POD로 스택에 잡히고, `mGRSender.PushData()`는 미리 할당된 lock-free 큐(`IPlugQueue`)에 쓴다
+  - `process()`는 in-place로 동작하며 임시 버퍼를 잡지 않는다. Wet/Dry 믹스도 별도 dry 버퍼 없이 구현(블렌드 시점에 원본 샘플이 아직 버퍼에 남아 있음)
+- [x] 파라미터 전달 재점검 — 6개 파라미터(Input/Output/Attack/Release/Ratio/Mix) + All-Buttons-In 플래그 전부 `std::atomic` 경유. 미적용 항목 없음
+- [x] **감사에서 실제 버그 2건 발견·수정**:
+  1. **파라미터 전환 시 클릭(가청 결함)** — Ratio/All-Buttons-In 전환이 threshold와 ratio를 동시에 바꿔 `grDb`가 한 샘플 만에 점프했다. All-Buttons-In 토글 시 GR이 25dB→37dB로 튀어 **샘플 간 변화량이 평상시의 23배**. threshold/ratio도 5ms 스무딩을 태워 해결(0.47배로 감소). 어택/릴리즈 시정수에는 영향 없음 — 파라미터 고정 시 스무딩 값이 목표값과 같아져 계산식이 동일해지기 때문(타이밍 테스트로 확인)
+     - Ratio 전환만 놓고 보면 스무딩 없이도 점프가 거의 없다: 비율이 오를 때 임계값도 함께 오르는 테이블 때문에 GR 변화가 상쇄되기 때문(4:1에서 25.08dB, 20:1에서 25.12dB). All-Buttons-In은 임계값을 *낮추면서* 비율을 올려 두 효과가 겹치는 게 차이
+  2. **스무더의 denormal 진입 가능성** — 1차 IIR은 목표값에 지수적으로 수렴하며 잔차가 무한히 작아져 denormal 영역에 들어갈 수 있고, 일부 CPU에서 수십~수백 배 느려져 오디오 드롭아웃으로 이어진다. 잔차가 1e-20 미만이면 목표값으로 스냅하는 `smoothTowards()`로 통일해 방지
+- [x] 회귀 방지 테스트 추가(`dsp-tests/fet1176_paramjump_test.cpp`) — 파라미터 전환 전후 샘플 간 최대 변화량을 baseline(사인파 자체의 기울기)과 비교. **테스트가 실제로 회귀를 잡는지 검증하기 위해 스무딩을 임시 제거해 FAIL이 나오는 것까지 확인**했다
+  - 작성 중 테스트 자체의 결함 2건도 발견·수정: (1) 불연속이 발생하는 warmup↔측정 구간 *경계*를 diff에서 빠뜨림 (2) warmup 길이가 정확히 정수 주기라 전환 시점이 사인파의 0 교차점에 걸려, 게인이 아무리 튀어도 `0 x 무엇 = 0`이라 불연속이 드러나지 않음 → 1/4 주기를 더해 피크 근처에서 전환하도록 수정
+- [x] 전역/정적 상태 없음 재확인 — `FET1176Processor`의 모든 상태는 인스턴스 멤버. `static constexpr` 상수와 순수 함수(`ratioThresholdDb` 등)만 static이라 멀티 인스턴스 안전
+- [x] Universal binary 빌드 검증 — `lipo -info`로 x86_64+arm64 확인, pluginval level 10 SUCCESS (단, **Apple Silicon 상의 Rosetta 아닌 실제 Intel 하드웨어 로드 테스트는 미실시**)
+- [ ] (리스크 수용 시) `os_workgroup_join_self` 비공식 API 워크그룹 조인 프로토타입 — 미착수(비공식 API라 리스크 대비 이득 재검토 필요)
+- [ ] 실제 DAW에서 다중 인스턴스 + 고부하 크래클/팝 청취 테스트 — 미실시(자동 검증만으로는 확인 불가)
+
+**완료 기준**: 여러 인스턴스 동시 로드 + 고부하 상황에서 크래클/팝 없음 (Intel, Apple Silicon 각각 확인) — *코드 레벨 감사와 자동 회귀 테스트는 완료, 실기기 청취 검증은 남음*
 
 ## Phase 6 — 검증, 서명/공증, 배포
 
