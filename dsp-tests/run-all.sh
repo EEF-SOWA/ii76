@@ -10,7 +10,10 @@ set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 INCLUDE_DIR="../plugin/Ee1176"
-TESTS=(fet1176_timing_test fet1176_thd_test fet1176_mix_test fet1176_paramjump_test)
+# eon_dsp 공용 DSP 코어(third_party) — FET1176Processor.hpp가 Dsp/*.h를 include한다.
+# Dsp/Stages.h가 std::numbers를 쓰므로 C++20이 필요하다.
+EON_DSP_DIR="../third_party/eon_dsp"
+TESTS=(fet1176_timing_test fet1176_thd_test fet1176_mix_test fet1176_paramjump_test fet1176_alias_test)
 
 failed=0
 
@@ -19,7 +22,7 @@ for t in "${TESTS[@]}"; do
   echo "  ${t}"
   echo "=============================================="
 
-  if ! clang++ -std=c++17 -O2 -Wall -I "${INCLUDE_DIR}" "${t}.cpp" -o "${t}"; then
+  if ! clang++ -std=c++20 -O2 -Wall -I "${INCLUDE_DIR}" -I "${EON_DSP_DIR}" "${t}.cpp" -o "${t}"; then
     echo ">>> ${t}: 컴파일 실패"
     failed=1
     continue

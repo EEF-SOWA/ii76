@@ -19,6 +19,10 @@ enum EParams
   // 실린다 — 이전에는 오디오 스레드 플래그로만 존재해서 DAW 프로젝트를
   // 닫았다 열면 British mode 활성화 여부가 사라지는 문제가 있었다.
   kParamAllButtonsIn,
+  // 새츄레이션 anti-aliasing 등급(0=BaseRate, 1=2x 오버샘플링). 실물 1176에는
+  // 없는 모던 확장이라 노브가 아니라 우측 모던 영역의 작은 스위치로 노출한다.
+  // 등급이 지연을 바꾸므로 변경 시 SetLatency()로 호스트에 다시 보고한다.
+  kParamOversampling,
   kNumParams
 };
 
@@ -41,6 +45,7 @@ public:
   // 않으므로, 에디터가 열릴 때(프리셋을 이미 로드한 상태로 열리는 경우 포함)
   // RATIO 스위치의 시각 오버레이를 현재 파라미터 값에 맞춰 동기화한다.
   void OnUIOpen() override;
+  void OnParamChangeUI(int paramIdx, EParamSource source = kUnknown) override;
 
 #if IPLUG_DSP // http://bit.ly/2S64BDd
   void ProcessBlock(sample** inputs, sample** outputs, int nFrames) override;

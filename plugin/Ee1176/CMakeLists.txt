@@ -8,6 +8,12 @@ endif()
 
 project(Ee1176 VERSION 1.0.0)
 
+# eon_dsp(third_party) 헤더는 C++20을 요구한다(Dsp/Stages.h의 std::numbers).
+# iPlug2는 이 변수를 기본 17로 두므로 include 전에 올려준다.
+if(NOT DEFINED IPLUG2_CXX_STANDARD)
+  set(IPLUG2_CXX_STANDARD 20)
+endif()
+
 # Discover IPLUG2_DIR if not already set (for independent builds)
 if(NOT DEFINED IPLUG2_DIR)
   set(IPLUG2_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../iPlug2" CACHE PATH "iPlug2 root directory")
@@ -23,6 +29,13 @@ include(${IPLUG2_DIR}/iPlug2.cmake)
 
 find_package(iPlug2 REQUIRED)
 
+# eon_dsp — 프레임워크 비의존 공용 DSP 코어(헤더 온리). third_party/eon_dsp/REVISION
+# 에 고정된 리비전을 사용하며, #include "Dsp/Adaa.h" 형태로 접근한다.
+add_library(eon_dsp INTERFACE)
+add_library(eon::dsp ALIAS eon_dsp)
+target_include_directories(eon_dsp INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/eon_dsp")
+target_compile_features(eon_dsp INTERFACE cxx_std_20)
+
 # Build all formats except AUv3 (AUv3 is opt-in)
 # To include AUv3: FORMATS ALL_AUV3
 # To select specific formats: FORMATS APP VST3 AU
@@ -34,6 +47,7 @@ iplug_add_plugin(${PROJECT_NAME}
     resources/resource.h
   RESOURCES
     resources/fonts/Roboto-Regular.ttf
+  LINK eon::dsp
 )
 
 # VST3_PRESET_LIST는 opt-in 플래그다(IPlugVST3_ControllerBase.h 참고) — 이게

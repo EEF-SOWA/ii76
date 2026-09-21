@@ -170,6 +170,63 @@
 - [ ] 사용자 매뉴얼 작성 — 미착수
 - [x] **팩토리 프리셋 8종 + UI 메뉴 구현** — `Init`, `Vocal Smooth`, `Vocal British Mode`, `Drum Bus Punch`, `Bass Tighten`, `Master Bus Glue`, `Parallel NY Drums`, `Fast Limiter`. VST3 `VST3_PRESET_LIST`를 활성화해 호스트 프로그램 목록에도 노출하고, UI의 `PRESETS` 메뉴에서 `RestorePreset()`으로 호출한다. All-Buttons-In은 정식 파라미터로 저장·복원되며 Shift+클릭 시각 상태도 함께 동기화된다.
 
+## Phase 7 — eon_dsp 도입: 새츄레이션 anti-aliasing + 실시간 안전 (2026-09-22)
+
+**목표**: 공용 DSP 코어 `eon_dsp`를 도입해 비선형 스테이지의 aliasing을 줄이고 실시간 안전성을 보강한다. 방식은 **측정으로 결정**했다 — "CPU를 더 쓰는 것 자체는 음질 결과가 아니다" 원칙에 따라 후보를 실제 수치로 비교한 뒤에만 채택했다.
+
+### 7.1 벤더링
+
+- `third_party/eon_dsp/Dsp/*.h` (11 헤더, 원본 그대로) + `REVISION`(`c8e71f3c826e43f574804ecf63edaea1f34120ad`) + `PROVENANCE.md`
+- `plugin/Ee1176/CMakeLists.txt`: `eon::dsp` INTERFACE 타깃 + `IPLUG2_CXX_STANDARD 20` (`Dsp/Stages.h`가 `std::numbers`를 쓰므로 C++20 필수)
+- `dsp-tests/run-all.sh`: `-std=c++20` + `-I ../third_party/eon_dsp`
+
+### 7.2 후보 비교 (실측, 7 kHz 사인파 / 48 kHz / Mix 100%)
+
+7 kHz 입력이면 비선형이 만든 고조파(4차 28k, 5차 35k…)가 Nyquist 24k를 넘어 접혀서 7 kHz의 배수가 아닌 1k/6k/13k/20k에 alias로 나타난다. 입력이 순수 사인파이므로 그 위치의 에너지는 전부 aliasing이다(순수 입력만 넣었을 때 바닥은 -287 dBc로 측정 방법 자체를 검증).
+
+| 후보 | alias | 음색(기본파/THD) | 레이턴시 |
+| --- | --- | --- | --- |
+| 현재(베이스레이트 tanh) | -51.7 dBc (@0 dBFS 7 kHz) | 기준 | 0 |
+| ADAA1 (`eon::ADAA1`) | -67.0 dBc | 기본파 유지, **20 kHz -11.7 dB / 16 kHz -6 dB 고역 감쇠** | 0 |
+| **2x FIR (`eon::Oversampler`)** | **-71.9 dBc** | **기본파 +0.000 dB, THD 4.603% → 4.532% (사실상 불변)** | **35 샘플(정수)** |
+| 4x FIR | -89.5 dBc | 동일 | 46.5 샘플(소수 → 병렬 정렬 불가) |
+
+**채택: 2x FIR.** ADAA는 레이턴시가 0이지만 ADAA의 정의상 출력이 두 샘플 평균(`(x[n]+x[n-1])/2`)을 거치므로 고역이 최대 -11.7 dB 감쇠한다 — aliasing 대신 음색이 바뀌는 거래라서 탈락. 오버샘플링은 음색을 그대로 두고 alias만 줄인다(프로세서 전체 기준 +10 dB 입력에서 59.6 dB, +20 dB에서 28.0 dB 개선). 4x는 half-band FIR 왕복 지연이 46.5 샘플이라 dry/wet을 샘플 단위로 정렬할 수 없어 제외했다.
+
+### 7.3 구현
+
+- 새츄레이션 스테이지를 `eon::Oversampler`(Kaiser half-band, 71 tap) 2x 왕복 안에서 처리
+- **dry 경로 지연 보상**: wet이 35 샘플 늦어지므로 dry도 같은 만큼 늦춰 병렬 Mix에서 위상이 어긋나지 않게 한다(콤 필터링 방지). 보고 레이턴시는 `SetLatency()`로 호스트에 전달
+- wet 경로에 `eon::DCBlocker`(double, 18 Hz) 추가 — Mix=0일 때 dry가 비트 단위로 그대로 나가는 Phase 4 계약을 깨지 않도록 wet에만 건다
+- `process()` 진입 시 `eon::ScopedDenormalsOff`(FTZ/DAZ) — 감쇠 꼬리에서의 denormal 폭주 차단
+- 블록 크기가 내부 capacity보다 크면 할당 없이 청크로 분할 처리(오디오 스레드 할당 금지 원칙 유지)
+- 새 파라미터 `kParamOversampling`(`Oversampling`, enum `1x`/`2x`, **기본 2x**). 기존 파라미터 인덱스는 그대로 두고 **끝에 추가**했으며 프리셋 8종에 함께 저장된다
+- **UI**: 실물 UREI 1176LN 패널 기준으로 재작성(블루 스트라이프 + 검정 페이스 + 알루미늄 랙 이어/나사 + 크림색 GR VU 미터 + 노브 눈금 인쇄). 배경은 레이어로 한 번만 그려 캐시하고, 새츄레이션 등급 스위치는 모던 확장 영역(MIX 옆)에 둔다
+
+### 7.4 검증 (모두 통과)
+
+- `dsp-tests/run-all.sh` 5/5 통과
+  - `fet1176_timing_test` — 어택/릴리즈 시정수, 정상상태 GR 곡선(오차 0.0%)
+  - `fet1176_thd_test` — 1 kHz THD **0.397%**(2x 적용 후 0.39742%, 스펙 0.5% 이내)
+  - `fet1176_mix_test` — **등급별(BaseRate/2x)** Mix=0 일치, Mix=50% 선형 보간 일치, **보고 레이턴시 == 실측 임펄스 그룹 지연**(2x에서 35 == 35)
+  - `fet1176_paramjump_test` — 파라미터 전환 시 클릭 없음
+  - `fet1176_alias_test` (신규) — 등급별 alias 개선 + 음색 보존 게이트
+- pluginval **strictness 10 SUCCESS**
+- `auval -v aufx Ee11 EonA` → **AU VALIDATION SUCCEEDED**
+- Standalone 앱 실행 + 실제 창 캡처로 UI 시각 확인
+
+### 7.5 함께 수정한 배포 블로커 (rename 커밋 회귀)
+
+커밋 `8334b18`("Rename plugin display name to EE-1176 mkii")이 `resources/*.plist`의 `CFBundleExecutable`까지 표시명(`EE-1176 mkii`)으로 바꿔버려 실제 바이너리 이름(`Ee1176`)과 어긋났다. 그 결과 **Standalone 앱은 실행 불가**, **VST3/AU는 호스트가 로드 실패**(pluginval "Num plugins found: 0")였다.
+
+- `Ee1176-macOS-Info.plist`, `Ee1176-VST3-Info.plist`, `Ee1176-AU-Info.plist`의 `CFBundleExecutable`을 실제 바이너리 이름 `Ee1176`으로 정정(표시명 `CFBundleName`은 유지)
+- 정정 후 VST3/AU/Standalone 모두 정상 로드 확인
+
+**완료 기준**: 새츄레이션 aliasing이 실측으로 개선되고 음색(기본파·THD)이 보존되며, 호스트 보고 레이턴시가 실측 그룹 지연과 일치 — *자동 게이트 전부 통과. DAW 청취와 실제 하드웨어 대비 보정은 여전히 미실시(Phase 6 잔여 항목과 동일).*
+
+---
+
+
 ---
 
 ## 남은 작업 요약
@@ -178,6 +235,8 @@
 1. Phase 3의 정밀화 — Rev A/Rev E 리비전 스위치, 50Hz 사인파 스펙트럴 분석 기반 왜곡 패턴 검증
 2. 프리셋 세트 + 사용자 매뉴얼 작성
 3. (선택) 사이드체인 입력, `os_workgroup_join_self` 워크그룹 조인 프로토타입
+4. (Phase 7 후속) 새츄레이션 등급 확장 — 4x(소수 지연 보상 필요), ADAA 하이브리드 검토,
+   등급별 CPU 벤치마크(현재 2x를 기본으로 켠 상태의 실측 비용은 미기록)
 
 **외부 조건이 필요해 대신 처리할 수 없는 것**
 1. **Developer ID Application 인증서** — Apple Developer Program 멤버십 필요. 이것 없이는 배포용 서명·공증 불가
