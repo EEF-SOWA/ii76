@@ -22,6 +22,17 @@ enum class CompRatio
   R20_1
 };
 
+// UAD 1176 계열의 리비전별 색채를 분리하기 위한 프로파일.
+// 현재 설치된 UADx generic 플러그인은 이 선택지를 노출하지 않으므로,
+// Rev E는 기존 ii76 동작을 보존하고 Rev A는 공개된 "더 높은 왜곡" 경향을
+// 반영한 provisional profile로 둔다. 실제 revision별 UAD 캡처가 확보되면
+// 아래 계수를 측정값으로 교체한다.
+enum class RevisionProfile
+{
+  RevE = 0,
+  RevA = 1
+};
+
 // FET 새츄레이션 스테이지의 anti-aliasing 등급.
 //
 // 배경(측정 근거는 ROADMAP.md "Phase 7" 참고): 비선형 새츄레이션은 7 kHz 사인파를
@@ -53,7 +64,17 @@ class FET1176Processor
 public:
   static constexpr float kAllButtonsRatio = 16.0f;
   static constexpr float kAllButtonsThresholdDropDb = 6.0f;
-  static constexpr float kAllButtonsExtraSaturationMix = 0.6f;
+  // UAD generic ratio-level sweep shows a much smaller hot-level color step
+  // than the original provisional value. Keep All Buttons distinct, but do
+  // not saturate the FET stage fully at every sustained hot level.
+  static constexpr float kAllButtonsExtraSaturationMix = 0.20f;
+  // All Buttons In reshapes the circuit bias, which the reference shows as a much
+  // stronger even-harmonic (and slightly stronger odd-harmonic) color.
+  static constexpr float kAllButtonsEvenMaxMix = 1.0f;
+  static constexpr float kAllButtonsEvenGrReferenceDb = 14.0f;
+  static constexpr float kAllButtonsEvenGrSlope = 0.075f;
+  static constexpr float kAllButtonsExtraEvenDrive = 0.065f;
+  static constexpr float kAllButtonsExtraFetDrive = 2.20f;
 
   // 새츄레이션 스테이지의 채널 수 상한. PLUG_CHANNEL_IO("1-1 2-2")와 일치한다.
   static constexpr size_t kMaxChannels = 2;
@@ -68,9 +89,18 @@ public:
     , targetAllButtonsIn(false)
     , targetMix(1.0f)
     , targetSatQuality(SatQuality::Oversampled2x)
+    , targetRevision(RevisionProfile::RevE)
+    , targetHeadroomDb(0.0f)
+    , targetSidechainTilt(0.0f)
+    , targetColorBox(false)
     , currentInputLinear(1.0f)
     , currentOutputLinear(1.0f)
     , currentMix(1.0f)
+    , currentRevisionMix(0.0f)
+    , currentHeadroomDb(0.0f)
+    , currentSidechainTilt(0.0f)
+    , currentColorBoxMix(0.0f)
+    , currentAllButtons(0.0f)
     , currentThresholdDb(ratioThresholdDb(CompRatio::R4_1))
     , currentRatioValue(ratioNumericValue(CompRatio::R4_1))
     , envelopeDb(kFloorDb)
@@ -102,6 +132,10 @@ public:
     mOutLinear.assign(cap, 1.0f);
     mWetMix.assign(cap, 1.0f);
     mSatMix.assign(cap, 0.0f);
+    mInputAmpMix.assign(cap, 0.0f);
+    mOutputAmpMix.assign(cap, 0.0f);
+    mEvenMix.assign(cap, 0.0f);
+    mRevisionMix.assign(cap, 0.0f);
 
     for (size_t c = 0; c < kMaxChannels; ++c)
     {
@@ -114,6 +148,11 @@ public:
     currentInputLinear = dbToLinear(targetInputDb.load(std::memory_order_relaxed));
     currentOutputLinear = dbToLinear(targetOutputDb.load(std::memory_order_relaxed));
     currentMix = targetMix.load(std::memory_order_relaxed);
+    currentRevisionMix = targetRevision.load(std::memory_order_relaxed) == RevisionProfile::RevA ? 1.0f : 0.0f;
+    currentHeadroomDb = targetHeadroomDb.load(std::memory_order_relaxed);
+    currentSidechainTilt = std::clamp(targetSidechainTilt.load(std::memory_order_relaxed), 0.0f, 1.0f);
+    currentColorBoxMix = targetColorBox.load(std::memory_order_relaxed) ? 1.0f : 0.0f;
+    currentAllButtons = targetAllButtonsIn.load(std::memory_order_relaxed) ? 1.0f : 0.0f;
     {
       const CompRatio r = targetRatio.load(std::memory_order_relaxed);
       const bool abi = targetAllButtonsIn.load(std::memory_order_relaxed);
@@ -134,6 +173,10 @@ public:
   // 0.0 = 완전 dry(바이패스), 1.0 = 완전 wet. 병렬(뉴욕) 컴프레션용.
   void setMix(float mix) noexcept { targetMix.store(mix, std::memory_order_relaxed); }
   void setSatQuality(SatQuality q) noexcept { targetSatQuality.store(q, std::memory_order_relaxed); }
+  void setRevision(RevisionProfile revision) noexcept { targetRevision.store(revision, std::memory_order_relaxed); }
+  void setHeadroomDb(float db) noexcept { targetHeadroomDb.store(db, std::memory_order_relaxed); }
+  void setSidechainTilt(float amount) noexcept { targetSidechainTilt.store(amount, std::memory_order_relaxed); }
+  void setColorBox(bool enabled) noexcept { targetColorBox.store(enabled, std::memory_order_relaxed); }
 
   // 현재 게인 리덕션량(dB, 양수)을 UI 미터링 등에 쓸 수 있도록 노출.
   float getGainReductionDb() const noexcept { return grDb; }
@@ -168,6 +211,10 @@ public:
     ctrl.attackSec = std::max(1.0e-6f, targetAttackSec.load(std::memory_order_relaxed));
     ctrl.releaseSec = std::max(1.0e-6f, targetReleaseSec.load(std::memory_order_relaxed));
     ctrl.allButtonsIn = targetAllButtonsIn.load(std::memory_order_relaxed);
+    ctrl.revision = targetRevision.load(std::memory_order_relaxed);
+    ctrl.headroomDb = targetHeadroomDb.load(std::memory_order_relaxed);
+    ctrl.sidechainTilt = std::clamp(targetSidechainTilt.load(std::memory_order_relaxed), 0.0f, 1.0f);
+    ctrl.colorBox = targetColorBox.load(std::memory_order_relaxed);
 
     const CompRatio ratio = targetRatio.load(std::memory_order_relaxed);
     ctrl.thresholdDb = ctrl.allButtonsIn
@@ -199,10 +246,45 @@ public:
 
 private:
   static constexpr float kFloorDb = -120.0f;
-  static constexpr float kFetSaturationDrive = 0.8f;
+  // The level-matched UAD comparison shows the odd-harmonic (3rd) content of the
+  // reference staying roughly flat as compression increases (-68 dBc nominal,
+  // -71 dBc hot), so the GR-proportional FET mix saturates instead of running to
+  // full mix the way the earlier provisional value did.
   static constexpr float kFetSaturationGrDbForFullMix = 20.0f;
-  // tanh(0.8) — 새츄레이션 곡선의 소신호 이득을 1로 정규화하는 상수.
-  static constexpr float kFetSaturationNorm = 0.6640367702678489f;
+  static constexpr float kFetSaturationMaxMix = 0.26f;
+
+  // Input-amplifier asymmetry. A symmetric tanh produces odd harmonics only, yet
+  // every level-matched reference capture is dominated by the 2nd harmonic
+  // (-62 dBc at nominal, -50 dBc hot). This bounded even-harmonic term rides on
+  // the Input drive, so it is exactly zero at the 0 dB reference and grows with
+  // signal level the way the reference does.
+  static constexpr float kEvenStartDb = 0.0f;
+  static constexpr float kEvenFullDb = 20.0f;
+
+  // UAD 1176 계열은 FET gain reduction만이 아니라 input/output amplifier
+  // 경로도 색채를 만든다. 기존 FET stage보다 낮은 drive의 독립 stage로 두고,
+  // 각 노브가 충분히 올라갔을 때만 서서히 섞는다. 0 dB 기준점에서는 mix가
+  // 0이므로 기존 timing/THD 회귀와 기본 preset의 선형 동작을 보존한다.
+  static constexpr float kInputAmpStartDb = 6.0f;
+  static constexpr float kInputAmpFullDb = 30.0f;
+  static constexpr float kOutputAmpStartDb = 3.0f;
+  static constexpr float kOutputAmpFullDb = 15.0f;
+  static constexpr float kColorBoxSaturationMix = 0.12f;
+
+  struct RevisionTuning
+  {
+    float inputAmpDrive;
+    float outputAmpDrive;
+    float fetDrive;
+    float evenDrive;
+  };
+
+  // Rev E는 U1에서 검증한 값을 그대로 유지한다. Rev A는 같은 노브 위치에서
+  // amplifier/FET stage의 drive가 더 빨리 색채를 내도록 한 첫 프로파일이다.
+  // Calibrated first against the installed generic UADx sweep. Rev A remains
+  // provisional until a revision-specific UAD reference is available.
+  static constexpr RevisionTuning kRevETuning {0.20f, 0.14f, 0.50f, 0.195f};
+  static constexpr RevisionTuning kRevATuning {0.26f, 0.19f, 0.64f, 0.250f};
 
   static constexpr int kDefaultMaxBlock = 4096;
   static constexpr int kMinBlockCapacity = 2048;
@@ -216,19 +298,63 @@ private:
     float thresholdDb = 0.0f, ratioValue = 4.0f;
     float attackSec = 0.0003f, releaseSec = 0.3f;
     bool allButtonsIn = false;
+    RevisionProfile revision = RevisionProfile::RevE;
+    float headroomDb = 0.0f;
+    float sidechainTilt = 0.0f;
+    bool colorBox = false;
     int latency = 0;
   };
 
   // FET 새츄레이션 전달함수. 기존 캐릭터와 드라이브 상수를 그대로 유지한다.
-  static float fetShape(float x) noexcept
+  static RevisionTuning blendRevisionTuning(float revisionMix) noexcept
   {
-    return std::tanh(kFetSaturationDrive * x) / kFetSaturationNorm;
+    return {
+      kRevETuning.inputAmpDrive + revisionMix * (kRevATuning.inputAmpDrive - kRevETuning.inputAmpDrive),
+      kRevETuning.outputAmpDrive + revisionMix * (kRevATuning.outputAmpDrive - kRevETuning.outputAmpDrive),
+      kRevETuning.fetDrive + revisionMix * (kRevATuning.fetDrive - kRevETuning.fetDrive),
+      kRevETuning.evenDrive + revisionMix * (kRevATuning.evenDrive - kRevETuning.evenDrive)
+    };
+  }
+
+  static float fetShape(float x, float drive) noexcept
+  {
+    const float norm = std::tanh(drive);
+    return norm > 1.0e-6f ? std::tanh(drive * x) / norm : x;
+  }
+
+  // Even (asymmetric) component. Squaring the bounded odd shaper yields only
+  // even-order harmonics, and its DC offset is removed by the wet-path blocker.
+  static float evenShape(float x, float drive) noexcept
+  {
+    const float t = std::tanh(drive * x);
+    return t * t;
+  }
+
+  static float inputAmpShape(float x, float drive) noexcept
+  {
+    const float norm = std::tanh(drive);
+    return norm > 1.0e-6f ? std::tanh(drive * x) / norm : x;
+  }
+
+  static float outputAmpShape(float x, float drive) noexcept
+  {
+    const float norm = std::tanh(drive);
+    return norm > 1.0e-6f ? std::tanh(drive * x) / norm : x;
+  }
+
+  static float controlColorMix(float driveDb, float startDb, float fullDb) noexcept
+  {
+    return std::clamp((driveDb - startDb) / (fullDb - startDb), 0.0f, 1.0f);
   }
 
   void resetDspState() noexcept
   {
     envelopeDb = kFloorDb;
     grDb = 0.0f;
+    mCompressionDwellSamples = 0;
+    mWasAboveThreshold = false;
+    mReleaseScale = 1.0f;
+    mSidechainLow = 0.0f;
     mDryPos = 0;
     for (size_t c = 0; c < kMaxChannels; ++c)
     {
@@ -246,7 +372,7 @@ private:
     // Input/Output 노브 자체의 지퍼 노이즈 방지용 스무딩 (5ms)
     const float gainAlpha = timeConstantToAlpha(0.005f);
     const float attackAlpha = timeConstantToAlpha(ctrl.attackSec);
-    const float releaseAlpha = timeConstantToAlpha(ctrl.releaseSec);
+    const float sidechainAlpha = timeConstantToAlpha(0.010f);
 
     // --- 1단계: 디텍터 + 게인/새츄레이션 계수 (베이스레이트) ---
     for (size_t i = 0; i < n; ++i)
@@ -254,6 +380,16 @@ private:
       smoothTowards(currentInputLinear, ctrl.inLin, gainAlpha);
       smoothTowards(currentOutputLinear, ctrl.outLin, gainAlpha);
       smoothTowards(currentMix, ctrl.mix, gainAlpha);
+      smoothTowards(currentRevisionMix,
+                    ctrl.revision == RevisionProfile::RevA ? 1.0f : 0.0f,
+                    gainAlpha);
+      smoothTowards(currentHeadroomDb, ctrl.headroomDb, gainAlpha);
+      smoothTowards(currentSidechainTilt, ctrl.sidechainTilt, gainAlpha);
+      smoothTowards(currentColorBoxMix, ctrl.colorBox ? 1.0f : 0.0f, gainAlpha);
+      smoothTowards(currentAllButtons, ctrl.allButtonsIn ? 1.0f : 0.0f, gainAlpha);
+
+      const RevisionTuning tuning = blendRevisionTuning(currentRevisionMix);
+      mRevisionMix[i] = currentRevisionMix;
 
       // Ratio 전환과 All-Buttons-In 토글도 스무딩한다. 이 둘은 threshold와
       // ratio를 동시에 바꾸므로 그대로 두면 grDb가 한 샘플 만에 몇 dB씩 점프해
@@ -262,6 +398,14 @@ private:
       smoothTowards(currentThresholdDb, ctrl.thresholdDb, gainAlpha);
       smoothTowards(currentRatioValue, ctrl.ratioValue, gainAlpha);
 
+      const float inputDb = linearToDb(currentInputLinear);
+      const float outputDb = linearToDb(currentOutputLinear);
+      mInputAmpMix[i] = controlColorMix(inputDb, kInputAmpStartDb, kInputAmpFullDb);
+      mOutputAmpMix[i] = controlColorMix(outputDb, kOutputAmpStartDb, kOutputAmpFullDb);
+      // The All Buttons contribution is applied after the detector updates GR,
+      // because the reference's extra asymmetry falls at the hottest levels.
+      mEvenMix[i] = controlColorMix(inputDb, kEvenStartDb, kEvenFullDb);
+
       // 스테레오 링크: 전 채널 중 절대값이 가장 큰 샘플을 디텍터 입력으로 사용
       float peak = 0.0f;
       for (size_t c = 0; c < numChannels; ++c)
@@ -269,14 +413,42 @@ private:
         const float dry = static_cast<float>(buffer[c][offset + i]);
         mDryIn[c][i] = dry;
         mDriven[c][i] = dry * currentInputLinear;
-        peak = std::max(peak, std::fabs(mDriven[c][i]));
+        const float detectorSample = mDriven[c][i]
+          + mInputAmpMix[i] * (inputAmpShape(mDriven[c][i], tuning.inputAmpDrive) - mDriven[c][i]);
+        peak = std::max(peak, std::fabs(detectorSample));
       }
       for (size_t c = numChannels; c < kMaxChannels; ++c)
         mDriven[c][i] = 0.0f;
 
-      const float peakDb = linearToDb(peak);
+      // Modern extension: tilt the detector toward fast-changing content.
+      // At zero the original detector path is bit-for-bit unchanged.
+      mSidechainLow += sidechainAlpha * (peak - mSidechainLow);
+      const float tiltedPeak = peak + currentSidechainTilt * std::max(peak - mSidechainLow, 0.0f);
+      const float peakDb = linearToDb(tiltedPeak) - currentHeadroomDb;
 
-      // 프로그램-디펜던트 엔벨로프: 레벨이 오르면 attack, 내리면 release 계수로 추종
+      // 프로그램-디펜던트 엔벨로프: 짧은 피크는 빠르게, 오래 유지된 압축은
+      // 느리게 회복한다. All-Buttons-In은 회로 바이어스 변화가 더 커지는
+      // transition을 재현하기 위해 fast/slow 범위를 조금 넓힌다.
+      const bool aboveThreshold = peakDb > currentThresholdDb;
+      if (aboveThreshold)
+      {
+        mCompressionDwellSamples = std::min<std::size_t>(
+          mCompressionDwellSamples + 1,
+          static_cast<std::size_t>(sampleRate * 2.0));
+        mWasAboveThreshold = true;
+      }
+      else if (mWasAboveThreshold)
+      {
+        const float dwellSec = static_cast<float>(mCompressionDwellSamples) / static_cast<float>(sampleRate);
+        const float transition = std::clamp((dwellSec - 0.02f) / 0.20f, 0.0f, 1.0f);
+        const float fastScale = ctrl.allButtonsIn ? 0.55f : 0.65f;
+        const float slowScale = ctrl.allButtonsIn ? 1.20f : 1.00f;
+        mReleaseScale = fastScale + transition * (slowScale - fastScale);
+        mWasAboveThreshold = false;
+        mCompressionDwellSamples = 0;
+      }
+
+      const float releaseAlpha = timeConstantToAlpha(ctrl.releaseSec * mReleaseScale);
       const float detAlpha = (peakDb > envelopeDb) ? attackAlpha : releaseAlpha;
       envelopeDb += detAlpha * (peakDb - envelopeDb);
 
@@ -284,16 +456,19 @@ private:
       // 어택/릴리즈 시정수는 위의 envelopeDb 스무딩 한 단계에서 전부 반영되므로
       // GR을 여기서 다시 스무딩하지 않는다(2차 캐스케이드 방지).
       const float overDb = envelopeDb - currentThresholdDb;
-      grDb = (overDb > 0.0f) ? overDb * (1.0f - 1.0f / currentRatioValue) : 0.0f;
+      const float baseGrDb = (overDb > 0.0f)
+        ? overDb * (1.0f - 1.0f / currentRatioValue)
+        : 0.0f;
+      grDb = baseGrDb * (1.0f - currentColorBoxMix);
 
       mGrLinear[i] = dbToLinear(-grDb);
       mOutLinear[i] = currentOutputLinear;
       mWetMix[i] = currentMix;
 
       // GR이 커질수록 FET 비선형성이 강해진다(0dB면 클린).
-      float saturationMix = std::min(grDb / kFetSaturationGrDbForFullMix, 1.0f);
-      if (ctrl.allButtonsIn)
-        saturationMix = std::min(saturationMix + kAllButtonsExtraSaturationMix, 1.0f);
+      float saturationMix = std::min(grDb / kFetSaturationGrDbForFullMix, kFetSaturationMaxMix);
+      saturationMix = std::min(saturationMix + currentAllButtons * kAllButtonsExtraSaturationMix, 1.0f);
+      saturationMix = std::max(saturationMix, kColorBoxSaturationMix * currentColorBoxMix);
       mSatMix[i] = saturationMix;
     }
 
@@ -308,8 +483,29 @@ private:
         for (int i = 0; i < hi; ++i)
         {
           const float x = mUpScratch[c][i];
-          const float m = mSatMix[static_cast<size_t>(i) / static_cast<size_t>(factor)];
-          mUpScratch[c][i] = x + m * (fetShape(x) - x);
+          const size_t baseIndex = static_cast<size_t>(i) / static_cast<size_t>(factor);
+          const float inputMix = mInputAmpMix[baseIndex];
+          const RevisionTuning tuning = blendRevisionTuning(mRevisionMix[baseIndex]);
+          const float inputColored = x + inputMix * (inputAmpShape(x, tuning.inputAmpDrive) - x);
+          const float fetMix = mSatMix[baseIndex];
+          const float grForColor = std::max(0.0f, -linearToDb(mGrLinear[baseIndex]));
+          const float allEvenTarget = std::clamp(
+            kAllButtonsEvenMaxMix
+              - kAllButtonsEvenGrSlope * std::max(0.0f, grForColor - kAllButtonsEvenGrReferenceDb),
+            0.09f, kAllButtonsEvenMaxMix);
+          const float evenMix = mEvenMix[baseIndex]
+            + currentAllButtons * (allEvenTarget - mEvenMix[baseIndex]);
+          const float fetDrive = tuning.fetDrive + currentAllButtons * kAllButtonsExtraFetDrive;
+          const float evenDrive = tuning.evenDrive + currentAllButtons * kAllButtonsExtraEvenDrive;
+          // The reference keeps the odd FET component comparatively stable as
+          // compression increases, while the asymmetric even component follows
+          // the driven input level. Apply those paths at their respective circuit
+          // positions so a hot input does not inflate the 3rd harmonic before GR.
+          const float compressed = inputColored * mGrLinear[baseIndex];
+          const float oddColored = compressed
+            + fetMix * (fetShape(compressed, fetDrive) - compressed);
+          mUpScratch[c][i] = oddColored
+            + evenMix * evenShape(inputColored, evenDrive) * mGrLinear[baseIndex];
         }
         mOversampler[c].down(mUpScratch[c].data(), mSaturated[c].data(), static_cast<int>(n));
       }
@@ -321,7 +517,22 @@ private:
         for (size_t i = 0; i < n; ++i)
         {
           const float x = mDriven[c][i];
-          mSaturated[c][i] = x + mSatMix[i] * (fetShape(x) - x);
+          const RevisionTuning tuning = blendRevisionTuning(mRevisionMix[i]);
+          const float inputColored = x + mInputAmpMix[i] * (inputAmpShape(x, tuning.inputAmpDrive) - x);
+          const float grForColor = std::max(0.0f, -linearToDb(mGrLinear[i]));
+          const float allEvenTarget = std::clamp(
+            kAllButtonsEvenMaxMix
+              - kAllButtonsEvenGrSlope * std::max(0.0f, grForColor - kAllButtonsEvenGrReferenceDb),
+            0.09f, kAllButtonsEvenMaxMix);
+          const float evenMix = mEvenMix[i]
+            + currentAllButtons * (allEvenTarget - mEvenMix[i]);
+          const float fetDrive = tuning.fetDrive + currentAllButtons * kAllButtonsExtraFetDrive;
+          const float evenDrive = tuning.evenDrive + currentAllButtons * kAllButtonsExtraEvenDrive;
+          const float compressed = inputColored * mGrLinear[i];
+          const float oddColored = compressed
+            + mSatMix[i] * (fetShape(compressed, fetDrive) - compressed);
+          mSaturated[c][i] = oddColored
+            + evenMix * evenShape(inputColored, evenDrive) * mGrLinear[i];
         }
       }
     }
@@ -337,9 +548,13 @@ private:
         const int readPos = (mDryPos - ctrl.latency + kDryLineSize) % kDryLineSize;
         const float dry = mDryLine[c][readPos];
 
-        // 새츄레이션 뒤에 리덕션을 곱한다 — 감쇠된 출력이 아니라 통과 중인
-        // 신호를 FET가 왜곡하는 실제 동작과 순서를 맞춘 것(Phase 2의 THD 역설 수정).
-        const float wetRaw = mSaturated[c][i] * mGrLinear[i] * mOutLinear[i];
+        // mSaturated already contains the detector gain reduction. Keeping the
+        // output trim here avoids applying the same GR twice after the odd FET
+        // path was moved to the post-compression signal position.
+        const float wetAfterGain = mSaturated[c][i] * mOutLinear[i];
+        const RevisionTuning tuning = blendRevisionTuning(mRevisionMix[i]);
+        const float wetRaw = wetAfterGain
+          + mOutputAmpMix[i] * (outputAmpShape(wetAfterGain, tuning.outputAmpDrive) - wetAfterGain);
         // wet 경로에만 DC 블로커를 둔다 — Mix=0일 때 dry가 비트 단위로 그대로
         // 나가야 하는 Phase 4 계약을 깨지 않기 위함(eon_dsp double DCBlocker).
         const float wet = mDcBlocker[c].process(wetRaw);
@@ -416,15 +631,28 @@ private:
   std::atomic<bool> targetAllButtonsIn;
   std::atomic<float> targetMix;
   std::atomic<SatQuality> targetSatQuality;
+  std::atomic<RevisionProfile> targetRevision;
+  std::atomic<float> targetHeadroomDb;
+  std::atomic<float> targetSidechainTilt;
+  std::atomic<bool> targetColorBox;
 
   // 오디오 스레드 전용 상태 (블록 간 연속성을 위해 유지)
   float currentInputLinear;
   float currentOutputLinear;
   float currentMix;
+  float currentRevisionMix;
+  float currentHeadroomDb;
+  float currentSidechainTilt;
+  float currentColorBoxMix;
+  float currentAllButtons;
   float currentThresholdDb;
   float currentRatioValue;
   float envelopeDb;
   float grDb;
+  std::size_t mCompressionDwellSamples = 0;
+  bool mWasAboveThreshold = false;
+  float mReleaseScale = 1.0f;
+  float mSidechainLow = 0.0f;
 
   // 준비 단계에서만 크기가 바뀌는 버퍼들
   size_t mMaxBlock = static_cast<size_t>(kDefaultMaxBlock);
@@ -436,6 +664,10 @@ private:
   std::vector<float> mOutLinear;
   std::vector<float> mWetMix;
   std::vector<float> mSatMix;
+  std::vector<float> mInputAmpMix;
+  std::vector<float> mOutputAmpMix;
+  std::vector<float> mEvenMix;
+  std::vector<float> mRevisionMix;
 
   eon::Oversampler mOversampler[kMaxChannels];
   eon::DCBlocker mDcBlocker[kMaxChannels];

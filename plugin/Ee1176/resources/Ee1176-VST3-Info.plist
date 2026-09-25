@@ -7,13 +7,13 @@
 	<key>CFBundleExecutable</key>
 	<string>Ee1176</string>
 	<key>CFBundleGetInfoString</key>
-	<string>EE-1176 mkii v1.0.0 Copyright 2026 Eon Audio</string>
+	<string>Ee1176 v1.0.0 Copyright 2026 Eon Audio</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.EonAudio.vst3.Ee1176</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>EE-1176 mkii</string>
+	<string>Ee1176</string>
 	<key>CFBundlePackageType</key>
 	<string>BNDL</string>
 	<key>CFBundleShortVersionString</key>

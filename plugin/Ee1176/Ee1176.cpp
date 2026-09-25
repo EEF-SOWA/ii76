@@ -1,6 +1,7 @@
 #include "Ee1176.h"
 #include "IPlug_include_in_plug_src.h"
 #include "IControls.h"
+#include <algorithm>
 #include <cmath>
 #include <string>
 #include <vector>
@@ -25,6 +26,7 @@ namespace ui
 const IColor kFaceTop(255, 30, 30, 32);
 const IColor kFaceMid(255, 20, 20, 22);
 const IColor kFaceBot(255, 11, 11, 13);
+const IColor kRevAWarm(255, 34, 27, 27);
 const IColor kStripeA(255, 34, 68, 156);
 const IColor kStripeB(255, 17, 38, 100);
 const IColor kStripeEdge(255, 9, 20, 58);
@@ -42,6 +44,7 @@ const IColor kBezelA(255, 236, 238, 242);
 const IColor kBezelB(255, 120, 123, 130);
 const IColor kAmber(255, 226, 168, 74);
 const IColor kDivider(255, 78, 80, 86);
+const IColor kModernFace(255, 15, 16, 19);
 
 // 노브 주위 눈금 + (선택) 숫자. 1176은 눈금이 패널에 인쇄돼 있고 노브 자체에는
 // 표시선만 있다.
@@ -72,6 +75,33 @@ void DrawKnobScale(IGraphics& g, const IRECT& knobR, int nTicks, bool withNumber
       snprintf(buf, sizeof(buf), "%d", static_cast<int>(std::round(t * 10.f)));
       g.DrawText(IText(9.f, ui::kSilverDim, "Roboto-Regular", EAlign::Center), buf,
                  IRECT(cx + rn * s - 8.f, cy - rn * c - 11.f, cx + rn * s + 8.f, cy - rn * c + 11.f));
+    }
+  }
+}
+
+void Draw1176Scale(IGraphics& g, const IRECT& knobR, const std::vector<const char*>& labels,
+                   float tickIn = 0.61f, float tickOut = 0.72f, float numberRadius = 0.83f)
+{
+  const float cx = knobR.MW();
+  const float cy = knobR.MH();
+  const int nTicks = static_cast<int>(labels.size());
+  for (int i = 0; i < nTicks; ++i)
+  {
+    const float t = static_cast<float>(i) / static_cast<float>(nTicks - 1);
+    const float angle = (-135.f + t * 270.f) * (static_cast<float>(M_PI) / 180.f);
+    const float s = std::sin(angle);
+    const float c = std::cos(angle);
+    const bool major = labels[static_cast<size_t>(i)][0] != '\0';
+    g.DrawLine(major ? kTick : kSilverDim,
+               cx + knobR.W() * tickIn * s, cy - knobR.W() * tickIn * c,
+               cx + knobR.W() * tickOut * s, cy - knobR.W() * tickOut * c,
+               nullptr, major ? 1.5f : 0.9f);
+    if (major)
+    {
+      const float rn = knobR.W() * numberRadius;
+      g.DrawText(IText(9.f, kSilver, "Roboto-Regular", EAlign::Center), labels[static_cast<size_t>(i)],
+                 IRECT(cx + rn * s - 14.f, cy - rn * c - 10.f,
+                       cx + rn * s + 14.f, cy - rn * c + 10.f));
     }
   }
 }
@@ -109,9 +139,10 @@ void FillGradient(IGraphics& g, const IPattern& pattern, const IRECT& r, float r
 // 패널 전체 기하. 컨트롤 배치와 배경 드로잉이 같은 값을 공유하도록 한 곳에서 계산한다.
 struct PanelLayout
 {
-  IRECT bounds, leftEar, rightEar, face, stripe, body;
-  IRECT inputKnob, outputKnob, attackKnob, releaseKnob, ratioSwitch, meter, mixKnob, osSwitch, presetBtn;
-  IRECT ratioDivider, extrasDivider;
+  IRECT bounds, leftEar, rightEar, face, main, modern, meterBay, badge;
+  IRECT inputKnob, outputKnob, attackKnob, releaseKnob, ratioSwitch, meter, meterSwitch;
+  IRECT mixKnob, headroomKnob, tiltKnob, colorSwitch, osSwitch, revisionSwitch, presetBtn;
+  IRECT ratioDivider, meterDivider;
   std::string buildInfo;   // 하단에 표시할 빌드 정보(플러그인 멤버 함수에서만 얻을 수 있어 여기로 전달)
 };
 
@@ -119,101 +150,122 @@ PanelLayout MakePanelLayout(const IRECT& bounds)
 {
   PanelLayout L{};
   L.bounds = bounds;
-  const float earW = 40.f;
+  const float earW = 36.f;
   L.leftEar = bounds.GetFromLeft(earW);
   L.rightEar = bounds.GetFromRight(earW);
   L.face = bounds.GetReducedFromLeft(earW).GetReducedFromRight(earW);
-  L.stripe = L.face.GetFromTop(36.f);
-  L.body = L.face.GetReducedFromTop(36.f);
+  L.modern = L.face.GetFromBottom(64.f);
+  L.main = L.face.GetReducedFromBottom(64.f);
 
   auto Col = [&](float a, float b) {
-    return IRECT(L.body.L + L.body.W() * a, L.body.T, L.body.L + L.body.W() * b, L.body.B);
+    return IRECT(L.main.L + L.main.W() * a, L.main.T, L.main.L + L.main.W() * b, L.main.B);
   };
 
-  const IRECT inputCol = Col(0.010f, 0.135f);
-  const IRECT outputCol = Col(0.135f, 0.260f);
-  const IRECT attackCol = Col(0.275f, 0.360f);
-  const IRECT releaseCol = Col(0.360f, 0.445f);
-  const IRECT ratioCol = Col(0.462f, 0.545f);
-  const IRECT meterCol = Col(0.562f, 0.800f);
-  const IRECT extrasCol = Col(0.828f, 0.995f);
+  const IRECT inputCol = Col(0.020f, 0.165f);
+  const IRECT outputCol = Col(0.165f, 0.310f);
+  const IRECT timingCol = Col(0.315f, 0.420f);
+  const IRECT ratioCol = Col(0.430f, 0.505f);
+  L.meterBay = Col(0.515f, 0.790f);
+  const IRECT meterModeCol = Col(0.792f, 0.860f);
+  const IRECT identityCol = Col(0.865f, 0.985f);
 
-  const float bigSize = std::min(inputCol.W() * 0.94f, L.body.H() * 0.58f);
-  const float smallSize = std::min(attackCol.W() * 0.94f, L.body.H() * 0.42f);
+  const float bigSize = std::min(inputCol.W() * 0.68f, L.main.H() * 0.50f);
+  const float smallSize = std::min(timingCol.W() * 0.62f, L.main.H() * 0.27f);
+  L.inputKnob = inputCol.GetCentredInside(bigSize).GetVShifted(-3.f);
+  L.outputKnob = outputCol.GetCentredInside(bigSize).GetVShifted(-3.f);
+  L.attackKnob = timingCol.GetFromTop(L.main.H() * 0.50f).GetCentredInside(smallSize).GetVShifted(9.f);
+  L.releaseKnob = timingCol.GetFromBottom(L.main.H() * 0.50f).GetCentredInside(smallSize).GetVShifted(-9.f);
+  L.ratioSwitch = ratioCol.GetCentredInside(ratioCol.W() * 0.54f, L.main.H() * 0.64f).GetVShifted(4.f);
+  L.meter = L.meterBay.GetCentredInside(L.meterBay.W() * 0.86f, L.main.H() * 0.61f).GetVShifted(-13.f);
+  L.meterSwitch = meterModeCol.GetCentredInside(meterModeCol.W() * 0.66f, L.main.H() * 0.64f).GetVShifted(4.f);
+  L.badge = identityCol.GetCentredInside(identityCol.W() * 0.86f, L.main.H() * 0.48f).GetVShifted(-8.f);
+  L.revisionSwitch = identityCol.GetFromBottom(L.main.H() * 0.27f).GetCentredInside(identityCol.W() * 0.76f, 28.f);
 
-  // 라벨 자리를 남기기 위해 노브를 살짝 위로 올린다.
-  L.inputKnob = inputCol.GetCentredInside(bigSize).GetVShifted(-L.body.H() * 0.05f);
-  L.outputKnob = outputCol.GetCentredInside(bigSize).GetVShifted(-L.body.H() * 0.05f);
-  L.attackKnob = attackCol.GetCentredInside(smallSize).GetVShifted(-L.body.H() * 0.05f);
-  L.releaseKnob = releaseCol.GetCentredInside(smallSize).GetVShifted(-L.body.H() * 0.05f);
-  L.ratioSwitch = ratioCol.GetCentredInside(ratioCol.W() * 0.80f, L.body.H() * 0.74f);
-  L.meter = meterCol.GetCentredInside(meterCol.W() * 0.97f, L.body.H() * 0.72f);
+  const float modernTop = L.modern.T + 12.f;
+  const float modernH = L.modern.H() - 17.f;
+  const float modernKnob = 44.f;
+  L.mixKnob = IRECT(L.modern.L + 108.f, modernTop, L.modern.L + 108.f + modernKnob, modernTop + modernH).GetCentredInside(modernKnob);
+  L.headroomKnob = IRECT(L.modern.L + 240.f, modernTop, L.modern.L + 240.f + modernKnob, modernTop + modernH).GetCentredInside(modernKnob);
+  L.tiltKnob = IRECT(L.modern.L + 390.f, modernTop, L.modern.L + 390.f + modernKnob, modernTop + modernH).GetCentredInside(modernKnob);
+  L.colorSwitch = IRECT(L.modern.L + 520.f, modernTop + 7.f, L.modern.L + 610.f, modernTop + modernH - 5.f);
+  L.osSwitch = IRECT(L.modern.L + 655.f, modernTop + 7.f, L.modern.L + 745.f, modernTop + modernH - 5.f);
+  L.presetBtn = IRECT(L.modern.R - 128.f, modernTop + 7.f, L.modern.R - 12.f, modernTop + modernH - 5.f);
 
-  L.mixKnob = extrasCol.GetFromTop(L.body.H() * 0.60f).GetCentredInside(smallSize * 0.90f);
-  L.osSwitch = extrasCol.GetFromBottom(L.body.H() * 0.30f).GetCentredInside(extrasCol.W() * 0.70f, L.body.H() * 0.20f);
-
-  L.presetBtn = L.stripe.GetFromRight(104.f).GetPadded(-7.f);
-  L.ratioDivider = IRECT(Col(0.552f, 0.552f).L, L.body.T + 8.f, Col(0.552f, 0.552f).L, L.body.B - 8.f);
-  L.extrasDivider = IRECT(Col(0.812f, 0.812f).L, L.body.T + 8.f, Col(0.812f, 0.812f).L, L.body.B - 8.f);
+  L.ratioDivider = IRECT(Col(0.510f, 0.510f).L, L.main.T + 14.f, Col(0.510f, 0.510f).L, L.main.B - 14.f);
+  L.meterDivider = IRECT(Col(0.862f, 0.862f).L, L.main.T + 14.f, Col(0.862f, 0.862f).L, L.main.B - 14.f);
   return L;
 }
 
-void DrawPanel(IGraphics& g, const PanelLayout& L)
+void DrawPanel(IGraphics& g, const PanelLayout& L, bool revA)
 {
   ui::DrawRackEar(g, L.leftEar, false);
   ui::DrawRackEar(g, L.rightEar, true);
 
-  // 검정 페이스: 위에서 아래로 살짝 밝아지는 브러시드 메탈 느낌
+  // Rev E blackface / Rev A warmer blue-stripe face. The topology stays the
+  // same; revision only changes the calibration and the panel identity.
   ui::FillGradient(g, IPattern::CreateLinearGradient(L.face, EDirection::Vertical,
-    {{ui::kFaceTop, 0.f}, {ui::kFaceMid, 0.22f}, {ui::kFaceBot, 1.f}}), L.face);
+    {{revA ? ui::kRevAWarm : ui::kFaceTop, 0.f}, {ui::kFaceMid, 0.34f}, {ui::kFaceBot, 1.f}}), L.face);
 
-  // 브러시드 세로 결 (은은하게)
-  for (float x = L.face.L + 2.f; x < L.face.R; x += 3.f)
-    g.DrawLine(IColor(9, 255, 255, 255), x, L.face.T, x, L.face.B, nullptr, 1.f);
+  // Brushed horizontal grain follows the rack hardware in the reference.
+  for (float y = L.face.T + 2.f; y < L.face.B; y += 3.f)
+    g.DrawLine(IColor(8, 255, 255, 255), L.face.L, y, L.face.R, y, nullptr, 1.f);
 
-  // 블루 스트라이프(Bluestripe 계열 오마주)
-  ui::FillGradient(g, IPattern::CreateLinearGradient(L.stripe, EDirection::Vertical,
-    {{ui::kStripeA, 0.f}, {ui::kStripeB, 1.f}}), L.stripe);
-  g.DrawLine(ui::kStripeEdge, L.stripe.L, L.stripe.B, L.stripe.R, L.stripe.B, nullptr, 1.f);
-  g.DrawLine(IColor(70, 255, 255, 255), L.stripe.L, L.stripe.T, L.stripe.R, L.stripe.T, nullptr, 1.f);
+  ui::FillGradient(g, IPattern::CreateLinearGradient(L.meterBay, EDirection::Vertical,
+    {{ui::kStripeA, 0.f}, {ui::kStripeB, 1.f}}), L.meterBay);
+  g.DrawLine(ui::kStripeEdge, L.meterBay.L, L.meterBay.T, L.meterBay.L, L.meterBay.B, nullptr, 2.f);
+  g.DrawLine(ui::kStripeEdge, L.meterBay.R, L.meterBay.T, L.meterBay.R, L.meterBay.B, nullptr, 2.f);
 
-  // 브랜드 블록 (스트라이프 안)
-  const IRECT brandR = L.stripe.GetReducedFromLeft(14.f).GetReducedFromRight(120.f);
-  g.DrawText(IText(9.f, IColor(255, 190, 205, 240), "Roboto-Regular", EAlign::Near),
-             "EON AUDIO", brandR.GetFromTop(brandR.H() * 0.42f));
-  g.DrawText(IText(19.f, ui::kSilver, "Roboto-Regular", EAlign::Near),
-             "EE-1176 mkii", brandR.GetReducedFromTop(brandR.H() * 0.34f));
-  g.DrawText(IText(8.5f, IColor(255, 176, 192, 232), "Roboto-Regular", EAlign::Far),
-             "LIMITING AMPLIFIER \xB7 FET", L.stripe.GetReducedFromRight(118.f).GetFromTop(L.stripe.H() * 0.62f));
+  g.FillRect(ui::kModernFace, L.modern);
+  g.DrawLine(ui::kDivider, L.modern.L, L.modern.T, L.modern.R, L.modern.T, nullptr, 1.4f);
 
   // 구분선
   g.DrawLine(ui::kDivider, L.ratioDivider.L, L.ratioDivider.T, L.ratioDivider.R, L.ratioDivider.B, nullptr, 1.f);
-  g.DrawLine(ui::kDivider, L.extrasDivider.L, L.extrasDivider.T, L.extrasDivider.R, L.extrasDivider.B, nullptr, 1.f);
+  g.DrawLine(ui::kDivider, L.meterDivider.L, L.meterDivider.T, L.meterDivider.R, L.meterDivider.B, nullptr, 1.f);
 
-  // 노브 눈금 (실물처럼 패널에 인쇄)
-  ui::DrawKnobScale(g, L.inputKnob, 11, true, 0.62f, 0.72f, 0.80f);
-  ui::DrawKnobScale(g, L.outputKnob, 11, true, 0.62f, 0.72f, 0.80f);
-  ui::DrawKnobScale(g, L.attackKnob, 7, false, 0.62f, 0.74f, 0.f);
-  ui::DrawKnobScale(g, L.releaseKnob, 7, false, 0.62f, 0.74f, 0.f);
-  ui::DrawKnobScale(g, L.mixKnob, 7, false, 0.62f, 0.74f, 0.f);
+  ui::Draw1176Scale(g, L.inputKnob, {"48", "", "36", "", "30", "24", "18", "", "12", "6", "0"});
+  ui::Draw1176Scale(g, L.outputKnob, {"48", "", "36", "", "30", "24", "18", "", "12", "6", "0"});
+  ui::Draw1176Scale(g, L.attackKnob, {"1", "", "3", "", "5", "", "7"}, 0.60f, 0.73f, 0.88f);
+  ui::Draw1176Scale(g, L.releaseKnob, {"1", "", "3", "", "5", "", "7"}, 0.60f, 0.73f, 0.88f);
+  ui::DrawKnobScale(g, L.mixKnob, 5, false, 0.58f, 0.72f, 0.f);
+  ui::DrawKnobScale(g, L.headroomKnob, 5, false, 0.58f, 0.72f, 0.f);
+  ui::DrawKnobScale(g, L.tiltKnob, 5, false, 0.58f, 0.72f, 0.f);
 
   // 라벨
-  const IText label(11.f, ui::kSilver, "Roboto-Regular", EAlign::Center);
+  const IText label(12.f, ui::kSilver, "Roboto-Regular", EAlign::Center);
   const IText labelSmall(9.5f, ui::kSilverDim, "Roboto-Regular", EAlign::Center);
-  g.DrawText(label, "INPUT", L.inputKnob.GetVShifted(L.inputKnob.H() * 0.5f + 15.f));
-  g.DrawText(label, "OUTPUT", L.outputKnob.GetVShifted(L.outputKnob.H() * 0.5f + 15.f));
-  g.DrawText(labelSmall, "ATTACK", L.attackKnob.GetVShifted(L.attackKnob.H() * 0.5f + 13.f));
-  g.DrawText(labelSmall, "RELEASE", L.releaseKnob.GetVShifted(L.releaseKnob.H() * 0.5f + 13.f));
-  g.DrawText(labelSmall, "RATIO", L.ratioSwitch.GetVShifted(-(L.ratioSwitch.H() * 0.5f + 13.f)));
-  g.DrawText(labelSmall, "MIX", L.mixKnob.GetVShifted(L.mixKnob.H() * 0.5f + 12.f));
-  g.DrawText(labelSmall, "SAT", L.osSwitch.GetVShifted(-(L.osSwitch.H() * 0.5f + 10.f)));
+  g.DrawText(label, "INPUT", L.inputKnob.GetVShifted(L.inputKnob.H() * 0.5f + 20.f));
+  g.DrawText(label, "OUTPUT", L.outputKnob.GetVShifted(L.outputKnob.H() * 0.5f + 20.f));
+  g.DrawText(labelSmall, "ATTACK", L.attackKnob.GetVShifted(-(L.attackKnob.H() * 0.5f + 10.f)));
+  g.DrawText(labelSmall, "RELEASE", L.releaseKnob.GetVShifted(-(L.releaseKnob.H() * 0.5f + 10.f)));
+  g.DrawText(labelSmall, "RATIO", L.ratioSwitch.GetVShifted(-(L.ratioSwitch.H() * 0.5f + 14.f)));
+  g.DrawText(labelSmall, "METER", L.meterSwitch.GetVShifted(-(L.meterSwitch.H() * 0.5f + 14.f)));
 
-  // 하단 명판
-  g.DrawText(IText(8.5f, IColor(255, 120, 124, 132), "Roboto-Regular", EAlign::Near),
-             "MADE IN SEOUL", L.face.GetFromBLHC(L.face.W() * 0.35f, 14.f).GetReducedFromLeft(14.f));
+  // Brand and revision badge. No third-party logo or trade dress asset is copied.
+  const IRECT diamond = L.badge.GetCentredInside(46.f, 30.f);
+  g.PathMoveTo(diamond.MW(), diamond.T);
+  g.PathLineTo(diamond.R, diamond.MH());
+  g.PathLineTo(diamond.MW(), diamond.B);
+  g.PathLineTo(diamond.L, diamond.MH());
+  g.PathClose();
+  g.PathStroke(ui::kSilverDim, 1.5f);
+  g.DrawText(IText(16.f, ui::kSilver, "Roboto-Regular", EAlign::Center), "E", L.badge.GetCentredInside(42.f, 28.f));
+  g.DrawText(IText(9.f, ui::kSilverDim, "Roboto-Regular", EAlign::Center),
+             revA ? "REV A  BLUE STRIPE" : "REV E  BLACKFACE", L.badge.GetFromBottom(30.f));
 
-  g.DrawText(IText(8.5f, IColor(255, 104, 108, 116), "Roboto-Regular", EAlign::Far), L.buildInfo.c_str(),
-             L.face.GetFromBRHC(260.f, 14.f).GetReducedFromRight(14.f));
+  g.DrawText(IText(9.f, IColor(255, 188, 205, 240), "Roboto-Regular", EAlign::Center),
+             "1176 FET LIMITING AMPLIFIER", L.meterBay.GetFromBottom(45.f).GetFromTop(14.f));
+  g.DrawText(IText(18.f, ui::kSilver, "Roboto-Regular", EAlign::Center),
+             "EON AUDIO", L.meterBay.GetFromBottom(31.f));
+
+  g.DrawText(IText(8.5f, ui::kSilverDim, "Roboto-Regular", EAlign::Near), "MODERN",
+             L.modern.GetFromLeft(78.f).GetReducedFromLeft(13.f));
+  g.DrawText(labelSmall, "MIX", L.mixKnob.GetVShifted(-(L.mixKnob.H() * 0.5f + 8.f)));
+  g.DrawText(labelSmall, "HEADROOM", L.headroomKnob.GetVShifted(-(L.headroomKnob.H() * 0.5f + 8.f)));
+  g.DrawText(labelSmall, "SC TILT", L.tiltKnob.GetVShifted(-(L.tiltKnob.H() * 0.5f + 8.f)));
+  g.DrawText(labelSmall, "COLOR", L.colorSwitch.GetVShifted(-(L.colorSwitch.H() + 2.f)));
+  g.DrawText(labelSmall, "QUALITY", L.osSwitch.GetVShifted(-(L.osSwitch.H() + 2.f)));
+  g.DrawText(IText(8.f, IColor(255, 96, 100, 108), "Roboto-Regular", EAlign::Far), L.buildInfo.c_str(),
+             L.modern.GetFromRight(260.f).GetFromBottom(12.f).GetReducedFromRight(10.f));
 }
 
 // 페이스 전체를 한 번만 그려 레이어로 캐시하는 배경 컨트롤.
@@ -222,42 +274,27 @@ class FaceplateControl : public IControl
 {
 public:
   FaceplateControl(const IRECT& bounds, PanelLayout layout)
-  : IControl(bounds), mLayout(layout)
+  : IControl(bounds, kParamRevision), mLayout(layout)
   {
     mIgnoreMouse = true;
   }
 
   void Draw(IGraphics& g) override
   {
-    // CheckLayer가 컨트롤 RECT 변화(창 스케일 변경)까지 감지해 캐시를 무효화한다.
-    if (!g.CheckLayer(mLayer))
-    {
-      g.StartLayer(this, mRECT, true);
-      DrawPanel(g, mLayout);
-      mLayer = g.EndLayer();
-    }
-
-    // 레이어를 만든 프레임에도 반드시 부모로 blit해야 화면에 나타난다
-    // (EndLayer는 레이어를 pop할 뿐 화면에 그리지 않는다).
-    if (mLayer)
-      g.DrawLayer(mLayer);
+    DrawPanel(g, mLayout, GetValue() >= 0.5);
   }
 
 private:
   PanelLayout mLayout;
-  ILayerPtr mLayer;
 };
 
-// RATIO 버튼 열: 일반 클릭은 기존 IVTabSwitchControl 동작(4:1/8:1/12:1/20:1 중 선택)
-// 그대로 두고, Shift+클릭만 가로채서 All-Buttons-In("British mode")을 토글한다.
-// 실물 1176에서 네 버튼을 동시에 누르는 동작을 흉내낸 것 — 활성화되면 버튼 4개를
-// 전부 눌림 상태로 오버레이해서 시각적으로도 명확히 표시한다.
-class AllButtonsTabSwitchControl : public IVTabSwitchControl
+// Hardware order is 20/12/8/4 from top to bottom, while the stable parameter
+// order is 4/8/12/20. This control maps the two without changing parameter IDs.
+class RatioButtonControl : public IControl
 {
 public:
-  AllButtonsTabSwitchControl(const IRECT& bounds, int paramIdx, const std::vector<const char*>& options,
-                             const IVStyle& style, std::function<void(bool)> onAllButtonsChanged)
-  : IVTabSwitchControl(bounds, paramIdx, options, "", style, EVShape::Rectangle, EDirection::Vertical)
+  RatioButtonControl(const IRECT& bounds, std::function<void(bool)> onAllButtonsChanged)
+  : IControl(bounds, kParamRatio)
   , mOnAllButtonsChanged(std::move(onAllButtonsChanged))
   {}
 
@@ -271,7 +308,10 @@ public:
       SetDirty(false);
       return;
     }
-    IVTabSwitchControl::OnMouseDown(x, y, mod);
+
+    const int row = std::clamp(static_cast<int>((y - mRECT.T) / (mRECT.H() / 4.f)), 0, 3);
+    const int paramIndex = 3 - row;
+    SetValueFromUserInput(static_cast<double>(paramIndex) / 3.0);
   }
 
   // 프리셋 로드/호스트 오토메이션/세션 복원처럼 이 컨트롤을 거치지 않고
@@ -288,18 +328,22 @@ public:
 
   void Draw(IGraphics& g) override
   {
-    IVTabSwitchControl::Draw(g);
-
-    if (mAllButtonsIn)
+    static constexpr const char* labels[] = {"20", "12", "8", "4"};
+    const int selectedParam = static_cast<int>(std::round(GetValue() * 3.0));
+    const int selectedRow = 3 - selectedParam;
+    const float rowH = mRECT.H() / 4.f;
+    for (int row = 0; row < 4; ++row)
     {
-      for (int i = 0; i < mNumStates; i++)
-      {
-        const IRECT r = mButtons.Get()[i];
-        DrawButton(g, r, true, false, ETabSegment::Mid, false);
-        if (mTabLabels.Get(i))
-          DrawButtonText(g, r, true, false, ETabSegment::Mid, false, mTabLabels.Get(i)->Get());
-      }
+      const IRECT rowR(mRECT.L, mRECT.T + row * rowH, mRECT.R, mRECT.T + (row + 1) * rowH);
+      const IRECT button = rowR.GetCentredInside(rowR.W() * 0.48f, rowR.H() * 0.76f);
+      const bool active = mAllButtonsIn || row == selectedRow;
+      g.FillRoundRect(active ? ui::kAmber : IColor(255, 18, 19, 22), button, 2.f);
+      g.DrawRoundRect(active ? IColor(255, 250, 214, 142) : ui::kSilverDim, button, 2.f, nullptr, 1.f);
+      g.DrawText(IText(10.f, active ? ui::kFaceBot : ui::kSilver, "Roboto-Regular", EAlign::Far),
+                 labels[row], rowR.GetReducedFromRight(button.W() + 5.f));
     }
+    if (mAllButtonsIn)
+      g.DrawText(IText(8.f, ui::kAmber, "Roboto-Regular", EAlign::Center), "ALL", mRECT.GetFromBottom(13.f));
   }
 
 private:
@@ -308,22 +352,23 @@ private:
 };
 
 // 실물 1176의 아날로그 GR(Gain Reduction) VU 미터. 크롬 베젤 + 크림색 페이스 +
-// 검은 바늘. ISender<1>를 통해 오디오 스레드의 GR(dB)을 메시지 스레드로 전달받는다.
+// 검은 바늘. ISender<2>를 통해 오디오 스레드의 GR(dB)과 output RMS를 받는다.
 class GRMeterControl : public IControl
 {
 public:
   explicit GRMeterControl(const IRECT& bounds)
-  : IControl(bounds)
+  : IControl(bounds, kParamMeterMode)
   {
     mIgnoreMouse = true;
   }
 
   void OnMsgFromDelegate(int msgTag, int dataSize, const void* pData) override
   {
-    if (msgTag == ISender<1>::kUpdateMessage && dataSize == static_cast<int>(sizeof(ISenderData<1, float>)))
+    if (msgTag == ISender<2>::kUpdateMessage && dataSize == static_cast<int>(sizeof(ISenderData<2, float>)))
     {
-      const auto* pTyped = reinterpret_cast<const ISenderData<1, float>*>(pData);
+      const auto* pTyped = reinterpret_cast<const ISenderData<2, float>*>(pData);
       mGrDb = pTyped->vals[0];
+      mOutputDb = pTyped->vals[1];
       SetDirty(false);
     }
   }
@@ -347,7 +392,10 @@ public:
     const float rNeedle = face.W() * 0.41f;
     const float rNumber = face.W() * 0.31f;
 
-    // 1176 GR 스케일: 0dB(정지) ~ 20dB 리덕션. 실물처럼 오른쪽 끝 구간을 적색으로.
+    const int mode = static_cast<int>(std::round(GetValue() * 3.0));
+    const bool grMode = mode == 0;
+    const bool meterOff = mode == 3;
+    // GR uses 20..0 from left to right. +4/+8 use a VU-like -20..+3 scale.
     constexpr float kMaxGrDb = 20.f;
     constexpr float kMinAngle = -48.f;
     constexpr float kMaxAngle = 48.f;
@@ -362,10 +410,11 @@ public:
       const float s = std::sin(rad);
       const float c = std::cos(rad);
 
-      const bool major = (i % 2 == 0);
+      const bool major = grMode ? (i % 2 == 0) : true;
       const float len = major ? 1.0f : 0.94f;
-      const IColor ink = (t > 0.72f) ? ui::kMeterRed : ui::kMeterInk;
-      if (t > 0.72f)
+      const bool redZone = !grMode && t > 0.78f;
+      const IColor ink = redZone ? ui::kMeterRed : ui::kMeterInk;
+      if (redZone)
       {
         // 적색 구간은 눈금을 굵게
         g.DrawLine(ui::kMeterRed, cx + rInner * s, cy - rInner * c,
@@ -380,22 +429,39 @@ public:
 
       if (major)
       {
-        snprintf(buf, sizeof(buf), "%d", static_cast<int>(std::round(t * kMaxGrDb)));
+        if (grMode)
+          snprintf(buf, sizeof(buf), "%d", static_cast<int>(std::round((1.f - t) * kMaxGrDb)));
+        else
+        {
+          static constexpr const char* vuLabels[] = {"-20", "-10", "-7", "-5", "-3", "0", "+1", "+2", "+3"};
+          snprintf(buf, sizeof(buf), "%s", vuLabels[i]);
+        }
         g.DrawText(IText(8.5f, ui::kMeterInk, "Roboto-Regular", EAlign::Center), buf,
                    IRECT(cx + rNumber * s - 9.f, cy - rNumber * c - 10.f, cx + rNumber * s + 9.f, cy - rNumber * c + 10.f));
       }
     }
 
-    // 바늘
-    const float frac = Clip(mGrDb / kMaxGrDb, 0.f, 1.f);
-    const float needleRad = (kMinAngle + frac * (kMaxAngle - kMinAngle)) * (static_cast<float>(M_PI) / 180.f);
-    g.DrawLine(ui::kMeterInk, cx, cy, cx + rNeedle * std::sin(needleRad), cy - rNeedle * std::cos(needleRad), nullptr, 1.8f);
-    g.FillCircle(ui::kMeterInk, cx, cy, 3.f);
+    if (!meterOff)
+    {
+      float frac = 0.f;
+      if (grMode)
+        frac = 1.f - Clip(mGrDb / kMaxGrDb, 0.f, 1.f);
+      else
+      {
+        const float referenceDb = mode == 1 ? -14.f : -18.f;
+        const float vu = mOutputDb - referenceDb;
+        frac = Clip((vu + 20.f) / 23.f, 0.f, 1.f);
+      }
+      const float needleRad = (kMinAngle + frac * (kMaxAngle - kMinAngle)) * (static_cast<float>(M_PI) / 180.f);
+      g.DrawLine(ui::kMeterInk, cx, cy, cx + rNeedle * std::sin(needleRad), cy - rNeedle * std::cos(needleRad), nullptr, 1.8f);
+      g.FillCircle(ui::kMeterInk, cx, cy, 3.f);
+    }
 
-    g.DrawText(IText(10.f, ui::kMeterInk, "Roboto-Regular", EAlign::Center), "GR",
+    const char* modeLabel = grMode ? "GR" : (mode == 1 ? "+8" : (mode == 2 ? "+4" : "OFF"));
+    g.DrawText(IText(10.f, ui::kMeterInk, "Roboto-Regular", EAlign::Center), modeLabel,
                IRECT(face.L + 6.f, face.T + 3.f, face.L + 34.f, face.T + 18.f));
 
-    snprintf(buf, sizeof(buf), "%.1f", static_cast<double>(mGrDb));
+    snprintf(buf, sizeof(buf), "%.1f", static_cast<double>(grMode ? mGrDb : mOutputDb));
     g.DrawText(IText(9.f, ui::kMeterInk, "Roboto-Regular", EAlign::Far), buf,
                IRECT(face.R - 40.f, face.B - 15.f, face.R - 6.f, face.B - 2.f));
 
@@ -405,6 +471,7 @@ public:
 
 private:
   float mGrDb = 0.f;
+  float mOutputDb = -90.f;
 };
 
 // 프리셋 브라우저 버튼. 실물 1176에는 없는 모던 편의 기능이라 블루 스트라이프
@@ -467,36 +534,49 @@ Ee1176::Ee1176(const InstanceInfo& info)
   // 새츄레이션 anti-aliasing 등급. 기본 2x — 음색을 바꾸지 않고 aliasing만
   // 줄이므로(ROADMAP Phase 7 측정 참고) 켜둔 상태가 기본이다.
   GetParam(kParamOversampling)->InitEnum("Oversampling", 1, {"1x", "2x"});
+  GetParam(kParamRevision)->InitEnum("Revision", 0, {"Rev E", "Rev A"});
+  GetParam(kParamHeadroom)->InitDouble("Headroom", 0.5, 0.0, 1.0, 0.001, "");
+  GetParam(kParamSidechainTilt)->InitDouble("SidechainTilt", 0.0, 0.0, 1.0, 0.001, "");
+  GetParam(kParamColorBox)->InitBool("ColorBox", false);
+  GetParam(kParamMeterMode)->InitEnum("Meter", 0, {"GR", "+8", "+4", "Off"});
 
   // 팩토리 프리셋 — 1176의 전형적인 용도별 출발점. Attack/Release는 0(느림)~
   // 1(빠름) 노멀라이즈 값(Ee1176.h 참고), Ratio는 인덱스(0=4:1..3=20:1).
-  MakePresetFromNamedParams("Init", 8,
+  MakePresetFromNamedParams("Init", 13,
     kParamInput, 0.0, kParamOutput, 0.0, kParamAttack, 0.5, kParamRelease, 0.5,
-    kParamRatio, 0, kParamMix, 100.0, kParamAllButtonsIn, 0, kParamOversampling, 1);
-  MakePresetFromNamedParams("Vocal Smooth", 8,
+    kParamRatio, 0, kParamMix, 100.0, kParamAllButtonsIn, 0, kParamOversampling, 1, kParamRevision, 0,
+    kParamHeadroom, 0.5, kParamSidechainTilt, 0.0, kParamColorBox, 0, kParamMeterMode, 0);
+  MakePresetFromNamedParams("Vocal Smooth", 13,
     kParamInput, 8.0, kParamOutput, -4.0, kParamAttack, 0.35, kParamRelease, 0.45,
-    kParamRatio, 0, kParamMix, 100.0, kParamAllButtonsIn, 0, kParamOversampling, 1);
-  MakePresetFromNamedParams("Vocal British Mode", 8,
+    kParamRatio, 0, kParamMix, 100.0, kParamAllButtonsIn, 0, kParamOversampling, 1, kParamRevision, 0,
+    kParamHeadroom, 0.5, kParamSidechainTilt, 0.0, kParamColorBox, 0, kParamMeterMode, 0);
+  MakePresetFromNamedParams("Vocal British Mode", 13,
     kParamInput, 14.0, kParamOutput, -8.0, kParamAttack, 0.6, kParamRelease, 0.5,
-    kParamRatio, 0, kParamMix, 100.0, kParamAllButtonsIn, 1, kParamOversampling, 1);
-  MakePresetFromNamedParams("Drum Bus Punch", 8,
+    kParamRatio, 0, kParamMix, 100.0, kParamAllButtonsIn, 1, kParamOversampling, 1, kParamRevision, 1,
+    kParamHeadroom, 0.5, kParamSidechainTilt, 0.0, kParamColorBox, 0, kParamMeterMode, 0);
+  MakePresetFromNamedParams("Drum Bus Punch", 13,
     // 느린 어택으로 트랜지언트를 통과시킨 뒤 압축 → 펀치감 유지
     kParamInput, 10.0, kParamOutput, -5.0, kParamAttack, 0.1, kParamRelease, 0.85,
-    kParamRatio, 0, kParamMix, 100.0, kParamAllButtonsIn, 0, kParamOversampling, 1);
-  MakePresetFromNamedParams("Bass Tighten", 8,
+    kParamRatio, 0, kParamMix, 100.0, kParamAllButtonsIn, 0, kParamOversampling, 1, kParamRevision, 0,
+    kParamHeadroom, 0.5, kParamSidechainTilt, 0.0, kParamColorBox, 0, kParamMeterMode, 0);
+  MakePresetFromNamedParams("Bass Tighten", 13,
     kParamInput, 12.0, kParamOutput, -6.0, kParamAttack, 0.05, kParamRelease, 0.6,
-    kParamRatio, 1, kParamMix, 100.0, kParamAllButtonsIn, 0, kParamOversampling, 1);
-  MakePresetFromNamedParams("Master Bus Glue", 8,
+    kParamRatio, 1, kParamMix, 100.0, kParamAllButtonsIn, 0, kParamOversampling, 1, kParamRevision, 0,
+    kParamHeadroom, 0.5, kParamSidechainTilt, 0.0, kParamColorBox, 0, kParamMeterMode, 0);
+  MakePresetFromNamedParams("Master Bus Glue", 13,
     // 얕은 드라이브 + 느린 어택/릴리즈 = 눈에 띄지 않는 접착 컴프레션
     kParamInput, 4.0, kParamOutput, -2.0, kParamAttack, 0.2, kParamRelease, 0.3,
-    kParamRatio, 0, kParamMix, 100.0, kParamAllButtonsIn, 0, kParamOversampling, 1);
-  MakePresetFromNamedParams("Parallel NY Drums", 8,
+    kParamRatio, 0, kParamMix, 100.0, kParamAllButtonsIn, 0, kParamOversampling, 1, kParamRevision, 0,
+    kParamHeadroom, 0.5, kParamSidechainTilt, 0.0, kParamColorBox, 0, kParamMeterMode, 0);
+  MakePresetFromNamedParams("Parallel NY Drums", 13,
     // 세게 눌러놓고 Mix로 원본과 섞는 병렬 컴프레션 (Phase 4 기능 활용)
     kParamInput, 20.0, kParamOutput, -12.0, kParamAttack, 0.9, kParamRelease, 0.9,
-    kParamRatio, 3, kParamMix, 45.0, kParamAllButtonsIn, 0, kParamOversampling, 1);
-  MakePresetFromNamedParams("Fast Limiter", 8,
+    kParamRatio, 3, kParamMix, 45.0, kParamAllButtonsIn, 0, kParamOversampling, 1, kParamRevision, 0,
+    kParamHeadroom, 0.5, kParamSidechainTilt, 0.0, kParamColorBox, 0, kParamMeterMode, 0);
+  MakePresetFromNamedParams("Fast Limiter", 13,
     kParamInput, 25.0, kParamOutput, -14.0, kParamAttack, 1.0, kParamRelease, 0.95,
-    kParamRatio, 3, kParamMix, 100.0, kParamAllButtonsIn, 0, kParamOversampling, 1);
+    kParamRatio, 3, kParamMix, 100.0, kParamAllButtonsIn, 0, kParamOversampling, 1, kParamRevision, 0,
+    kParamHeadroom, 0.5, kParamSidechainTilt, 0.0, kParamColorBox, 0, kParamMeterMode, 0);
 
 #if IPLUG_EDITOR // http://bit.ly/2S64BDd
   mMakeGraphicsFunc = [&]() {
@@ -515,7 +595,7 @@ Ee1176::Ee1176(const InstanceInfo& info)
       layout.buildInfo = buildInfoStr.Get();
     }
 
-    // 정적 배경(랙 이어, 블루 스트라이프, 노브 눈금, 명판)은 레이어로 캐시한다.
+    // Revision 파라미터에 연결된 faceplate가 Rev E/Rev A 명판과 색을 함께 갱신한다.
     pGraphics->AttachControl(new FaceplateControl(bounds, layout));
 
     // --- 노브 스타일: 검정 노브 + 실버 프레임 + 흰 표시선 (1176 계열) ---
@@ -542,6 +622,8 @@ Ee1176::Ee1176(const InstanceInfo& info)
     pGraphics->AttachControl(new IVKnobControl(layout.attackKnob, kParamAttack, "", knobStyle));
     pGraphics->AttachControl(new IVKnobControl(layout.releaseKnob, kParamRelease, "", knobStyle));
     pGraphics->AttachControl(new IVKnobControl(layout.mixKnob, kParamMix, "", knobStyle));
+    pGraphics->AttachControl(new IVKnobControl(layout.headroomKnob, kParamHeadroom, "", knobStyle));
+    pGraphics->AttachControl(new IVKnobControl(layout.tiltKnob, kParamSidechainTilt, "", knobStyle));
 
     // --- RATIO 버튼: 검정 바탕 + 흰 글씨, 눌림은 앰버 ---
     const IVStyle ratioStyle = IVStyle()
@@ -562,8 +644,7 @@ Ee1176::Ee1176(const InstanceInfo& info)
       .WithFrameThickness(1.f)
       .WithRoundness(0.08f);
 
-    pGraphics->AttachControl(new AllButtonsTabSwitchControl(layout.ratioSwitch, kParamRatio,
-      {"4:1", "8:1", "12:1", "20:1"}, ratioStyle,
+    pGraphics->AttachControl(new RatioButtonControl(layout.ratioSwitch,
       [this](bool enabled) {
         // 이 컨트롤은 kParamRatio에 연결돼 있으므로, kParamAllButtonsIn 변경은
         // 일반 노브 드래그와 동일한 경로(SendParameterValueFromUI)로 직접
@@ -590,6 +671,15 @@ Ee1176::Ee1176(const InstanceInfo& info)
     pGraphics->AttachControl(new IVTabSwitchControl(layout.osSwitch, kParamOversampling,
       {"1x", "2x"}, "", osStyle, EVShape::Rectangle, EDirection::Horizontal));
 
+    pGraphics->AttachControl(new IVTabSwitchControl(layout.revisionSwitch, kParamRevision,
+      {"REV E", "REV A"}, "", osStyle, EVShape::Rectangle, EDirection::Horizontal));
+
+    pGraphics->AttachControl(new IVTabSwitchControl(layout.colorSwitch, kParamColorBox,
+      {"OFF", "ON"}, "", osStyle, EVShape::Rectangle, EDirection::Horizontal));
+
+    pGraphics->AttachControl(new IVTabSwitchControl(layout.meterSwitch, kParamMeterMode,
+      {"GR", "+8", "+4", "OFF"}, "", ratioStyle, EVShape::Rectangle, EDirection::Vertical));
+
     std::vector<std::string> presetNames;
     for (int i = 0; i < NPresets(); i++)
       presetNames.emplace_back(GetPresetName(i));
@@ -607,7 +697,7 @@ void Ee1176::OnUIOpen()
   if (auto* pUI = GetUI())
   {
     if (auto* pControl = pUI->GetControlWithTag(kCtrlTagRatioSwitch))
-      static_cast<AllButtonsTabSwitchControl*>(pControl)->SetAllButtonsIn(GetParam(kParamAllButtonsIn)->Bool());
+      static_cast<RatioButtonControl*>(pControl)->SetAllButtonsIn(GetParam(kParamAllButtonsIn)->Bool());
   }
 }
 
@@ -658,6 +748,20 @@ void Ee1176::OnParamChange(int paramIdx)
       // 등급이 바뀌면 지연이 바뀐다 — 즉시 다시 보고해야 호스트 정렬이 유지된다.
       SetLatency(mCompressor.getLatencySamples());
       break;
+    case kParamRevision:
+      mCompressor.setRevision(GetParam(kParamRevision)->Int() == 0
+                                ? RevisionProfile::RevE
+                                : RevisionProfile::RevA);
+      break;
+    case kParamHeadroom:
+      mCompressor.setHeadroomDb(static_cast<float>(-12.0 + GetParam(kParamHeadroom)->Value() * 24.0));
+      break;
+    case kParamSidechainTilt:
+      mCompressor.setSidechainTilt(static_cast<float>(GetParam(kParamSidechainTilt)->Value()));
+      break;
+    case kParamColorBox:
+      mCompressor.setColorBox(GetParam(kParamColorBox)->Bool());
+      break;
     default:
       break;
   }
@@ -672,13 +776,13 @@ void Ee1176::OnParamChangeUI(int paramIdx, EParamSource /*source*/)
   if (auto* pUI = GetUI())
   {
     if (auto* pControl = pUI->GetControlWithTag(kCtrlTagRatioSwitch))
-      static_cast<AllButtonsTabSwitchControl*>(pControl)->SetAllButtonsIn(GetParam(kParamAllButtonsIn)->Bool());
+      static_cast<RatioButtonControl*>(pControl)->SetAllButtonsIn(GetParam(kParamAllButtonsIn)->Bool());
   }
 }
 
 void Ee1176::OnIdle()
 {
-  mGRSender.TransmitData(*this);
+  mMeterSender.TransmitData(*this);
 }
 
 void Ee1176::ProcessBlock(sample** inputs, sample** outputs, int nFrames)
@@ -698,8 +802,18 @@ void Ee1176::ProcessBlock(sample** inputs, sample** outputs, int nFrames)
   // DSP 코어에 위임: 오디오 스레드 내 할당/락 없이 FET 게인 리덕션 적용
   mCompressor.process(outputs, static_cast<size_t>(numOutputs), static_cast<size_t>(nFrames));
 
-  // GR 미터 값을 UI로 전달 (lock-free 큐, OnIdle()에서 메시지 스레드로 전송)
-  ISenderData<1> grData(kCtrlTagGRMeter, {mCompressor.getGainReductionDb()});
-  mGRSender.PushData(grData);
+  // GR and post-effect RMS feed the hardware-style GR/+8/+4 meter modes.
+  // The scan is bounded by the host block and performs no allocation or locking.
+  double sumSquares = 0.0;
+  const int sampleCount = std::max(1, numOutputs * nFrames);
+  for (int c = 0; c < numOutputs; ++c)
+    for (int s = 0; s < nFrames; ++s)
+    {
+      const double value = static_cast<double>(outputs[c][s]);
+      sumSquares += value * value;
+    }
+  const float outputRmsDb = static_cast<float>(10.0 * std::log10(std::max(sumSquares / sampleCount, 1.0e-12)));
+  ISenderData<2> meterData(kCtrlTagGRMeter, {mCompressor.getGainReductionDb(), outputRmsDb});
+  mMeterSender.PushData(meterData);
 }
 #endif

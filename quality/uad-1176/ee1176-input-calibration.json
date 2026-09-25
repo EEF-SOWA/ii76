@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "plugin": "ee1176-input-calibration",
+  "format": "VST3",
+  "bundle": "/Users/sungha/Library/Audio/Plug-Ins/VST3/Ee1176.vst3",
+  "binary": "/Users/sungha/Library/Audio/Plug-Ins/VST3/Ee1176.vst3/Contents/MacOS/Ee1176",
+  "host": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+  "sample_rates": [48000],
+  "block_sizes": [512],
+  "channels": 2,
+  "parameter_units": "reaper_normalized_0_to_1",
+  "parameter_ids": {
+    "0": "65537",
+    "1": "65536",
+    "2": "0",
+    "3": "1",
+    "4": "2",
+    "5": "3",
+    "6": "4",
+    "7": "5",
+    "8": "6",
+    "9": "7"
+  },
+  "scenarios": [
+    {
+      "id": "input_default_output_default",
+      "description": "-18 dBFS, ii76 Input 0 dB / Output 0 dB",
+      "signal": {"type": "sine", "freq": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -18.0},
+      "params_normalized": {"1": 0.00, "2": 0.3333333333, "3": 0.6666666667, "4": 0.50, "5": 0.50, "6": 0.00, "7": 1.00, "8": 0.00, "9": 1.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    },
+    {
+      "id": "input_uad_position_output_default",
+      "description": "-18 dBFS, ii76 normalized Input 0.5 / Output 0 dB",
+      "signal": {"type": "sine", "freq": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -18.0},
+      "params_normalized": {"1": 0.00, "2": 0.50, "3": 0.6666666667, "4": 0.50, "5": 0.50, "6": 0.00, "7": 1.00, "8": 0.00, "9": 1.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    },
+    {
+      "id": "input_uad_position_output_uad_position",
+      "description": "-18 dBFS, ii76 normalized Input 0.5 / Output 0.625",
+      "signal": {"type": "sine", "freq": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -18.0},
+      "params_normalized": {"1": 0.00, "2": 0.50, "3": 0.625, "4": 0.50, "5": 0.50, "6": 0.00, "7": 1.00, "8": 0.00, "9": 1.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    },
+    {
+      "id": "hot_input_uad_position_output_uad_position",
+      "description": "-6 dBFS, ii76 normalized Input 0.5 / Output 0.625 / 12:1",
+      "signal": {"type": "sine", "freq": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -6.0},
+      "params_normalized": {"1": 0.00, "2": 0.50, "3": 0.625, "4": 0.50, "5": 0.50, "6": 0.6666666667, "7": 1.00, "8": 0.00, "9": 1.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    }
+  ]
+}

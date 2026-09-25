@@ -104,7 +104,7 @@
   - **미구현**: 저주파 왜곡 강조, "reverse look-ahead" 지연 특성, 정교한 바이어스 포인트 모델링 — 모두 근사치이며 스펙트럴 분석 기반 보정 필요
 - [x] UI 트리거: RATIO 버튼 열에서 **Shift+클릭**으로 토글 (`AllButtonsTabSwitchControl`, `Ee1176.cpp`) — 실물 하드웨어의 "4버튼 동시 누름"을 흉내내어 활성화 시 4개 버튼 전부 눌림 상태로 오버레이 표시. 일반 클릭은 기존 ratio 단일 선택 동작 그대로 유지(로직상 독립적)
 - [x] Standalone app에서 Shift+클릭 시 4버튼 전부 하이라이트되는 것 시각 확인, pluginval level 6 재검증 SUCCESS
-- [ ] Rev A("Bluestripe") vs Rev E("Blackface") 왜곡 프로파일 스위치 파라미터 — 미착수
+- [x] Rev A("Bluestripe") vs Rev E("Blackface") 왜곡 프로파일 스위치 파라미터 — `Revision`을 기존 파라미터 뒤에 추가. Rev A 계수는 UAD revision별 캡처 전 provisional
 - [ ] 참고용 오픈소스(ZeroComp, CCMkI) 아키텍처 리뷰 후 saturation/clipping 스테이지 보정 — 미착수
 - [ ] 50Hz 사인파 스펙트럴 분석으로 문서 기술 왜곡 패턴과 비교 검증 — 미착수(현재는 청감/시각 확인만)
 
@@ -165,8 +165,8 @@
 - [x] 서명/공증 스크립트 작성(`scripts/sign-and-notarize.sh`) — Developer ID 서명 + Hardened Runtime + timestamp → `ditto` zip → `notarytool submit --wait` → `stapler staple` → `spctl` 확인까지 자동화. 인증서가 없으면 제출 단계까지 가지 않고 즉시 명확한 오류를 내도록 사전 검사 포함(검증 완료)
 - [ ] **Developer ID 서명 + 공증 실행 — 사용자 조치 필요(블로커)**. 현재 이 Mac에는 `Apple Development` 인증서만 있고 배포에 필요한 **`Developer ID Application` 인증서가 없다**. 이건 Apple Developer Program 유료 멤버십으로 발급받아야 하는 것이라 대신 처리할 수 없다. 발급 후 `SIGN_IDENTITY`/`NOTARY_PROFILE`을 설정하고 위 스크립트를 실행하면 된다
   - 현재 빌드는 ad-hoc(linker-signed) 상태 — 이 Mac에서는 동작하지만 다른 사람에게 배포하면 Gatekeeper에 막힌다
-- [ ] UAD 1176 등 상용 레퍼런스와의 A/B 청취 테스트, 스펙트럴 비교 — 미실시(레퍼런스 플러그인 필요)
-- [ ] Logic/Cubase/Ableton 등 주요 DAW 호스트 교차 테스트 — 미실시. 자동 검증(pluginval/auval)은 크래시·API 준수·스레드 안전성까지만 보증하며, 실제 호스트에서의 청취 품질은 확인 불가
+- [ ] UAD 1176 등 상용 레퍼런스와의 레벨 매칭 A/B 청취 테스트 — 미실시(청취/모니터링 증거 필요)
+- [x] REAPER와 Ableton Live VST3 로드 확인 — 실제 호스트 장치·파라미터·레이턴시 표시 확인. DAW 청취 품질은 별도 게이트
 - [ ] 사용자 매뉴얼 작성 — 미착수
 - [x] **팩토리 프리셋 8종 + UI 메뉴 구현** — `Init`, `Vocal Smooth`, `Vocal British Mode`, `Drum Bus Punch`, `Bass Tighten`, `Master Bus Glue`, `Parallel NY Drums`, `Fast Limiter`. VST3 `VST3_PRESET_LIST`를 활성화해 호스트 프로그램 목록에도 노출하고, UI의 `PRESETS` 메뉴에서 `RestorePreset()`으로 호출한다. All-Buttons-In은 정식 파라미터로 저장·복원되며 Shift+클릭 시각 상태도 함께 동기화된다.
 
@@ -224,6 +224,31 @@
 
 **완료 기준**: 새츄레이션 aliasing이 실측으로 개선되고 음색(기본파·THD)이 보존되며, 호스트 보고 레이턴시가 실측 그룹 지연과 일치 — *자동 게이트 전부 통과. DAW 청취와 실제 하드웨어 대비 보정은 여전히 미실시(Phase 6 잔여 항목과 동일).*
 
+## Phase 8 — UAD 1176 레퍼런스 기반 음질 업그레이드 (2026-09-22)
+
+**상태**: 구현·자동 검증·최종 바이너리의 REAPER/Ableton Live 로드 확인 완료. level-matched blind listening만 남아 있다.
+
+**목표**: UADx 1176을 같은 조건에서 캡처해 ii76의 색채·revision·시간응답을 단계적으로 확장한다.
+
+- [x] U0 결정적 fixture와 VST3 parameter inspector 추가
+- [x] U1 input amplifier / FET gain cell / output amplifier 경로 분리
+- [x] U2 Revision 파라미터와 Rev E/Rev A provisional profile 추가
+- [x] U3 program-dependent release와 All Button fast/slow transition 추가
+- [x] U4 ColorBox, Headroom, SidechainTilt modern extension 추가
+- [x] U5 odd/even harmonic calibration과 All Buttons GR-dependent color pass 완료
+- [x] DSP regression ./dsp-tests/run-all.sh 10/10 통과
+- [x] 최종 pluginval strictness 10, AU auval, REAPER 로드, Ableton Live 로드 확인
+- [x] ii76 final VST3 SHA256 17727c8a0bc4c1a8e2d882a3930444ceceab59acec3aa06f15b78145a184d912 기록
+- [ ] 설치된 UADx generic에서 분리된 Rev A/Rev E reference capture 확보
+- [ ] 레벨 매칭 후 UAD/ii76 blind A/B 청취와 실제 DAW 렌더 비교
+
+최종 deterministic 비교는 10개 scenario에서 RMS 최대 차이 0.0174 dB,
+mean THD 차이 0.0429%를 기록했다. hot_all h2는 UAD보다 약 3.84 dB 높고
+nominal r20 h3는 약 6.78 dB 낮다. 상세 수치와 run ID는
+quality/uad-1176/ 아래 결과 문서와 LEVEL-MATCHED-FINAL-COMPARISON.json에
+기록한다. generic UAD fixture의 정적 비교 통과는 revision별 음색 일치나
+청취 동등성을 의미하지 않는다.
+
 ---
 
 
@@ -232,13 +257,16 @@
 ## 남은 작업 요약
 
 **코드로 더 진행할 수 있는 것**
-1. Phase 3의 정밀화 — Rev A/Rev E 리비전 스위치, 50Hz 사인파 스펙트럴 분석 기반 왜곡 패턴 검증
+1. UAD revision별 reference capture와 50Hz 사인파 스펙트럴 분석 기반 왜곡 패턴 보정
 2. 프리셋 세트 + 사용자 매뉴얼 작성
-3. (선택) 사이드체인 입력, `os_workgroup_join_self` 워크그룹 조인 프로토타입
+3. (선택) 실제 sidechain 입력, `os_workgroup_join_self` 워크그룹 조인 프로토타입
 4. (Phase 7 후속) 새츄레이션 등급 확장 — 4x(소수 지연 보상 필요), ADAA 하이브리드 검토,
    등급별 CPU 벤치마크(현재 2x를 기본으로 켠 상태의 실측 비용은 미기록)
+5. **UAD 1176 레퍼런스 기반 음질 업그레이드** — 구현 결과와 남은 캘리브레이션은
+   [`docs/UAD-1176-SOUND-QUALITY-PLAN.md`](docs/UAD-1176-SOUND-QUALITY-PLAN.md)와
+   [`quality/uad-1176/`](quality/uad-1176/)에 기록
 
 **외부 조건이 필요해 대신 처리할 수 없는 것**
 1. **Developer ID Application 인증서** — Apple Developer Program 멤버십 필요. 이것 없이는 배포용 서명·공증 불가
 2. **실제 하드웨어/UAD 레퍼런스 측정치** — 현재 임계값 오프셋 테이블, saturation 드라이브 상수(0.8), All-Buttons-In 상수(16:1, -6dB)는 모두 정성적 근사이거나 스펙에 역산해 맞춘 값이다. 실측 없이는 "1176처럼 들린다"를 정량적으로 보장할 수 없다
-3. **DAW 청취 테스트** — 자동 검증으로 대체 불가
+3. **DAW 레벨 매칭 청취 테스트** — 자동 검증으로 대체 불가

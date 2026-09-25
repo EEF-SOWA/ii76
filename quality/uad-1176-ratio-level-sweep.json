@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "plugin": "uadx-1176-ratio-level-sweep",
+  "format": "VST3",
+  "bundle": "/Library/Audio/Plug-Ins/VST3/uaudio_ua_1176.vst3",
+  "binary": "/Library/Audio/Plug-Ins/VST3/uaudio_ua_1176.vst3/Contents/MacOS/uaudio_ua_1176",
+  "host": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+  "sample_rates": [48000],
+  "block_sizes": [512],
+  "channels": 2,
+  "parameter_units": "reaper_normalized_0_to_1",
+  "parameter_ids": {"0": "48", "1": "49", "2": "50", "3": "51", "4": "52", "5": "53", "6": "54", "7": "1652125811"},
+  "scenarios": [
+    {"id": "nominal_r4", "description": "-18 dBFS, Input 0.50 / Output 0.625 / 4:1", "signal": {"type": "sine", "freq": 1000, "seconds": 2.0, "sample_rate": 48000, "level_db": -18.0}, "params_normalized": {"0": 0.50, "1": 0.625, "2": 0.50, "3": 0.50, "4": 0.00, "5": 1.00, "6": 1.00, "7": 0.00}, "analysis": {"warmup_samples": 24000, "window": {"start_samples": 48000, "end_samples": 96000}}, "expect": {"non_finite": {"max": 0}}},
+    {"id": "nominal_r8", "description": "-18 dBFS, Input 0.50 / Output 0.625 / 8:1", "signal": {"type": "sine", "freq": 1000, "seconds": 2.0, "sample_rate": 48000, "level_db": -18.0}, "params_normalized": {"0": 0.50, "1": 0.625, "2": 0.50, "3": 0.50, "4": 0.25, "5": 1.00, "6": 1.00, "7": 0.00}, "analysis": {"warmup_samples": 24000, "window": {"start_samples": 48000, "end_samples": 96000}}, "expect": {"non_finite": {"max": 0}}},
+    {"id": "nominal_r12", "description": "-18 dBFS, Input 0.50 / Output 0.625 / 12:1", "signal": {"type": "sine", "freq": 1000, "seconds": 2.0, "sample_rate": 48000, "level_db": -18.0}, "params_normalized": {"0": 0.50, "1": 0.625, "2": 0.50, "3": 0.50, "4": 0.50, "5": 1.00, "6": 1.00, "7": 0.00}, "analysis": {"warmup_samples": 24000, "window": {"start_samples": 48000, "end_samples": 96000}}, "expect": {"non_finite": {"max": 0}}},
+    {"id": "nominal_r20", "description": "-18 dBFS, Input 0.50 / Output 0.625 / 20:1", "signal": {"type": "sine", "freq": 1000, "seconds": 2.0, "sample_rate": 48000, "level_db": -18.0}, "params_normalized": {"0": 0.50, "1": 0.625, "2": 0.50, "3": 0.50, "4": 0.75, "5": 1.00, "6": 1.00, "7": 0.00}, "analysis": {"warmup_samples": 24000, "window": {"start_samples": 48000, "end_samples": 96000}}, "expect": {"non_finite": {"max": 0}}},
+    {"id": "nominal_all", "description": "-18 dBFS, Input 0.50 / Output 0.625 / ALL", "signal": {"type": "sine", "freq": 1000, "seconds": 2.0, "sample_rate": 48000, "level_db": -18.0}, "params_normalized": {"0": 0.50, "1": 0.625, "2": 0.50, "3": 0.50, "4": 1.00, "5": 1.00, "6": 1.00, "7": 0.00}, "analysis": {"warmup_samples": 24000, "window": {"start_samples": 48000, "end_samples": 96000}}, "expect": {"non_finite": {"max": 0}}},
+    {"id": "hot_r4", "description": "-6 dBFS, Input 0.50 / Output 0.625 / 4:1", "signal": {"type": "sine", "freq": 1000, "seconds": 2.0, "sample_rate": 48000, "level_db": -6.0}, "params_normalized": {"0": 0.50, "1": 0.625, "2": 0.50, "3": 0.50, "4": 0.00, "5": 1.00, "6": 1.00, "7": 0.00}, "analysis": {"warmup_samples": 24000, "window": {"start_samples": 48000, "end_samples": 96000}}, "expect": {"non_finite": {"max": 0}}},
+    {"id": "hot_r8", "description": "-6 dBFS, Input 0.50 / Output 0.625 / 8:1", "signal": {"type": "sine", "freq": 1000, "seconds": 2.0, "sample_rate": 48000, "level_db": -6.0}, "params_normalized": {"0": 0.50, "1": 0.625, "2": 0.50, "3": 0.50, "4": 0.25, "5": 1.00, "6": 1.00, "7": 0.00}, "analysis": {"warmup_samples": 24000, "window": {"start_samples": 48000, "end_samples": 96000}}, "expect": {"non_finite": {"max": 0}}},
+    {"id": "hot_r12", "description": "-6 dBFS, Input 0.50 / Output 0.625 / 12:1", "signal": {"type": "sine", "freq": 1000, "seconds": 2.0, "sample_rate": 48000, "level_db": -6.0}, "params_normalized": {"0": 0.50, "1": 0.625, "2": 0.50, "3": 0.50, "4": 0.50, "5": 1.00, "6": 1.00, "7": 0.00}, "analysis": {"warmup_samples": 24000, "window": {"start_samples": 48000, "end_samples": 96000}}, "expect": {"non_finite": {"max": 0}}},
+    {"id": "hot_r20", "description": "-6 dBFS, Input 0.50 / Output 0.625 / 20:1", "signal": {"type": "sine", "freq": 1000, "seconds": 2.0, "sample_rate": 48000, "level_db": -6.0}, "params_normalized": {"0": 0.50, "1": 0.625, "2": 0.50, "3": 0.50, "4": 0.75, "5": 1.00, "6": 1.00, "7": 0.00}, "analysis": {"warmup_samples": 24000, "window": {"start_samples": 48000, "end_samples": 96000}}, "expect": {"non_finite": {"max": 0}}},
+    {"id": "hot_all", "description": "-6 dBFS, Input 0.50 / Output 0.625 / ALL", "signal": {"type": "sine", "freq": 1000, "seconds": 2.0, "sample_rate": 48000, "level_db": -6.0}, "params_normalized": {"0": 0.50, "1": 0.625, "2": 0.50, "3": 0.50, "4": 1.00, "5": 1.00, "6": 1.00, "7": 0.00}, "analysis": {"warmup_samples": 24000, "window": {"start_samples": 48000, "end_samples": 96000}}, "expect": {"non_finite": {"max": 0}}}
+  ]
+}

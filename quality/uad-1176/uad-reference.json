@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "plugin": "uadx-1176-reference",
+  "format": "VST3",
+  "bundle": "/Library/Audio/Plug-Ins/VST3/uaudio_ua_1176.vst3",
+  "binary": "/Library/Audio/Plug-Ins/VST3/uaudio_ua_1176.vst3/Contents/MacOS/uaudio_ua_1176",
+  "host": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+  "sample_rates": [48000],
+  "block_sizes": [512],
+  "channels": 2,
+  "parameter_units": "reaper_normalized_0_to_1",
+  "parameter_ids": {
+    "0": "48",
+    "1": "49",
+    "2": "50",
+    "3": "51",
+    "4": "52",
+    "5": "53",
+    "6": "54",
+    "7": "1652125811"
+  },
+  "scenarios": [
+    {
+      "id": "r4_tone_minus18",
+      "description": "1 kHz nominal tone, UAD 4:1",
+      "signal": {"type": "sine", "freq": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -18.0},
+      "params_normalized": {"0": 0.50, "1": 0.625, "2": 0.50, "3": 0.50, "4": 0.00, "5": 1.00, "6": 1.00, "7": 0.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    },
+    {
+      "id": "r8_tone_minus18",
+      "description": "1 kHz nominal tone, UAD 8:1",
+      "signal": {"type": "sine", "freq": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -18.0},
+      "params_normalized": {"0": 0.50, "1": 0.625, "2": 0.50, "3": 0.50, "4": 0.25, "5": 1.00, "6": 1.00, "7": 0.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    },
+    {
+      "id": "r12_tone_minus6",
+      "description": "1 kHz hot tone, UAD 12:1",
+      "signal": {"type": "sine", "freq": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -6.0},
+      "params_normalized": {"0": 0.65, "1": 0.625, "2": 0.50, "3": 0.50, "4": 0.50, "5": 1.00, "6": 1.00, "7": 0.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    },
+    {
+      "id": "r20_tone_minus6",
+      "description": "1 kHz hot tone, UAD 20:1",
+      "signal": {"type": "sine", "freq": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -6.0},
+      "params_normalized": {"0": 0.65, "1": 0.625, "2": 0.50, "3": 0.50, "4": 0.75, "5": 1.00, "6": 1.00, "7": 0.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    },
+    {
+      "id": "all_button_tone_minus6",
+      "description": "1 kHz hot tone, UAD ALL button",
+      "signal": {"type": "sine", "freq": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -6.0},
+      "params_normalized": {"0": 0.65, "1": 0.625, "2": 0.50, "3": 0.50, "4": 1.00, "5": 1.00, "6": 1.00, "7": 0.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    },
+    {
+      "id": "alias_7k_hot",
+      "description": "7 kHz high-level tone for non-harmonic alias proxy",
+      "signal": {"type": "sine", "freq": 7000, "seconds": 3.0, "sample_rate": 48000, "level_db": -3.0},
+      "params_normalized": {"0": 0.75, "1": 0.625, "2": 1.00, "3": 1.00, "4": 1.00, "5": 1.00, "6": 1.00, "7": 0.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    },
+    {
+      "id": "imt_two_tone",
+      "description": "50 Hz + 1 kHz two-tone for intermodulation",
+      "signal": {"type": "two_tone", "f1": 50, "f2": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -18.0},
+      "params_normalized": {"0": 0.65, "1": 0.625, "2": 0.50, "3": 0.50, "4": 0.75, "5": 1.00, "6": 1.00, "7": 0.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "comparison": "u0_matched_normalized_positions",
+  "interpretation": "diagnostic_only; no sonic_pass_verdict",
+  "uad": {
+    "report": "/tmp/ii76-u1a-uad-report.json",
+    "binary_sha256": "3554ae3ebe602a83afcc7e66d8a1691f5b1e611fb221edaa35af22b208730f03",
+    "host_sha256": "232a1a0ca093c9ed13365fe1e9db0de91003d9d6a2774fe32254e338a6eb9f8a",
+    "run_id": "b38ea1a804d2d156e7d0c85f925b384d05f2917d27a4bbdcfe80c4254b885f70",
+    "sample_rates": [
+      48000
+    ]
+  },
+  "ee1176": {
+    "report": "/tmp/ii76-u1a-ee1176-report.json",
+    "binary_sha256": "dc0fd83d4f9d548daa0f63519302ef1fc22f448c1f4c3ae7791bd0b3c7a7de1a",
+    "host_sha256": "232a1a0ca093c9ed13365fe1e9db0de91003d9d6a2774fe32254e338a6eb9f8a",
+    "run_id": "d713cb93d4b3c7942985f5de549f4b9010b82c25e7a6e3a599e0f3fed55159a1",
+    "sample_rates": [
+      48000
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "r4_tone_minus18",
+      "uad_rms_db": -16.776553705884023,
+      "ee1176_rms_db": -31.784275907671407,
+      "external_rms_gain_match_db": 15.007722201787384,
+      "ee1176_peak_db_after_external_match": -13.828094232024846,
+      "ee1176_minus_uad": {
+        "thd_plus_noise_percent": 0.5154414068236886,
+        "harmonic_2_dbc": -150.37683627835924,
+        "harmonic_3_dbc": 24.424372596058014,
+        "harmonic_4_dbc": -153.88741533105275,
+        "nonharmonic_residual_dbc": 13.487853733079547,
+        "imd_percent": null
+      },
+      "uad_dc_offset": 2.508346903293083e-07,
+      "ee1176_dc_offset": 0.0,
+      "uad_non_finite": 0,
+      "ee1176_non_finite": 0
+    },
+    {
+      "id": "r8_tone_minus18",
+      "uad_rms_db": -15.872454107583938,
+      "ee1176_rms_db": -31.14578934122164,
+      "external_rms_gain_match_db": 15.273335233637702,
+      "ee1176_peak_db_after_external_match": -12.924185853267524,
+      "ee1176_minus_uad": {
+        "thd_plus_noise_percent": 0.5140101708956962,
+        "harmonic_2_dbc": -149.54244356988306,
+        "harmonic_3_dbc": 23.173993976904114,
+        "harmonic_4_dbc": -154.49013362979952,
+        "nonharmonic_residual_dbc": 14.439050386385375,
+        "imd_percent": null
+      },
+      "uad_dc_offset": 1.5311738146313778e-07,
+      "ee1176_dc_offset": 0.0,
+      "uad_non_finite": 0,
+      "ee1176_non_finite": 0
+    },
+    {
+      "id": "r12_tone_minus6",
+      "uad_rms_db": -13.891433959639603,
+      "ee1176_rms_db": -35.347345204950365,
+      "external_rms_gain_match_db": 21.455911245310762,
+      "ee1176_peak_db_after_external_match": -12.986148440791691,
+      "ee1176_minus_uad": {
+        "thd_plus_noise_percent": 27.53788830322766,
+        "harmonic_2_dbc": -170.12318610697167,
+        "harmonic_3_dbc": 56.19457701352224,
+        "harmonic_4_dbc": -174.73609623360335,
+        "nonharmonic_residual_dbc": 41.98373459237943,
+        "imd_percent": null
+      },
+      "uad_dc_offset": 3.0622670116523904e-07,
+      "ee1176_dc_offset": 0.0,
+      "uad_non_finite": 0,
+      "ee1176_non_finite": 0
+    },
+    {
+      "id": "r20_tone_minus6",
+      "uad_rms_db": -13.121624263763083,
+      "ee1176_rms_db": -34.46516620635013,
+      "external_rms_gain_match_db": 21.343541942587052,
+      "ee1176_peak_db_after_external_match": -12.217695823495532,
+      "ee1176_minus_uad": {
+        "thd_plus_noise_percent": 27.525946627613404,
+        "harmonic_2_dbc": -170.31361859636047,
+        "harmonic_3_dbc": 55.64336437093563,
+        "harmonic_4_dbc": -175.2638222258107,
+        "nonharmonic_residual_dbc": 40.630950889667844,
+        "imd_percent": null
+      },
+      "uad_dc_offset": 1.222820331652959e-07,
+      "ee1176_dc_offset": 0.0,
+      "uad_non_finite": 0,
+      "ee1176_non_finite": 0
+    },
+    {
+      "id": "all_button_tone_minus6",
+      "uad_rms_db": -14.22991154084104,
+      "ee1176_rms_db": -39.73348597756365,
+      "external_rms_gain_match_db": 25.503574436722612,
+      "ee1176_peak_db_after_external_match": -13.325477519553953,
+      "ee1176_minus_uad": {
+        "thd_plus_noise_percent": 27.285862706452097,
+        "harmonic_2_dbc": -172.853937965464,
+        "harmonic_3_dbc": 41.08237826599931,
+        "harmonic_4_dbc": -185.29823343367326,
+        "nonharmonic_residual_dbc": 35.64650497652284,
+        "imd_percent": null
+      },
+      "uad_dc_offset": 1.2537712755147367e-06,
+      "ee1176_dc_offset": 0.0,
+      "uad_non_finite": 0,
+      "ee1176_non_finite": 0
+    },
+    {
+      "id": "alias_7k_hot",
+      "uad_rms_db": -13.649791038149093,
+      "ee1176_rms_db": -28.765111618052998,
+      "external_rms_gain_match_db": 15.115320579903905,
+      "ee1176_peak_db_after_external_match": -11.550954419328047,
+      "ee1176_minus_uad": {
+        "thd_plus_noise_percent": 31.26479344222557,
+        "harmonic_2_dbc": -209.82889826469238,
+        "harmonic_3_dbc": 39.872985071875036,
+        "harmonic_4_dbc": null,
+        "nonharmonic_residual_dbc": 20.101684169579475,
+        "imd_percent": null
+      },
+      "uad_dc_offset": -3.429921901746032e-07,
+      "ee1176_dc_offset": -1.5158245029548803e-16,
+      "uad_non_finite": 0,
+      "ee1176_non_finite": 0
+    },
+    {
+      "id": "imt_two_tone",
+      "uad_rms_db": -15.909238876780487,
+      "ee1176_rms_db": -31.982108418250284,
+      "external_rms_gain_match_db": 16.0728695414698,
+      "ee1176_peak_db_after_external_match": -10.830384779697741,
+      "ee1176_minus_uad": {
+        "thd_plus_noise_percent": null,
+        "harmonic_2_dbc": null,
+        "harmonic_3_dbc": null,
+        "harmonic_4_dbc": null,
+        "nonharmonic_residual_dbc": null,
+        "imd_percent": 23.632876464114503
+      },
+      "uad_dc_offset": 3.6242890716190837e-06,
+      "ee1176_dc_offset": -1.734103231380383e-11,
+      "uad_non_finite": 0,
+      "ee1176_non_finite": 0
+    }
+  ]
+}

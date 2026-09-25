@@ -23,6 +23,16 @@ enum EParams
   // 없는 모던 확장이라 노브가 아니라 우측 모던 영역의 작은 스위치로 노출한다.
   // 등급이 지연을 바꾸므로 변경 시 SetLatency()로 호스트에 다시 보고한다.
   kParamOversampling,
+  // UAD 1176 revision color profile. Rev E is the default/reference-safe
+  // profile; Rev A exposes the provisional higher-color profile.
+  kParamRevision,
+  // Modern extensions kept separate from the UAD reference core.
+  kParamHeadroom,
+  kParamSidechainTilt,
+  kParamColorBox,
+  // 1176-style meter selector. Appended to preserve every existing parameter ID.
+  // 0=GR, 1=+8, 2=+4, 3=Off.
+  kParamMeterMode,
   kNumParams
 };
 
@@ -55,6 +65,6 @@ public:
 
 private:
   FET1176Processor mCompressor;
-  ISender<1> mGRSender;
+  ISender<2> mMeterSender;
 #endif
 };

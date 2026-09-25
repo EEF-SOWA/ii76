@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "plugin": "ee1176-current",
+  "format": "VST3",
+  "bundle": "/Users/sungha/Library/Audio/Plug-Ins/VST3/Ee1176.vst3",
+  "binary": "/Users/sungha/Library/Audio/Plug-Ins/VST3/Ee1176.vst3/Contents/MacOS/Ee1176",
+  "host": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+  "sample_rates": [48000],
+  "block_sizes": [512],
+  "channels": 2,
+  "parameter_units": "reaper_normalized_0_to_1",
+  "parameter_ids": {
+    "0": "65537",
+    "1": "65536",
+    "2": "0",
+    "3": "1",
+    "4": "2",
+    "5": "3",
+    "6": "4",
+    "7": "5",
+    "8": "6",
+    "9": "7"
+  },
+  "scenarios": [
+    {
+      "id": "r4_tone_minus18",
+      "description": "1 kHz nominal tone, ii76 4:1",
+      "signal": {"type": "sine", "freq": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -18.0},
+      "params_normalized": {"1": 0.00, "2": 0.50, "3": 0.50, "4": 0.50, "5": 1.00, "6": 0.00, "7": 1.00, "8": 0.00, "9": 1.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    },
+    {
+      "id": "r8_tone_minus18",
+      "description": "1 kHz nominal tone, ii76 8:1",
+      "signal": {"type": "sine", "freq": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -18.0},
+      "params_normalized": {"1": 0.00, "2": 0.50, "3": 0.50, "4": 0.50, "5": 1.00, "6": 0.3333333333, "7": 1.00, "8": 0.00, "9": 1.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    },
+    {
+      "id": "r12_tone_minus6",
+      "description": "1 kHz hot tone, ii76 12:1",
+      "signal": {"type": "sine", "freq": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -6.0},
+      "params_normalized": {"1": 0.00, "2": 0.65, "3": 0.50, "4": 0.50, "5": 1.00, "6": 0.6666666667, "7": 1.00, "8": 0.00, "9": 1.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    },
+    {
+      "id": "r20_tone_minus6",
+      "description": "1 kHz hot tone, ii76 20:1",
+      "signal": {"type": "sine", "freq": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -6.0},
+      "params_normalized": {"1": 0.00, "2": 0.65, "3": 0.50, "4": 0.50, "5": 1.00, "6": 1.00, "7": 1.00, "8": 0.00, "9": 1.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    },
+    {
+      "id": "all_button_tone_minus6",
+      "description": "1 kHz hot tone, ii76 All Buttons In",
+      "signal": {"type": "sine", "freq": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -6.0},
+      "params_normalized": {"1": 0.00, "2": 0.65, "3": 0.50, "4": 0.50, "5": 1.00, "6": 1.00, "7": 1.00, "8": 1.00, "9": 1.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    },
+    {
+      "id": "alias_7k_hot",
+      "description": "7 kHz high-level tone for non-harmonic alias proxy",
+      "signal": {"type": "sine", "freq": 7000, "seconds": 3.0, "sample_rate": 48000, "level_db": -3.0},
+      "params_normalized": {"1": 0.00, "2": 0.75, "3": 0.75, "4": 1.00, "5": 1.00, "6": 1.00, "7": 1.00, "8": 1.00, "9": 1.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    },
+    {
+      "id": "imt_two_tone",
+      "description": "50 Hz + 1 kHz two-tone for intermodulation",
+      "signal": {"type": "two_tone", "f1": 50, "f2": 1000, "seconds": 3.0, "sample_rate": 48000, "level_db": -18.0},
+      "params_normalized": {"1": 0.00, "2": 0.65, "3": 0.50, "4": 0.50, "5": 1.00, "6": 1.00, "7": 1.00, "8": 0.00, "9": 1.00},
+      "analysis": {"warmup_samples": 48000, "window": {"start_samples": 48000, "end_samples": 144000}},
+      "expect": {"non_finite": {"max": 0}}
+    }
+  ]
+}

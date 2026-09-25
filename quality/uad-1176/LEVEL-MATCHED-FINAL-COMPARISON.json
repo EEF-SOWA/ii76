@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "title": "ii76 final level-matched UAD 1176 comparison",
+  "reference": {
+    "plugin": "UADx 1176 FET Compressor",
+    "binary_sha256": "3554ae3ebe602a83afcc7e66d8a1691f5b1e611fb221edaa35af22b208730f03",
+    "report": "/tmp/uad-ratio-level-sweep-report.json",
+    "run_id": "405ab3b41730e4d37c7f1b9c2f7bb05f496d61383e7050515ab28fe28fef966a"
+  },
+  "candidate": {
+    "plugin": "EE-1176 mkii (EonAudio)",
+    "binary_sha256": "17727c8a0bc4c1a8e2d882a3930444ceceab59acec3aa06f15b78145a184d912",
+    "report": "/tmp/ee1176-level-matched-final-trimmed-report.json",
+    "run_id": "98b87893d98167465ef2a70a5b96fe39955abce039d8f0428d650d045cf16110"
+  },
+  "render": {
+    "host": "eonqc-host",
+    "host_sha256": "232a1a0ca093c9ed13365fe1e9db0de91003d9d6a2774fe32254e338a6eb9f8a",
+    "sample_rate_hz": 48000,
+    "block_size": 512,
+    "channels": 2,
+    "level_matched": true
+  },
+  "summary": {
+    "scenario_count": 10,
+    "max_abs_rms_delta_db": 0.0174,
+    "max_abs_h2_delta_db": 3.8356,
+    "max_abs_h3_delta_db": 6.7772,
+    "mean_abs_thd_delta_percent": 0.0429,
+    "known_residual": "hot_all h2 is 3.84 dB above the UAD reference"
+  },
+  "scenarios": [
+    {
+      "name": "nominal_r4",
+      "rms_delta_db": -0.000,
+      "h2_delta_db": -0.23,
+      "h3_delta_db": -4.34,
+      "thd_delta_percent": -0.0097
+    },
+    {
+      "name": "nominal_r8",
+      "rms_delta_db": -0.001,
+      "h2_delta_db": 0.52,
+      "h3_delta_db": -4.15,
+      "thd_delta_percent": -0.0059
+    },
+    {
+      "name": "nominal_r12",
+      "rms_delta_db": -0.000,
+      "h2_delta_db": 1.52,
+      "h3_delta_db": -5.41,
+      "thd_delta_percent": -0.0028
+    },
+    {
+      "name": "nominal_r20",
+      "rms_delta_db": -0.000,
+      "h2_delta_db": 3.24,
+      "h3_delta_db": -6.78,
+      "thd_delta_percent": -0.0017
+    },
+    {
+      "name": "nominal_all",
+      "rms_delta_db": -0.017,
+      "h2_delta_db": 0.20,
+      "h3_delta_db": -1.93,
+      "thd_delta_percent": -0.0404
+    },
+    {
+      "name": "hot_r4",
+      "rms_delta_db": -0.000,
+      "h2_delta_db": -1.02,
+      "h3_delta_db": -3.25,
+      "thd_delta_percent": -0.0379
+    },
+    {
+      "name": "hot_r8",
+      "rms_delta_db": -0.000,
+      "h2_delta_db": -0.81,
+      "h3_delta_db": -2.50,
+      "thd_delta_percent": -0.0306
+    },
+    {
+      "name": "hot_r12",
+      "rms_delta_db": -0.000,
+      "h2_delta_db": -0.53,
+      "h3_delta_db": -3.15,
+      "thd_delta_percent": -0.0214
+    },
+    {
+      "name": "hot_r20",
+      "rms_delta_db": -0.000,
+      "h2_delta_db": -0.14,
+      "h3_delta_db": -4.23,
+      "thd_delta_percent": -0.0082
+    },
+    {
+      "name": "hot_all",
+      "rms_delta_db": -0.017,
+      "h2_delta_db": 3.84,
+      "h3_delta_db": -0.12,
+      "thd_delta_percent": 0.2702
+    }
+  ],
+  "listening_gate": "Open: level-matched blind listening in UAD and ii76 within a DAW"
+}
