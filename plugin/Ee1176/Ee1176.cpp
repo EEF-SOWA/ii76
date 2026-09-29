@@ -13,51 +13,28 @@ namespace
 constexpr float kHwKnobMinAngle = -150.f;
 constexpr float kHwKnobMaxAngle = 150.f;
 
-// Common vertical-drag behaviour for the hardware knob controls below. iPlug2's
-// IVKnobControl drag helper is not exposed in this version, so the two custom
-// knobs share this small implementation instead.
-class KnobDragBase : public IControl
+// Common behaviour for the hardware knob controls below. These inherit
+// IKnobControlBase rather than IControl so they keep the framework's standard
+// knob interaction: wheel adjustment, Shift for fine control, cursor hiding
+// during drag, and the configured gearing. An earlier revision derived from
+// IControl and hand-rolled the drag maths, which silently dropped all of those.
+class KnobDragBase : public IKnobControlBase
 {
 public:
   KnobDragBase(const IRECT& bounds, int paramIdx)
-  : IControl(bounds, paramIdx)
+  : IKnobControlBase(bounds, paramIdx, EDirection::Vertical, kGearing)
   {}
 
 protected:
-  // 150 px of vertical travel covers the full range, matching the hardware feel
-  // of a full-height wrist movement on a small panel knob.
-  static constexpr float kTravelPx = 150.f;
+  // 3.5 is iPlug2's default gearing: a full-range sweep over roughly a third of
+  // the control height, which suits these small panel knobs.
+  static constexpr double kGearing = DEFAULT_GEARING;
 
-  void OnMouseDown(float x, float y, const IMouseMod& mod) override
+  // Double-click returns the knob to its default, matching every other control
+  // in the plug-in and the hardware convention of a reset-to-nominal gesture.
+  void OnMouseDblClick(float x, float y, const IMouseMod& mod) override
   {
-    mMouseDown = true;
-    mLastY = y;
-    (void) mod;
-    SetDirty(false);
-  }
-
-  void OnMouseUp(float x, float y, const IMouseMod& mod) override
-  {
-    mMouseDown = false;
-    (void) x; (void) y; (void) mod;
-    SetDirty(false);
-  }
-
-  void OnMouseDrag(float x, float y, float dX, float dY, const IMouseMod& mod) override
-  {
-    if (!mMouseDown)
-      return;
-    (void) x; (void) dX; (void) mod;
-    // Dragging up increases the value, which on the hardware rotates the
-    // pointer clockwise toward the fast end.
-    const double delta = static_cast<double>(mLastY - y) / kTravelPx;
-    mLastY = y;
-    const double next = Clip(static_cast<double>(GetValue()) + delta, 0.0, 1.0);
-    if (next != GetValue())
-    {
-      SetValueFromUserInput(next);
-      SetDirty(false);
-    }
+    SetValueToDefault(GetValIdxForPos(x, y));
   }
 
   float PointerAngle() const
@@ -67,9 +44,6 @@ protected:
          * (static_cast<float>(M_PI) / 180.f);
   }
 
-private:
-  bool mMouseDown = false;
-  float mLastY = 0.f;
 };
 
 // Hardware Input/Output knob: a chrome cap in front of a black knurled ring,
