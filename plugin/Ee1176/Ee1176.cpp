@@ -8,6 +8,88 @@
 
 namespace
 {
+// Realism toolkit. Flat vector fills read as decals; what makes hardware
+// photography look dimensional is a light source. These helpers add the two
+// things a flat fill cannot: a cast shadow that grounds a part on the faceplate,
+// and a specular rim that implies a curved metal surface. One overhead light,
+// up and to the left, is assumed throughout so every part agrees on direction.
+constexpr float kLightX = -0.42f;
+constexpr float kLightY = -0.78f;
+
+// Soft contact shadow. Three concentric ellipses of decreasing opacity build a
+// falloff a single hard-edged shape cannot. `lift` is how far the part stands
+// off the panel; a taller part throws a longer, softer shadow.
+void ContactShadow(IGraphics& g, float cx, float cy, float r, float lift)
+{
+  const float dx = -kLightX * lift;
+  const float dy = -kLightY * lift;
+  const float spread = 1.f + lift * 0.011f;
+  for (int i = 3; i >= 1; --i)
+  {
+    const float f = static_cast<float>(i) / 3.f;
+    const float rr = r * spread * (1.f + f * 0.16f);
+    const int alpha = static_cast<int>(46.f * (1.f - f) * (1.f - f)) + 4;
+    g.FillEllipse(IColor(alpha, 0, 0, 0), cx + dx * f, cy + dy * f, rr, rr * 0.92f);
+  }
+}
+
+// Specular crescent on a round metal part: a band of light along the edge the
+// light source hits, fading out around the far side. This is the single detail
+// that most separates a drawn circle from a photographed chrome cap.
+void SpecularRim(IGraphics& g, float cx, float cy, float r, float width,
+                 float strength, float aCenterDeg = -90.f, float aSpanDeg = 130.f)
+{
+  if (strength <= 0.f || r <= 0.f)
+    return;
+  const int steps = 18;
+  const float a0 = (aCenterDeg - aSpanDeg * 0.5f) * (static_cast<float>(M_PI) / 180.f);
+  const float a1 = (aCenterDeg + aSpanDeg * 0.5f) * (static_cast<float>(M_PI) / 180.f);
+  for (int i = 0; i < steps; ++i)
+  {
+    const float t = static_cast<float>(i) / static_cast<float>(steps - 1);
+    // Smooth raised-cosine falloff. A squared falloff put a hard bright core in
+    // the middle of the arc that read as a painted stripe rather than a
+    // reflection, so the peak is both lower and much softer at the edges.
+    const float u = t * 2.f - 1.f;
+    const float fall = 0.5f * (1.f + std::cos(u * static_cast<float>(M_PI)));
+    const float a = a0 + (a1 - a0) * t;
+    const int alpha = static_cast<int>(190.f * strength * fall);
+    if (alpha <= 1)
+      continue;
+    const float s = std::sin(a);
+    const float c = std::cos(a);
+    g.DrawLine(IColor(alpha, 255, 255, 255),
+               cx + (r - width) * s, cy - (r - width) * c,
+               cx + r * s, cy - r * c, nullptr, std::max(1.f, width * 0.5f));
+  }
+}
+
+// Machined knurling on a ring. A Lambert term against the single light makes
+// each ridge catch light on one side and fall into shadow on the other, which
+// is what gives moulded metal its tooth.
+void KnurlRing(IGraphics& g, float cx, float cy, float rInner, float rOuter, int teeth)
+{
+  for (int i = 0; i < teeth; ++i)
+  {
+    const float deg = static_cast<float>(i) * 360.f / static_cast<float>(teeth);
+    const float rad = deg * (static_cast<float>(M_PI) / 180.f);
+    const float s = std::sin(rad);
+    const float c = std::cos(rad);
+    const float lambert = -(s * kLightX + c * kLightY);
+    const int lit = static_cast<int>(std::max(0.f, lambert) * 132.f);
+    const int shade = static_cast<int>(std::max(0.f, -lambert) * 96.f);
+    // Offset the shaded tooth slightly so lit and shadowed ridges interleave
+    // into a continuous machined surface rather than alternating dashes.
+    const float off = 0.5f / static_cast<float>(teeth) * (static_cast<float>(M_PI) / 180.f);
+    if (shade > 2)
+      g.DrawLine(IColor(shade, 3, 3, 5), cx + rInner * std::sin(rad + off), cy - rInner * std::cos(rad + off),
+                 cx + rOuter * std::sin(rad + off), cy - rOuter * std::cos(rad + off), nullptr, 1.f);
+    if (lit > 2)
+      g.DrawLine(IColor(lit, 210, 214, 222), cx + rInner * s, cy - rInner * c,
+                 cx + rOuter * s, cy - rOuter * c, nullptr, 1.f);
+  }
+}
+
 // 1176 hardware knob sweep. The pointer travels 300 degrees; the open sector at
 // the bottom is where the hardware prints the infinity mark on Input/Output.
 constexpr float kHwKnobMinAngle = -150.f;
@@ -37,7 +119,7 @@ protected:
     SetValueToDefault(GetValIdxForPos(x, y));
   }
 
-  float PointerAngle() const
+  virtual float PointerAngle() const
   {
     const float frac = static_cast<float>(Clip(GetValue(), 0.0, 1.0));
     return (kHwKnobMinAngle + frac * (kHwKnobMaxAngle - kHwKnobMinAngle))
@@ -57,6 +139,31 @@ public:
   : KnobDragBase(bounds, paramIdx)
   {}
 
+  // The printed Input/Output scale is ATTENUATION (48 at the CCW end down to 0
+  // at the CW end) while the parameter is GAIN, and the two run in opposite
+  // directions. Driving the pointer from the raw parameter norm put it on the
+  // wrong mark: 0 dB gain landed on the upper left instead of at the printed 0.
+  // The hardware law is attenuation = 20 - gain, so the fraction along the
+  // printed scale is (48 - attenuation) / 48.
+  float PointerAngle() const override
+  {
+    const IParam* pParam = GetParam();
+    // IParam exposes its plain value only via GetDisplay, so recover the gain
+    // from the normalized value and the range declared for this knob.
+    const float gainDb = pParam ? GainFromNorm(static_cast<float>(pParam->GetNormalized())) : 0.0f;
+    const float attenuation = Clip(20.0f - gainDb, 0.0f, 48.0f);
+    const float frac = (48.0f - attenuation) / 48.0f;
+    return (kHwKnobMinAngle + frac * (kHwKnobMaxAngle - kHwKnobMinAngle))
+         * (static_cast<float>(M_PI) / 180.f);
+  }
+
+  // Input is -20..+40 dB and Output is -40..+20 dB. The wider range covers both
+  // knobs, and the printed attenuation scale saturates at 48 dB either way.
+  static float GainFromNorm(float norm)
+  {
+    return -20.0f + norm * 60.0f;
+  }
+
   void Draw(IGraphics& g) override
   {
     const float cx = mRECT.MW();
@@ -69,17 +176,12 @@ public:
     const float s = std::sin(ang);
     const float c = std::cos(ang);
 
+    // The part stands proud of the faceplate, so it casts a shadow first.
+    ContactShadow(g, cx, cy, rRing, 5.5f);
+
     // Black knurled ring behind the cap.
     g.FillCircle(IColor(255, 25, 26, 29), cx, cy, rRing);
-    for (int i = 0; i < 36; ++i)
-    {
-      const float a = static_cast<float>(i) * (2.f * static_cast<float>(M_PI) / 36.f);
-      const float ks = std::sin(a);
-      const float kc = std::cos(a);
-      g.DrawLine(IColor(80, 146, 148, 154),
-                 cx + rRing * 0.84f * ks, cy - rRing * 0.84f * kc,
-                 cx + rRing * 0.99f * ks, cy - rRing * 0.99f * kc, nullptr, 1.f);
-    }
+    KnurlRing(g, cx, cy, rRing * 0.80f, rRing * 0.99f, 64);
     g.DrawCircle(IColor(255, 8, 8, 10), cx, cy, rRing, nullptr, 1.f);
 
     // Chrome cap: a dished disc lit from the upper left, so the gradient is
@@ -92,6 +194,10 @@ public:
        {IColor(255, 150, 154, 162), 0.78f},
        {IColor(255, 104, 108, 116), 1.f}}));
     g.DrawCircle(IColor(255, 118, 122, 130), cx, cy, rCap, nullptr, 1.f);
+    // Curved-edge highlight plus a dark occlusion on the shadow side, which is
+    // what makes a flat disc read as a dished chrome cap.
+    SpecularRim(g, cx, cy, rCap, rCap * 0.20f, 0.85f, -125.f, 150.f);
+    SpecularRim(g, cx, cy, rCap, rCap * 0.13f, 0.30f, 60.f, 110.f);
 
     // Panel indicator bar. Drawn last so the ring and cap cannot paint over it;
     // on the hardware it is printed on the faceplate and reaches from the cap
@@ -122,17 +228,12 @@ public:
     const float rDotR = mRECT.W() * 0.20f;
     const float ang = PointerAngle();
 
+    // Contact shadow first: the collar stands above the faceplate.
+    ContactShadow(g, cx, cy, rRing, 4.f);
+
     // Black knurled collar.
     g.FillCircle(IColor(255, 23, 24, 27), cx, cy, rRing);
-    for (int i = 0; i < 30; ++i)
-    {
-      const float a = static_cast<float>(i) * (2.f * static_cast<float>(M_PI) / 30.f);
-      const float ks = std::sin(a);
-      const float kc = std::cos(a);
-      g.DrawLine(IColor(70, 136, 138, 144),
-                 cx + rRing * 0.78f * ks, cy - rRing * 0.78f * kc,
-                 cx + rRing * 0.98f * ks, cy - rRing * 0.98f * kc, nullptr, 1.f);
-    }
+    KnurlRing(g, cx, cy, rRing * 0.74f, rRing * 0.98f, 52);
     g.DrawCircle(IColor(255, 8, 8, 10), cx, cy, rRing, nullptr, 1.f);
 
     // Silver dome, lit from the upper left on a circular path.
@@ -142,10 +243,18 @@ public:
        {IColor(255, 204, 208, 214), 0.6f},
        {IColor(255, 126, 130, 138), 1.f}}));
     g.DrawCircle(IColor(255, 114, 118, 126), cx, cy, rDome, nullptr, 1.f);
+    SpecularRim(g, cx, cy, rDome, rDome * 0.24f, 0.90f, -130.f, 140.f);
+    // Small secondary catch-light opposite the main source keeps the dome from
+    // looking like a flat disc once the primary highlight is in place.
+    SpecularRim(g, cx, cy, rDome, rDome * 0.14f, 0.26f, 55.f, 100.f);
 
-    // Black dot indicator on the dome face.
-    g.FillCircle(IColor(255, 14, 15, 17),
-                 cx + rDotR * std::sin(ang), cy - rDotR * std::cos(ang), rDot);
+    // Black dot indicator, printed on the dome face. A hairline highlight on
+    // its lower edge implies it is an ink mark on a curved surface rather than
+    // a hole punched through the metal.
+    const float dotX = cx + rDotR * std::sin(ang);
+    const float dotY = cy - rDotR * std::cos(ang);
+    g.FillCircle(IColor(70, 255, 255, 255), dotX - rDot * 0.28f, dotY - rDot * 0.28f, rDot * 0.86f);
+    g.FillCircle(IColor(255, 14, 15, 17), dotX, dotY, rDot);
   }
 };
 
@@ -378,9 +487,23 @@ void DrawPanel(IGraphics& g, const PanelLayout& L, bool revA)
   ui::FillGradient(g, IPattern::CreateLinearGradient(L.face, EDirection::Vertical,
     {{revA ? ui::kRevAWarm : ui::kFaceTop, 0.f}, {ui::kFaceMid, 0.34f}, {ui::kFaceBot, 1.f}}), L.face);
 
-  // Brushed horizontal grain follows the rack hardware in the reference.
+  // Brushed horizontal grain. Each pass varies alpha and length so the texture
+  // is irregular, the way real brushed aluminium is, instead of a uniform hatch.
   for (float y = L.face.T + 2.f; y < L.face.B; y += 3.f)
-    g.DrawLine(IColor(8, 255, 255, 255), L.face.L, y, L.face.R, y, nullptr, 1.f);
+  {
+    // Deterministic pseudo-random per row: no allocation, stable frame to frame.
+    const int seed = static_cast<int>(y * 37.0) & 0x7F;
+    const int alpha = 4 + (seed % 7);
+    const float inset = static_cast<float>((seed >> 3) % 5) * 6.f;
+    g.DrawLine(IColor(alpha, 255, 255, 255), L.face.L + inset, y, L.face.R - inset * 0.5f, y, nullptr, 1.f);
+    if ((seed & 0x10) != 0)
+      g.DrawLine(IColor(alpha / 2, 0, 0, 0), L.face.L, y + 1.f, L.face.R, y + 1.f, nullptr, 1.f);
+  }
+  // Broad specular sheen sweeping across the upper face, as a single light
+  // source reflects off the brushed surface.
+  ui::FillGradient(g, IPattern::CreateLinearGradient(L.face, EDirection::Vertical,
+    {{IColor(0, 255, 255, 255), 0.f}, {IColor(16, 226, 232, 240), 0.22f},
+     {IColor(0, 255, 255, 255), 0.48f}}), L.face);
 
   ui::FillGradient(g, IPattern::CreateLinearGradient(L.meterBay, EDirection::Vertical,
     {{ui::kStripeA, 0.f}, {ui::kStripeB, 1.f}}), L.meterBay);
@@ -559,10 +682,18 @@ public:
       // Rocker button body: dark, slightly proud, with a lit top edge.
       const IRECT btn(col.L + rowR.W() * 0.16f, rowR.T + rowR.H() * 0.18f,
                       col.R - rowR.W() * 0.16f, rowR.B - rowR.H() * 0.18f);
+      // Cast shadow grounds the rocker on the faceplate before it is drawn.
+      ContactShadow(g, btn.MW(), btn.MH(), btn.W() * 0.52f, 4.f);
       ui::FillGradient(g, IPattern::CreateLinearGradient(btn, EDirection::Vertical,
-        {{IColor(255, 60, 61, 66), 0.f}, {IColor(255, 16, 17, 20), 0.5f}, {IColor(255, 8, 8, 10), 1.f}}),
+        {{IColor(255, 74, 75, 81), 0.f}, {IColor(255, 30, 31, 35), 0.42f},
+         {IColor(255, 10, 10, 12), 0.88f}, {IColor(255, 30, 31, 35), 1.f}}),
         btn, 2.f);
-      g.DrawRoundRect(active ? ui::kAmber : IColor(255, 68, 70, 76), btn, 2.f, nullptr, 1.f);
+      // Lit top edge and shaded bottom edge read as a moulded bevel; the
+      // selected button swaps the bevel for its lit lamp colour.
+      g.DrawLine(active ? IColor(150, 255, 226, 150) : IColor(120, 128, 132, 140),
+                 btn.L + 2.f, btn.T + 0.8f, btn.R - 2.f, btn.T + 0.8f, nullptr, 1.2f);
+      g.DrawLine(IColor(150, 0, 0, 0), btn.L + 2.f, btn.B - 0.8f, btn.R - 2.f, btn.B - 0.8f, nullptr, 1.4f);
+      g.DrawRoundRect(active ? ui::kAmber : IColor(255, 84, 86, 92), btn, 2.f, nullptr, 1.f);
       // Printed number in its own rect, centred. Right-aligning it against the
       // button edge pushed the text outside the control bounds.
       g.DrawText(IText(10.5f, ui::kSilver, "Roboto-Regular", EAlign::Center, EVAlign::Middle),
