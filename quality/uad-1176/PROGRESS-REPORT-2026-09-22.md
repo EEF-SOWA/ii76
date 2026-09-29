@@ -5,6 +5,10 @@
 기준 커밋: d9178fe
 상태: 구현, 자동 검증, 최종 바이너리의 REAPER/Ableton Live 로드 확인 완료. UAD와의 level-matched blind listening만 남아 있다.
 
+> 이 보고서는 2026-09-22 시점의 기록이다. REAPER 항목은 당시 실제 실행한
+> 결과이며 그대로 보존한다. 2026-09-30부터 호스트 검증은 Ableton Live만
+> 사용하며, 이후 작업은 이 REAPER 기록을 Live 증거로 대체할 수 없다.
+
 ## 요청 범위
 
 기존 eon_dsp 기반 ii76을 UADx 1176 FET Compressor의 동작과 1176 전면 패널을 참고해 확장하고, 동일 조건의 deterministic render와 DSP 회귀 테스트로 음질 개선 방향을 검증했다.

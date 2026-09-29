@@ -24,7 +24,7 @@ UI 캡처는 창 서버에서 창 ID를 직접 조회한 뒤 해당 창만 캡�
 
 ## 하지 않은 게이트
 
-- REAPER / Ableton Live 실제 로드·조작·자동화·렌더 — 미수행
+- Ableton Live 실제 로드·조작·자동화·렌더 — 미수행
 - auval (AU 타깃) — 미수행
 - 청각 검증 (UAD/ii76 blind A/B) — 미수행
 

@@ -166,7 +166,7 @@
 - [ ] **Developer ID 서명 + 공증 실행 — 사용자 조치 필요(블로커)**. 현재 이 Mac에는 `Apple Development` 인증서만 있고 배포에 필요한 **`Developer ID Application` 인증서가 없다**. 이건 Apple Developer Program 유료 멤버십으로 발급받아야 하는 것이라 대신 처리할 수 없다. 발급 후 `SIGN_IDENTITY`/`NOTARY_PROFILE`을 설정하고 위 스크립트를 실행하면 된다
   - 현재 빌드는 ad-hoc(linker-signed) 상태 — 이 Mac에서는 동작하지만 다른 사람에게 배포하면 Gatekeeper에 막힌다
 - [ ] UAD 1176 등 상용 레퍼런스와의 레벨 매칭 A/B 청취 테스트 — 미실시(청취/모니터링 증거 필요)
-- [x] REAPER와 Ableton Live VST3 로드 확인 — 실제 호스트 장치·파라미터·레이턴시 표시 확인. DAW 청취 품질은 별도 게이트
+- [x] Ableton Live VST3 로드 확인 — 실제 호스트 장치·파라미터·레이턴시 표시 확인. DAW 청취 품질은 별도 게이트. 2026-09-22에 REAPER에서도 동일 형태의 로드 확인을 실행했으나 그 기록은 당시 증거로만 보존한다
 - [ ] 사용자 매뉴얼 작성 — 미착수
 - [x] **팩토리 프리셋 8종 + UI 메뉴 구현** — `Init`, `Vocal Smooth`, `Vocal British Mode`, `Drum Bus Punch`, `Bass Tighten`, `Master Bus Glue`, `Parallel NY Drums`, `Fast Limiter`. VST3 `VST3_PRESET_LIST`를 활성화해 호스트 프로그램 목록에도 노출하고, UI의 `PRESETS` 메뉴에서 `RestorePreset()`으로 호출한다. All-Buttons-In은 정식 파라미터로 저장·복원되며 Shift+클릭 시각 상태도 함께 동기화된다.
 
@@ -226,7 +226,7 @@
 
 ## Phase 8 — UAD 1176 레퍼런스 기반 음질 업그레이드 (2026-09-22)
 
-**상태**: 구현·자동 검증·최종 바이너리의 REAPER/Ableton Live 로드 확인 완료. level-matched blind listening만 남아 있다.
+**상태**: 구현·자동 검증·최종 바이너리의 Ableton Live 로드 확인 완료. level-matched blind listening만 남아 있다. (2026-09-22 REAPER 로드 기록은 당시 결과로 보존, 이후 호스트 게이트는 Live 단독)
 
 **목표**: UADx 1176을 같은 조건에서 캡처해 ii76의 색채·revision·시간응답을 단계적으로 확장한다.
 
@@ -237,7 +237,7 @@
 - [x] U4 ColorBox, Headroom, SidechainTilt modern extension 추가
 - [x] U5 odd/even harmonic calibration과 All Buttons GR-dependent color pass 완료
 - [x] DSP regression ./dsp-tests/run-all.sh 10/10 통과
-- [x] 최종 pluginval strictness 10, AU auval, REAPER 로드, Ableton Live 로드 확인
+- [x] 최종 pluginval strictness 10, AU auval, Ableton Live 로드 확인
 - [x] ii76 final VST3 SHA256 17727c8a0bc4c1a8e2d882a3930444ceceab59acec3aa06f15b78145a184d912 기록
 - [ ] 설치된 UADx generic에서 분리된 Rev A/Rev E reference capture 확보
 - [ ] 레벨 매칭 후 UAD/ii76 blind A/B 청취와 실제 DAW 렌더 비교

@@ -3,6 +3,12 @@
 These are exact host loading checks for the final deployed VST3. They are
 separate from soundcraft, pluginval, and AU validation.
 
+> Historical record note (2026-09-30): the REAPER section below is the result
+> of an actual REAPER run performed on 2026-09-22 and is kept verbatim as
+> evidence of that run. Host validation stopped using REAPER after that date
+> and now uses Ableton Live only. This section is not an Ableton Live result
+> and must not be read as one.
+
 ## Final deployed binary
 
 | item | value |

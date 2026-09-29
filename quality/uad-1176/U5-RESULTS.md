@@ -3,6 +3,10 @@
 Date: 2026-09-22
 Target: EE-1176 mkii / ii76
 
+> Historical record note (2026-09-30): the REAPER subsection below records a
+> real REAPER run from 2026-09-22 and is kept verbatim. Host validation now
+> uses Ableton Live only; this subsection is not Ableton Live evidence.
+
 U5 completed the final odd/even harmonic calibration pass for the UAD 1176
 reference upgrade. The normal FET path keeps the 2x FIR oversampled odd path,
 while input asymmetry and GR-dependent All Buttons behavior provide the bounded

@@ -173,12 +173,19 @@ All Button은 GR 숫자만 바꾸는 분기문으로 끝내지 않는다. 다만
 
 검증 계층은 다음 순서를 유지한다.
 
+아래 번호는 U1~U5 / U5.1~U5.3 같은 구현 단계 번호와 별개인 "증거 순서"
+목록이다. 두 번호 체계가 겹쳐 보이지 않도록 아래 4번은 U5.3 청취 게이트의
+호스트 측 준비 단계이고, 실제 청취 판정은 U5.3에서만 한다.
+
 1. `dsp-tests/run-all.sh`
 2. `soundcraft` deterministic render와 분석
 3. pluginval strictness 10 및 AU `auval`
-4. REAPER 실제 로드·자동화·리콜·렌더
-5. Ableton Live 실제 로드·자동화·리콜·렌더
-6. 레벨 매칭된 UAD/ii76 blind A/B 청취
+4. Ableton Live 실제 로드·자동화·리콜·렌더
+5. 레벨 매칭된 UAD/ii76 blind A/B 청취
+
+호스트 로드 게이트는 Ableton Live 하나다. 2026-09-22에 REAPER에서 실행한
+기존 로드 기록은 `quality/uad-1176/DAW-HOST-RESULTS.md`에 당시 결과로
+보존돼 있으며, 이후의 Live 로드 증거로 대체하거나 재사용하지 않는다.
 
 앞 단계의 통과를 뒤 단계의 증거로 사용하지 않는다. UAD와의 수치 차이가 줄어도 DAW 로드와 청취가 자동으로 통과한 것으로 기록하지 않는다.
 
@@ -226,7 +233,7 @@ dsp-tests/fet1176_quality_boundary_test.cpp를 추가했다. 앞선 두 차례 �
 
 ### U5.3 레벨 매칭 블라인드 A/B 청취 게이트
 
-U1~U4의 수치 개선이 실제 음색 개선으로 이어졌는지를 판정하는 마지막 게이트다. REAPER에서
+U1~U4의 수치 개선이 실제 음색 개선으로 이어졌는지를 판정하는 마지막 게이트다. Ableton Live에서
 동일 입력·동일 control position으로 UAD와 ii76를 렌더하고, 출력 RMS를 맞춘 뒤 파일명을
 /blind로 무작위 배정해 청취한다.
 
@@ -262,8 +269,8 @@ U1~U4의 수치 개선이 실제 음색 개선으로 이어졌는지를 판정�
   통과했다.
 
 각 결과의 binary/host SHA-256과 run ID는 `quality/uad-1176/` 아래의
-`U1-RESULTS.md`, `U3-RESULTS.md`, `U4-RESULTS.md`에 기록한다. REAPER와
-Ableton Live 로드 결과는 `DAW-HOST-RESULTS.md`에 따로 기록한다.
+`U1-RESULTS.md`, `U3-RESULTS.md`, `U4-RESULTS.md`에 기록한다. Ableton Live
+로드 결과는 `DAW-HOST-RESULTS.md`에 따로 기록한다.
 
 이 순서에서는 reference 데이터가 없는 계수를 먼저 고정하지 않는다. UAD 플러그인의 동작을 닮았다는 판단은 코드 구조나 CPU 비용이 아니라, 동일 조건의 렌더·스펙트럼·시간응답·청취 결과로만 판정한다.
 
