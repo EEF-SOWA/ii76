@@ -160,6 +160,16 @@ public:
       currentRatioValue = abi ? kAllButtonsRatio : ratioNumericValue(r);
     }
 
+    // Sync the grade with the target. When they disagree the first process()
+    // treats it as a grade change and runs resetDspState() one extra time.
+    // prepare() already clears all DSP state below, so the audio result is the
+    // same either way; matching the flag here means the process() branch only
+    // ever answers "did the grade actually change?".
+    // Measured: no audio difference (dsp-tests/fet1176_quality_boundary_test.cpp
+    // reports 0.000e+00 for both start-path cases with and without this line).
+    // This is a clarity change, not a defect fix.
+    mActiveQuality = targetSatQuality.load(std::memory_order_relaxed);
+
     resetDspState();
   }
 

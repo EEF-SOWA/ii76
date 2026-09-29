@@ -13,11 +13,14 @@ control is connected to a stored plug-in parameter.
 
 ## Panel reading order (left to right, as on the hardware)
 
-1. `INPUT` - large knob, printed scale `48 36 30 24 18 12 6 0` plus the
-   hardware infinity mark at the lower left
-2. `OUTPUT` - large knob, same printed scale
-3. `ATTACK` (small, upper) and `RELEASE` (small, lower), positions 1-7
-4. `RATIO` - four-position vertical rocker lever, printed `20 12 8 4`
+1. `INPUT` - large chrome-cap knob over a black knurled ring, with the value read
+   from a separate black pointer bar printed on the panel. Printed scale
+   `48 36 30 24 18 12 6 0` plus the hardware infinity mark at the lower left
+2. `OUTPUT` - same assembly, same printed scale
+3. `ATTACK` (small, upper) and `RELEASE` (small, lower), positions 1-7, with
+   `SLO` printed under Attack
+4. `RATIO` - a column of four rectangular rocker buttons, printed `20 12 8 4`
+   to the left of the column
 5. Meter bay - internally lit meter with the `GR / +8 / +4 / OFF` lever
    selector on its right and the identity badge on the blue stripe
 
@@ -33,9 +36,9 @@ exist on the hardware.
 | Output | `Output` | Output trim and output-amplifier color drive | Large output/makeup knob |
 | Attack | `Attack` | 800 us to 20 us | Position 1 is slow, position 7 is fast |
 | Release | `Release` | 1.1 s to 50 ms plus program-dependent scaling | Position 1 is slow, position 7 is fast |
-| Ratio | `Ratio` | 4:1, 8:1, 12:1, 20:1 | Hardware prints 20/12/8/4 from top to bottom; the lever highlights one position. Parameter IDs and the `4:1, 8:1, 12:1, 20:1` enum order are unchanged, and the control maps row to parameter without touching either |
-| All Buttons | `AllButtonsIn` | 16:1 approximation, threshold shift, wider release transition, extra odd/even color | Shift-click the ratio lever; all four lamps illuminate, approximating pressing every button at once on the hardware |
-| Meter | `Meter` | UI meter selector | GR, +8, +4, Off in the hardware order, drawn as a four-position lever column to the right of the meter bay |
+| Ratio | `Ratio` | 4:1, 8:1, 12:1, 20:1 | Hardware prints 20/12/8/4 from top to bottom as four separate rocker buttons, each with its own lamp. Parameter IDs and the `4:1, 8:1, 12:1, 20:1` enum order are unchanged, and the control maps row to parameter without touching either |
+| All Buttons | `AllButtonsIn` | 16:1 approximation, threshold shift, wider release transition, extra odd/even color | Shift-click the ratio column; all four lamps illuminate, approximating pressing every button at once on the hardware |
+| Meter | `Meter` | UI meter selector | GR, +8, +4, Off in the hardware order, drawn as a four-position column to the right of the meter bay |
 
 ## Revision and modern extensions
 
@@ -67,8 +70,12 @@ exist on the hardware.
 
 ## Documented deviations from the hardware
 
-- The ratio lever and meter lever are drawn as illuminated position columns
-  rather than photographed 3D rocker parts.
+- The knob assemblies are drawn procedurally. Input/Output reproduce the chrome
+  cap, knurled ring, and external panel pointer; Attack/Release reproduce the
+  smaller silver dome with a dot indicator. Neither is a bitmap of the original
+  part, so highlights and knurling are approximations.
+- The ratio and meter selectors are drawn as button/lever columns rather than
+  photographed 3D rocker parts.
 - The identity badge is the project's own mark; no UAD or UREI logo, name, or
   certification badge is reproduced.
 - `Quality`, `Mix`, `Headroom`, `SC Tilt`, and `Color` are modern extensions

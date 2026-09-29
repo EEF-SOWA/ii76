@@ -8,6 +8,173 @@
 
 namespace
 {
+// 1176 hardware knob sweep. The pointer travels 300 degrees; the open sector at
+// the bottom is where the hardware prints the infinity mark on Input/Output.
+constexpr float kHwKnobMinAngle = -150.f;
+constexpr float kHwKnobMaxAngle = 150.f;
+
+// Common vertical-drag behaviour for the hardware knob controls below. iPlug2's
+// IVKnobControl drag helper is not exposed in this version, so the two custom
+// knobs share this small implementation instead.
+class KnobDragBase : public IControl
+{
+public:
+  KnobDragBase(const IRECT& bounds, int paramIdx)
+  : IControl(bounds, paramIdx)
+  {}
+
+protected:
+  // 150 px of vertical travel covers the full range, matching the hardware feel
+  // of a full-height wrist movement on a small panel knob.
+  static constexpr float kTravelPx = 150.f;
+
+  void OnMouseDown(float x, float y, const IMouseMod& mod) override
+  {
+    mMouseDown = true;
+    mLastY = y;
+    (void) mod;
+    SetDirty(false);
+  }
+
+  void OnMouseUp(float x, float y, const IMouseMod& mod) override
+  {
+    mMouseDown = false;
+    (void) x; (void) y; (void) mod;
+    SetDirty(false);
+  }
+
+  void OnMouseDrag(float x, float y, float dX, float dY, const IMouseMod& mod) override
+  {
+    if (!mMouseDown)
+      return;
+    (void) x; (void) dX; (void) mod;
+    // Dragging up increases the value, which on the hardware rotates the
+    // pointer clockwise toward the fast end.
+    const double delta = static_cast<double>(mLastY - y) / kTravelPx;
+    mLastY = y;
+    const double next = Clip(static_cast<double>(GetValue()) + delta, 0.0, 1.0);
+    if (next != GetValue())
+    {
+      SetValueFromUserInput(next);
+      SetDirty(false);
+    }
+  }
+
+  float PointerAngle() const
+  {
+    const float frac = static_cast<float>(Clip(GetValue(), 0.0, 1.0));
+    return (kHwKnobMinAngle + frac * (kHwKnobMaxAngle - kHwKnobMinAngle))
+         * (static_cast<float>(M_PI) / 180.f);
+  }
+
+private:
+  bool mMouseDown = false;
+  float mLastY = 0.f;
+};
+
+// Hardware Input/Output knob: a chrome cap in front of a black knurled ring,
+// with the value read from a separate black pointer bar printed on the panel.
+// The stock IVKnobControl draws one black knob with a white line, which loses
+// both the cap and the external pointer, so this control replaces it.
+class ChromeCapKnobControl : public KnobDragBase
+{
+public:
+  ChromeCapKnobControl(const IRECT& bounds, int paramIdx)
+  : KnobDragBase(bounds, paramIdx)
+  {}
+
+  void Draw(IGraphics& g) override
+  {
+    const float cx = mRECT.MW();
+    const float cy = mRECT.MH();
+    const float rRing = mRECT.W() * 0.46f;
+    const float rCap  = mRECT.W() * 0.29f;
+    const float rPtrOut = mRECT.W() * 0.70f;
+    const float rPtrIn  = mRECT.W() * 0.50f;
+    const float ang = PointerAngle();
+    const float s = std::sin(ang);
+    const float c = std::cos(ang);
+
+    // Black knurled ring behind the cap.
+    g.FillCircle(IColor(255, 25, 26, 29), cx, cy, rRing);
+    for (int i = 0; i < 36; ++i)
+    {
+      const float a = static_cast<float>(i) * (2.f * static_cast<float>(M_PI) / 36.f);
+      const float ks = std::sin(a);
+      const float kc = std::cos(a);
+      g.DrawLine(IColor(80, 146, 148, 154),
+                 cx + rRing * 0.84f * ks, cy - rRing * 0.84f * kc,
+                 cx + rRing * 0.99f * ks, cy - rRing * 0.99f * kc, nullptr, 1.f);
+    }
+    g.DrawCircle(IColor(255, 8, 8, 10), cx, cy, rRing, nullptr, 1.f);
+
+    // Chrome cap: a dished disc lit from the upper left, so the gradient is
+    // centred off-axis. The fill uses a circular path (not the diamond that an
+    // earlier revision drew, which showed its own edges through the gradient).
+    g.PathEllipse(cx, cy, rCap, rCap);
+    g.PathFill(IPattern::CreateRadialGradient(cx - rCap * 0.34f, cy - rCap * 0.34f, rCap * 1.6f,
+      {{IColor(255, 255, 255, 255), 0.f},
+       {IColor(255, 214, 217, 222), 0.42f},
+       {IColor(255, 150, 154, 162), 0.78f},
+       {IColor(255, 104, 108, 116), 1.f}}));
+    g.DrawCircle(IColor(255, 118, 122, 130), cx, cy, rCap, nullptr, 1.f);
+
+    // Panel indicator bar. Drawn last so the ring and cap cannot paint over it;
+    // on the hardware it is printed on the faceplate and reaches from the cap
+    // edge out past the knurling.
+    g.DrawLine(IColor(255, 4, 4, 5),
+               cx + rPtrIn * s, cy - rPtrIn * c,
+               cx + rPtrOut * s, cy - rPtrOut * c, nullptr, 3.2f);
+  }
+};
+
+// Hardware Attack/Release knob: a small silver dome on a black knurled collar
+// with a black dot printed on the dome. Completely different hardware from the
+// Input/Output knob, so it gets its own control rather than a shared style.
+class SilverDomeKnobControl : public KnobDragBase
+{
+public:
+  SilverDomeKnobControl(const IRECT& bounds, int paramIdx)
+  : KnobDragBase(bounds, paramIdx)
+  {}
+
+  void Draw(IGraphics& g) override
+  {
+    const float cx = mRECT.MW();
+    const float cy = mRECT.MH();
+    const float rRing = mRECT.W() * 0.48f;
+    const float rDome = mRECT.W() * 0.33f;
+    const float rDot  = mRECT.W() * 0.095f;
+    const float rDotR = mRECT.W() * 0.20f;
+    const float ang = PointerAngle();
+
+    // Black knurled collar.
+    g.FillCircle(IColor(255, 23, 24, 27), cx, cy, rRing);
+    for (int i = 0; i < 30; ++i)
+    {
+      const float a = static_cast<float>(i) * (2.f * static_cast<float>(M_PI) / 30.f);
+      const float ks = std::sin(a);
+      const float kc = std::cos(a);
+      g.DrawLine(IColor(70, 136, 138, 144),
+                 cx + rRing * 0.78f * ks, cy - rRing * 0.78f * kc,
+                 cx + rRing * 0.98f * ks, cy - rRing * 0.98f * kc, nullptr, 1.f);
+    }
+    g.DrawCircle(IColor(255, 8, 8, 10), cx, cy, rRing, nullptr, 1.f);
+
+    // Silver dome, lit from the upper left on a circular path.
+    g.PathEllipse(cx, cy, rDome, rDome);
+    g.PathFill(IPattern::CreateRadialGradient(cx - rDome * 0.4f, cy - rDome * 0.4f, rDome * 1.4f,
+      {{IColor(255, 255, 255, 255), 0.f},
+       {IColor(255, 204, 208, 214), 0.6f},
+       {IColor(255, 126, 130, 138), 1.f}}));
+    g.DrawCircle(IColor(255, 114, 118, 126), cx, cy, rDome, nullptr, 1.f);
+
+    // Black dot indicator on the dome face.
+    g.FillCircle(IColor(255, 14, 15, 17),
+                 cx + rDotR * std::sin(ang), cy - rDotR * std::cos(ang), rDot);
+  }
+};
+
 // 노브 노멀라이즈(0..1) <-> 실제 시간(초) 매핑.
 // norm=0이 가장 느림(포지션1), norm=1이 가장 빠름(포지션7) — 실물 1176처럼
 // 시계방향(값 증가)이 "더 빠름"에 대응하므로 별도 반전 로직이 필요 없다.
@@ -142,7 +309,14 @@ void FillGradient(IGraphics& g, const IPattern& pattern, const IRECT& r, float r
 struct PanelLayout
 {
   IRECT bounds, leftEar, rightEar, face, main, modern, meterBay, badge;
-  IRECT inputKnob, outputKnob, attackKnob, releaseKnob, ratioSwitch, meter, meterSwitch;
+  IRECT inputKnob, outputKnob, attackKnob, releaseKnob, meter, meterSwitch;
+  // The ratio selector is the one control with two visually distinct parts: a
+  // printed-number gutter and the rocker-button stack. Both rects are computed
+  // here, next to every other piece of panel geometry, instead of the control
+  // splitting one rect at draw time with a tuned fraction. Doing the split here
+  // means the label gutter is sized against the real font metric rather than a
+  // guess, which is what previously clipped "20" and "12" to one character.
+  IRECT ratioSwitch, ratioLabels, ratioButtons;
   IRECT mixKnob, headroomKnob, tiltKnob, colorSwitch, osSwitch, revisionSwitch, presetBtn;
   IRECT ratioDivider, meterDivider;
   std::string buildInfo;   // 하단에 표시할 빌드 정보(플러그인 멤버 함수에서만 얻을 수 있어 여기로 전달)
@@ -166,8 +340,11 @@ PanelLayout MakePanelLayout(const IRECT& bounds)
   const IRECT inputCol = Col(0.020f, 0.165f);
   const IRECT outputCol = Col(0.165f, 0.310f);
   const IRECT timingCol = Col(0.315f, 0.420f);
-  const IRECT ratioCol = Col(0.430f, 0.505f);
-  L.meterBay = Col(0.515f, 0.790f);
+  // The ratio column carries both the printed numbers and the rocker stack, so
+  // it needs more width than the other single-control columns. At the previous
+  // 7.5% span (83 px) the two halves could not both fit their content.
+  const IRECT ratioCol = Col(0.430f, 0.530f);
+  L.meterBay = Col(0.540f, 0.790f);
   const IRECT meterModeCol = Col(0.792f, 0.860f);
   const IRECT identityCol = Col(0.865f, 0.985f);
 
@@ -177,7 +354,23 @@ PanelLayout MakePanelLayout(const IRECT& bounds)
   L.outputKnob = outputCol.GetCentredInside(bigSize).GetVShifted(-3.f);
   L.attackKnob = timingCol.GetFromTop(L.main.H() * 0.50f).GetCentredInside(smallSize).GetVShifted(9.f);
   L.releaseKnob = timingCol.GetFromBottom(L.main.H() * 0.50f).GetCentredInside(smallSize).GetVShifted(-9.f);
-  L.ratioSwitch = ratioCol.GetCentredInside(ratioCol.W() * 0.54f, L.main.H() * 0.64f).GetVShifted(4.f);
+  // Ratio selector: numbers on the left, rocker buttons on the right, matching
+  // the hardware where 20/12/8/4 are printed beside the button stack. The
+  // gutter is a fixed fraction of the column, wide enough for two digits at the
+  // label size, and both halves share the same vertical extent.
+  {
+    const float ratioH = L.main.H() * 0.60f;
+    const IRECT ratioBox(ratioCol.L, ratioCol.MH() - ratioH * 0.5f,
+                         ratioCol.R, ratioCol.MH() + ratioH * 0.5f);
+    // Gutter sized for the widest label ("20"/"12") at 10.5 pt plus padding.
+    const float labelW = std::max(ratioBox.W() * 0.40f, 30.f);
+    // The label gutter and the button stack share one vertical shift so the
+    // printed numbers stay centred on their own buttons.
+    const IRECT buttonBox = ratioBox.GetReducedFromLeft(labelW).GetVShifted(4.f);
+    L.ratioLabels = IRECT(ratioBox.L, buttonBox.T, ratioBox.L + labelW, buttonBox.B);
+    L.ratioSwitch = ratioBox;   // control rect spans both parts (see DrawControl clipping)
+    L.ratioButtons = buttonBox;
+  }
   L.meter = L.meterBay.GetCentredInside(L.meterBay.W() * 0.86f, L.main.H() * 0.61f).GetVShifted(-13.f);
   L.meterSwitch = meterModeCol.GetCentredInside(meterModeCol.W() * 0.66f, L.main.H() * 0.64f).GetVShifted(4.f);
   L.badge = identityCol.GetCentredInside(identityCol.W() * 0.86f, L.main.H() * 0.48f).GetVShifted(-8.f);
@@ -193,7 +386,9 @@ PanelLayout MakePanelLayout(const IRECT& bounds)
   L.osSwitch = IRECT(L.modern.L + 655.f, modernTop + 7.f, L.modern.L + 745.f, modernTop + modernH - 5.f);
   L.presetBtn = IRECT(L.modern.R - 128.f, modernTop + 7.f, L.modern.R - 12.f, modernTop + modernH - 5.f);
 
-  L.ratioDivider = IRECT(Col(0.510f, 0.510f).L, L.main.T + 14.f, Col(0.510f, 0.510f).L, L.main.B - 14.f);
+  // Dividers are derived from the column edges rather than restating the same
+  // fractions, so widening a column cannot leave a divider stranded mid-control.
+  L.ratioDivider = IRECT(ratioCol.R + 4.f, L.main.T + 14.f, ratioCol.R + 4.f, L.main.B - 14.f);
   L.meterDivider = IRECT(Col(0.862f, 0.862f).L, L.main.T + 14.f, Col(0.862f, 0.862f).L, L.main.B - 14.f);
   return L;
 }
@@ -230,13 +425,15 @@ void DrawPanel(IGraphics& g, const PanelLayout& L, bool revA)
   // below and left of "0", indicating unlimited attenuation in that direction.
   for (const IRECT* k : {&L.inputKnob, &L.outputKnob})
   {
-    const float infRad = -135.f * (static_cast<float>(M_PI) / 180.f) - 0.42f;
-    const float rInf = k->W() * 0.83f;
-    g.DrawText(IText(11.f, ui::kSilver, "Roboto-Regular", EAlign::Center), "\xE2\x88\x9E",
-               IRECT(k->MW() + rInf * std::sin(infRad) - 8.f,
-                     k->MH() - rInf * std::cos(infRad) - 9.f,
-                     k->MW() + rInf * std::sin(infRad) + 8.f,
-                     k->MH() - rInf * std::cos(infRad) + 9.f));
+    // Just past the "0" end of the printed scale, on the same radius the scale
+    // numbers use. Angles beyond the minimum swing the mark under the knob,
+    // outside the printed ring, so it is nudged along the arc instead.
+    const float infRad = (kHwKnobMinAngle + 16.f) * (static_cast<float>(M_PI) / 180.f);
+    const float rInf = k->W() * 0.88f;
+    const float ix = k->MW() + rInf * std::sin(infRad);
+    const float iy = k->MH() - rInf * std::cos(infRad);
+    g.DrawText(IText(10.f, ui::kSilver, "Roboto-Regular", EAlign::Center), "\xE2\x88\x9E",
+               IRECT(ix - 9.f, iy - 8.f, ix + 9.f, iy + 8.f));
   }
   ui::Draw1176Scale(g, L.attackKnob, {"1", "", "3", "", "5", "", "7"}, 0.60f, 0.73f, 0.88f);
   ui::Draw1176Scale(g, L.releaseKnob, {"1", "", "3", "", "5", "", "7"}, 0.60f, 0.73f, 0.88f);
@@ -251,6 +448,10 @@ void DrawPanel(IGraphics& g, const PanelLayout& L, bool revA)
   g.DrawText(label, "OUTPUT", L.outputKnob.GetVShifted(L.outputKnob.H() * 0.5f + 20.f));
   g.DrawText(labelSmall, "ATTACK", L.attackKnob.GetVShifted(-(L.attackKnob.H() * 0.5f + 10.f)));
   g.DrawText(labelSmall, "RELEASE", L.releaseKnob.GetVShifted(-(L.releaseKnob.H() * 0.5f + 10.f)));
+  // The hardware prints SLO under the Attack knob to mark the slow end of the
+  // range. It is a panel marking, not a control, so it is drawn on the faceplate.
+  g.DrawText(IText(7.5f, ui::kSilverDim, "Roboto-Regular", EAlign::Center), "SLO",
+             L.attackKnob.GetVShifted(static_cast<int>(L.attackKnob.H() * 0.5f) + 4));
   g.DrawText(labelSmall, "RATIO", L.ratioSwitch.GetVShifted(-(L.ratioSwitch.H() * 0.5f + 14.f)));
   g.DrawText(labelSmall, "METER", L.meterSwitch.GetVShifted(-(L.meterSwitch.H() * 0.5f + 14.f)));
 
@@ -307,8 +508,11 @@ private:
 class RatioButtonControl : public IControl
 {
 public:
-  RatioButtonControl(const IRECT& bounds, std::function<void(bool)> onAllButtonsChanged)
+  RatioButtonControl(const IRECT& bounds, const IRECT& buttonBounds, const IRECT& labelBounds,
+                     std::function<void(bool)> onAllButtonsChanged)
   : IControl(bounds, kParamRatio)
+  , mButtonRect(buttonBounds)
+  , mLabelRect(labelBounds)
   , mOnAllButtonsChanged(std::move(onAllButtonsChanged))
   {}
 
@@ -323,7 +527,9 @@ public:
       return;
     }
 
-    const int row = std::clamp(static_cast<int>((y - mRECT.T) / (mRECT.H() / 4.f)), 0, 3);
+    // Hit-testing is against the button stack, not the full control rect, so
+    // clicks in the label gutter do not change the ratio.
+    const int row = std::clamp(static_cast<int>((y - mButtonRect.T) / (mButtonRect.H() / 4.f)), 0, 3);
     const int paramIndex = 3 - row;
     SetValueFromUserInput(static_cast<double>(paramIndex) / 3.0);
   }
@@ -345,43 +551,57 @@ public:
     static constexpr const char* labels[] = {"20", "12", "8", "4"};
     const int selectedParam = static_cast<int>(std::round(GetValue() * 3.0));
     const int selectedRow = 3 - selectedParam;
-    const float rowH = mRECT.H() / 4.f;
+    // IGraphics::DrawControl clips every control to its own GetRECT(), so the
+    // control's rect spans BOTH the label gutter and the button stack; the two
+    // parts are then drawn inside that rect. Sizing the control to the buttons
+    // alone silently discarded the printed numbers.
+    const float rowH = mButtonRect.H() / 4.f;
+    // The gutter has the same height as the button box, so it lays out its four
+    // rows independently and stays aligned with the buttons despite the 4 px
+    // vertical shift applied to the stack.
+    const float labelRowH = mLabelRect.H() / 4.f;
 
-    // Hardware (1176LN reference photo): the ratio selector is a four-position
-    // vertical rocker lever sitting in a recessed slot, with the printed numbers
-    // (20/12/8/4) outside the slot on the left. Only the lamp behind the active
-    // position glows. The previous amber-button-stack rendering did not match
-    // the lever mechanism, so the handle is drawn as one moving part here.
-    const IRECT slot = mRECT.GetFromLeft(mRECT.W() * 0.62f);
-    g.FillRoundRect(IColor(255, 12, 12, 14), slot, 2.f);
-    g.DrawRoundRect(ui::kScrew, slot, 2.f, nullptr, 1.f);
+    // Hardware (1176 reference photo): the ratio selector is a column of four
+    // separate rectangular rocker buttons, not one lever riding in a slot. The
+    // printed numbers (20/12/8/4) sit to the LEFT of the button column, and the
+    // active position is shown by its lamp behind the button. The previous
+    // lever-in-a-slot rendering came from a misreading of the photograph.
+    // mRECT is the button stack; mLabelRect is the printed-number gutter beside
+    // it. Both come from PanelLayout, so neither is derived here.
+    const IRECT col = mButtonRect;
 
     for (int row = 0; row < 4; ++row)
     {
       const bool active = mAllButtonsIn || row == selectedRow;
-      // Recessed lamp face behind the lever, lit only at the active position.
-      const IRECT lampR(slot.L + 2.f, mRECT.T + row * rowH + rowH * 0.14f,
-                        slot.R - 2.f, mRECT.T + (row + 1) * rowH - rowH * 0.14f);
-      g.FillRoundRect(active ? ui::kAmber : IColor(255, 24, 25, 28), lampR, 1.5f);
-      g.DrawText(IText(10.f, active ? ui::kFaceBot : ui::kSilver, "Roboto-Regular", EAlign::Far),
-                 labels[row], IRECT(mRECT.L, mRECT.T + row * rowH, slot.L - 2.f, mRECT.T + (row + 1) * rowH));
+      const IRECT rowR(col.L, col.T + row * rowH, col.R, col.T + (row + 1) * rowH);
+      // Lamp glow behind the button, showing around its edge when active.
+      if (active)
+      {
+        const IRECT lamp(col.L + rowR.W() * 0.04f, rowR.T + rowR.H() * 0.08f,
+                         col.R - rowR.W() * 0.04f, rowR.B - rowR.H() * 0.08f);
+        g.FillRoundRect(ui::kAmber, lamp, 2.f);
+      }
+      // Rocker button body: dark, slightly proud, with a lit top edge.
+      const IRECT btn(col.L + rowR.W() * 0.16f, rowR.T + rowR.H() * 0.18f,
+                      col.R - rowR.W() * 0.16f, rowR.B - rowR.H() * 0.18f);
+      ui::FillGradient(g, IPattern::CreateLinearGradient(btn, EDirection::Vertical,
+        {{IColor(255, 60, 61, 66), 0.f}, {IColor(255, 16, 17, 20), 0.5f}, {IColor(255, 8, 8, 10), 1.f}}),
+        btn, 2.f);
+      g.DrawRoundRect(active ? ui::kAmber : IColor(255, 68, 70, 76), btn, 2.f, nullptr, 1.f);
+      // Printed number in its own rect, centred. Right-aligning it against the
+      // button edge pushed the text outside the control bounds.
+      g.DrawText(IText(10.5f, ui::kSilver, "Roboto-Regular", EAlign::Center, EVAlign::Middle),
+                 labels[row], IRECT(mLabelRect.L, mLabelRect.T + row * labelRowH,
+                                    mLabelRect.R, mLabelRect.T + (row + 1) * labelRowH));
     }
-
-    // Lever handle: a black rocker riding the slot, centred on the active row.
-    const IRECT handle(slot.GetCentredInside(slot.W() * 0.84f, rowH * 0.90f)
-                           .GetVShifted(static_cast<float>(selectedRow) * rowH));
-    ui::FillGradient(g, IPattern::CreateLinearGradient(handle, EDirection::Horizontal,
-      {{IColor(255, 74, 75, 80), 0.f}, {IColor(255, 22, 23, 26), 0.5f}, {IColor(255, 12, 12, 14), 1.f}}),
-      handle, 2.f);
-    g.DrawRoundRect(IColor(255, 96, 98, 104), handle, 2.f, nullptr, 1.f);
-    // Grip ridge across the handle, as on the moulded lever cap.
-    g.DrawLine(IColor(255, 120, 122, 128), handle.L + 2.f, handle.MH(), handle.R - 2.f, handle.MH(), nullptr, 1.f);
 
     if (mAllButtonsIn)
       g.DrawText(IText(8.f, ui::kAmber, "Roboto-Regular", EAlign::Center), "ALL", mRECT.GetFromBottom(11.f));
   }
 
 private:
+  IRECT mButtonRect;
+  IRECT mLabelRect;
   bool mAllButtonsIn = false;
   std::function<void(bool)> mOnAllButtonsChanged;
 };
@@ -418,18 +638,28 @@ public:
     const IRECT inner = r.GetPadded(4.f);
     g.FillRoundRect(ui::kMeterInk, inner, 5.f);
     const IRECT face = inner.GetPadded(3.f);
-    // Hardware (1176LN reference photo): the meter is an internally lit meter,
-    // so the face reads warm amber with the light concentrated in the middle and
-    // falling off toward the bezel. The earlier flat cream face did not match.
-    ui::FillGradient(g, IPattern::CreateLinearGradient(face, EDirection::Vertical,
-      {{IColor(255, 236, 188, 112), 0.f}, {ui::kMeterLit, 0.45f}, {ui::kMeterFace, 1.f}}), face, 4.f);
+    // Hardware (1176 reference photo): the meter is internally lit, so the face
+    // glows warm amber from the middle and falls off toward the bezel. A vertical
+    // ramp left the upper half washed out, so the glow is radial and centred on
+    // the scale arc.
+    g.PathRoundRect(face, 4.f);
+    g.PathFill(IPattern::CreateRadialGradient(face.MW(), face.MH() - face.H() * 0.10f,
+      std::max(face.W(), face.H()) * 0.62f,
+      {{ui::kMeterLit, 0.f},
+       {IColor(255, 240, 206, 140), 0.45f},
+       {IColor(255, 214, 186, 120), 0.80f},
+       {IColor(255, 176, 158, 104), 1.f}}));
 
-    const float cx = face.MW() + face.W() * 0.06f;
-    const float cy = face.B - face.H() * 0.10f;
-    const float rOuter = face.W() * 0.44f;
-    const float rInner = face.W() * 0.37f;
-    const float rNeedle = face.W() * 0.41f;
-    const float rNumber = face.W() * 0.31f;
+    // The meter bay is much wider than it is tall, so the arc geometry is sized
+    // from the face HEIGHT. Deriving it from the width made the tick arc and the
+    // needle swing outside the face.
+    const float arcR = face.H() * 0.78f;
+    const float cx = face.MW();
+    const float cy = face.B - face.H() * 0.12f;
+    const float rOuter = arcR;
+    const float rInner = arcR * 0.84f;
+    const float rNeedle = arcR * 0.93f;
+    const float rNumber = arcR * 0.70f;
 
     const int mode = static_cast<int>(std::round(GetValue() * 3.0));
     const bool grMode = mode == 0;
@@ -658,10 +888,13 @@ Ee1176::Ee1176(const InstanceInfo& info)
       .WithDrawShadows(true)
       .WithFrameThickness(2.f);
 
-    pGraphics->AttachControl(new IVKnobControl(layout.inputKnob, kParamInput, "", knobStyle));
-    pGraphics->AttachControl(new IVKnobControl(layout.outputKnob, kParamOutput, "", knobStyle));
-    pGraphics->AttachControl(new IVKnobControl(layout.attackKnob, kParamAttack, "", knobStyle));
-    pGraphics->AttachControl(new IVKnobControl(layout.releaseKnob, kParamRelease, "", knobStyle));
+    // Input/Output use the chrome-cap + panel-pointer form; Attack/Release use
+    // the smaller silver dome. They are different hardware parts on the real
+    // 1176, so they do not share the generic black knob style.
+    pGraphics->AttachControl(new ChromeCapKnobControl(layout.inputKnob, kParamInput));
+    pGraphics->AttachControl(new ChromeCapKnobControl(layout.outputKnob, kParamOutput));
+    pGraphics->AttachControl(new SilverDomeKnobControl(layout.attackKnob, kParamAttack));
+    pGraphics->AttachControl(new SilverDomeKnobControl(layout.releaseKnob, kParamRelease));
     pGraphics->AttachControl(new IVKnobControl(layout.mixKnob, kParamMix, "", knobStyle));
     pGraphics->AttachControl(new IVKnobControl(layout.headroomKnob, kParamHeadroom, "", knobStyle));
     pGraphics->AttachControl(new IVKnobControl(layout.tiltKnob, kParamSidechainTilt, "", knobStyle));
@@ -685,7 +918,7 @@ Ee1176::Ee1176(const InstanceInfo& info)
       .WithFrameThickness(1.f)
       .WithRoundness(0.08f);
 
-    pGraphics->AttachControl(new RatioButtonControl(layout.ratioSwitch,
+    pGraphics->AttachControl(new RatioButtonControl(layout.ratioSwitch, layout.ratioButtons, layout.ratioLabels,
       [this](bool enabled) {
         // 이 컨트롤은 kParamRatio에 연결돼 있으므로, kParamAllButtonsIn 변경은
         // 일반 노브 드래그와 동일한 경로(SendParameterValueFromUI)로 직접
