@@ -338,12 +338,13 @@ PanelLayout MakePanelLayout(const IRECT& bounds)
                          ratioCol.R, ratioCol.MH() + ratioH * 0.5f);
     // Gutter sized for the widest label ("20"/"12") at 10.5 pt plus padding.
     const float labelW = std::max(ratioBox.W() * 0.40f, 30.f);
-    // The label gutter and the button stack share one vertical shift so the
-    // printed numbers stay centred on their own buttons.
-    const IRECT buttonBox = ratioBox.GetReducedFromLeft(labelW).GetVShifted(4.f);
-    L.ratioLabels = IRECT(ratioBox.L, buttonBox.T, ratioBox.L + labelW, buttonBox.B);
-    L.ratioSwitch = ratioBox;   // control rect spans both parts (see DrawControl clipping)
-    L.ratioButtons = buttonBox;
+    // Shift the whole box, not just the button stack. IGraphics::DrawControl
+    // clips to the control rect, so shifting the buttons alone pushed their
+    // bottom 4 px outside it and the selected button's lamp was cut off.
+    const IRECT shiftedBox = ratioBox.GetVShifted(4.f);
+    L.ratioLabels = IRECT(shiftedBox.L, shiftedBox.T, shiftedBox.L + labelW, shiftedBox.B);
+    L.ratioButtons = shiftedBox.GetReducedFromLeft(labelW);
+    L.ratioSwitch = shiftedBox;   // spans both parts so neither is clipped
   }
   L.meter = L.meterBay.GetCentredInside(L.meterBay.W() * 0.86f, L.main.H() * 0.61f).GetVShifted(-13.f);
   L.meterSwitch = meterModeCol.GetCentredInside(meterModeCol.W() * 0.66f, L.main.H() * 0.64f).GetVShifted(4.f);
