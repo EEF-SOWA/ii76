@@ -38,6 +38,8 @@ const IColor kEarB(255, 40, 41, 45);
 const IColor kScrew(255, 26, 26, 29);
 const IColor kScrewHi(255, 120, 122, 128);
 const IColor kMeterFace(255, 236, 229, 205);
+// Internally lit meter face: the centre of the 1176 meter glows warm amber.
+const IColor kMeterLit(255, 244, 196, 118);
 const IColor kMeterInk(255, 34, 32, 30);
 const IColor kMeterRed(255, 152, 42, 36);
 const IColor kBezelA(255, 236, 238, 242);
@@ -224,6 +226,18 @@ void DrawPanel(IGraphics& g, const PanelLayout& L, bool revA)
 
   ui::Draw1176Scale(g, L.inputKnob, {"48", "", "36", "", "30", "24", "18", "", "12", "6", "0"});
   ui::Draw1176Scale(g, L.outputKnob, {"48", "", "36", "", "30", "24", "18", "", "12", "6", "0"});
+  // The hardware Input/Output scales print an infinity mark at the bottom-left,
+  // below and left of "0", indicating unlimited attenuation in that direction.
+  for (const IRECT* k : {&L.inputKnob, &L.outputKnob})
+  {
+    const float infRad = -135.f * (static_cast<float>(M_PI) / 180.f) - 0.42f;
+    const float rInf = k->W() * 0.83f;
+    g.DrawText(IText(11.f, ui::kSilver, "Roboto-Regular", EAlign::Center), "\xE2\x88\x9E",
+               IRECT(k->MW() + rInf * std::sin(infRad) - 8.f,
+                     k->MH() - rInf * std::cos(infRad) - 9.f,
+                     k->MW() + rInf * std::sin(infRad) + 8.f,
+                     k->MH() - rInf * std::cos(infRad) + 9.f));
+  }
   ui::Draw1176Scale(g, L.attackKnob, {"1", "", "3", "", "5", "", "7"}, 0.60f, 0.73f, 0.88f);
   ui::Draw1176Scale(g, L.releaseKnob, {"1", "", "3", "", "5", "", "7"}, 0.60f, 0.73f, 0.88f);
   ui::DrawKnobScale(g, L.mixKnob, 5, false, 0.58f, 0.72f, 0.f);
@@ -332,18 +346,39 @@ public:
     const int selectedParam = static_cast<int>(std::round(GetValue() * 3.0));
     const int selectedRow = 3 - selectedParam;
     const float rowH = mRECT.H() / 4.f;
+
+    // Hardware (1176LN reference photo): the ratio selector is a four-position
+    // vertical rocker lever sitting in a recessed slot, with the printed numbers
+    // (20/12/8/4) outside the slot on the left. Only the lamp behind the active
+    // position glows. The previous amber-button-stack rendering did not match
+    // the lever mechanism, so the handle is drawn as one moving part here.
+    const IRECT slot = mRECT.GetFromLeft(mRECT.W() * 0.62f);
+    g.FillRoundRect(IColor(255, 12, 12, 14), slot, 2.f);
+    g.DrawRoundRect(ui::kScrew, slot, 2.f, nullptr, 1.f);
+
     for (int row = 0; row < 4; ++row)
     {
-      const IRECT rowR(mRECT.L, mRECT.T + row * rowH, mRECT.R, mRECT.T + (row + 1) * rowH);
-      const IRECT button = rowR.GetCentredInside(rowR.W() * 0.48f, rowR.H() * 0.76f);
       const bool active = mAllButtonsIn || row == selectedRow;
-      g.FillRoundRect(active ? ui::kAmber : IColor(255, 18, 19, 22), button, 2.f);
-      g.DrawRoundRect(active ? IColor(255, 250, 214, 142) : ui::kSilverDim, button, 2.f, nullptr, 1.f);
+      // Recessed lamp face behind the lever, lit only at the active position.
+      const IRECT lampR(slot.L + 2.f, mRECT.T + row * rowH + rowH * 0.14f,
+                        slot.R - 2.f, mRECT.T + (row + 1) * rowH - rowH * 0.14f);
+      g.FillRoundRect(active ? ui::kAmber : IColor(255, 24, 25, 28), lampR, 1.5f);
       g.DrawText(IText(10.f, active ? ui::kFaceBot : ui::kSilver, "Roboto-Regular", EAlign::Far),
-                 labels[row], rowR.GetReducedFromRight(button.W() + 5.f));
+                 labels[row], IRECT(mRECT.L, mRECT.T + row * rowH, slot.L - 2.f, mRECT.T + (row + 1) * rowH));
     }
+
+    // Lever handle: a black rocker riding the slot, centred on the active row.
+    const IRECT handle(slot.GetCentredInside(slot.W() * 0.84f, rowH * 0.90f)
+                           .GetVShifted(static_cast<float>(selectedRow) * rowH));
+    ui::FillGradient(g, IPattern::CreateLinearGradient(handle, EDirection::Horizontal,
+      {{IColor(255, 74, 75, 80), 0.f}, {IColor(255, 22, 23, 26), 0.5f}, {IColor(255, 12, 12, 14), 1.f}}),
+      handle, 2.f);
+    g.DrawRoundRect(IColor(255, 96, 98, 104), handle, 2.f, nullptr, 1.f);
+    // Grip ridge across the handle, as on the moulded lever cap.
+    g.DrawLine(IColor(255, 120, 122, 128), handle.L + 2.f, handle.MH(), handle.R - 2.f, handle.MH(), nullptr, 1.f);
+
     if (mAllButtonsIn)
-      g.DrawText(IText(8.f, ui::kAmber, "Roboto-Regular", EAlign::Center), "ALL", mRECT.GetFromBottom(13.f));
+      g.DrawText(IText(8.f, ui::kAmber, "Roboto-Regular", EAlign::Center), "ALL", mRECT.GetFromBottom(11.f));
   }
 
 private:
@@ -383,7 +418,11 @@ public:
     const IRECT inner = r.GetPadded(4.f);
     g.FillRoundRect(ui::kMeterInk, inner, 5.f);
     const IRECT face = inner.GetPadded(3.f);
-    g.FillRoundRect(ui::kMeterFace, face, 4.f);
+    // Hardware (1176LN reference photo): the meter is an internally lit meter,
+    // so the face reads warm amber with the light concentrated in the middle and
+    // falling off toward the bezel. The earlier flat cream face did not match.
+    ui::FillGradient(g, IPattern::CreateLinearGradient(face, EDirection::Vertical,
+      {{IColor(255, 236, 188, 112), 0.f}, {ui::kMeterLit, 0.45f}, {ui::kMeterFace, 1.f}}), face, 4.f);
 
     const float cx = face.MW() + face.W() * 0.06f;
     const float cy = face.B - face.H() * 0.10f;
@@ -410,6 +449,8 @@ public:
       const float s = std::sin(rad);
       const float c = std::cos(rad);
 
+      // GR mode prints every 2 dB; the +4/+8 level modes print the hardware VU
+      // legend (-20 -10 -7 -5 -3 0 +1 +2 +3) with no minors.
       const bool major = grMode ? (i % 2 == 0) : true;
       const float len = major ? 1.0f : 0.94f;
       const bool redZone = !grMode && t > 0.78f;
