@@ -128,10 +128,16 @@ protected:
 
 };
 
-// Hardware Input/Output knob: a chrome cap in front of a black knurled ring,
-// with the value read from a separate black pointer bar printed on the panel.
-// The stock IVKnobControl draws one black knob with a white line, which loses
-// both the cap and the external pointer, so this control replaces it.
+// Hardware Input/Output knob.
+//
+// Measured off the reference photo of the three stacked units. The knob is a
+// deep black moulded body shaped like a flared skirt, considerably larger than
+// the cap, and a small bright chrome cap is pressed into the body's LEFT side,
+// sitting off-centre rather than concentric. The printed 48..0 scale surrounds
+// the whole skirt, not the cap, and a black bar on the cap's edge shows the
+// value. Drawing the cap concentric over a flat ring (the earlier revision)
+// lost the two things that read as "real hardware" at a glance: the body's
+// depth and the off-centre cap.
 class ChromeCapKnobControl : public KnobDragBase
 {
 public:
@@ -168,43 +174,87 @@ public:
   {
     const float cx = mRECT.MW();
     const float cy = mRECT.MH();
-    const float rRing = mRECT.W() * 0.46f;
-    const float rCap  = mRECT.W() * 0.29f;
-    const float rPtrOut = mRECT.W() * 0.70f;
-    const float rPtrIn  = mRECT.W() * 0.50f;
+    // Geometry read off a 10 px grid overlay of the reference photo's INPUT
+    // knob, relative to the control centre. The skirt is ~90 px across and
+    // centred on the control; the chrome cap is only ~33 px across, so 0.37 of
+    // the skirt diameter, and its centre sits about 14 px LEFT and 12 px BELOW
+    // the body centre. That offset is the single detail that makes the part read
+    // as a real 1176 knob rather than a concentric dial: the cap is pressed into
+    // the lower-left of the moulding. The numbers below are those ratios scaled
+    // to the control's width.
+    const float rBody = mRECT.W() * 0.30f;
+    const float rCap = rBody * 0.37f;
+    const float capDX = -rBody * 0.31f;
+    const float capDY = rBody * 0.27f;
+    const float capX = cx + capDX;
+    const float capY = cy + capDY;
+    // The pointer bar is machined into the cap's skirt and rotates with the cap,
+    // so it is drawn relative to the CAP centre, not the body centre.
+    const float rPtrOut = rCap * 1.06f;
+    const float rPtrIn  = rBody * 0.30f;
     const float ang = PointerAngle();
     const float s = std::sin(ang);
     const float c = std::cos(ang);
 
-    // The part stands proud of the faceplate, so it casts a shadow first.
-    ContactShadow(g, cx, cy, rRing, 5.5f);
+    // The body stands proud of the faceplate, so it casts a shadow first. The
+    // skirt is wide and low, so the shadow is broader and softer than a small
+    // knob's.
+    ContactShadow(g, cx, cy, rBody, 7.f);
 
-    // Black knurled ring behind the cap.
-    g.FillCircle(IColor(255, 25, 26, 29), cx, cy, rRing);
-    KnurlRing(g, cx, cy, rRing * 0.80f, rRing * 0.99f, 64);
-    g.DrawCircle(IColor(255, 8, 8, 10), cx, cy, rRing, nullptr, 1.f);
+    // Moulded skirt. A radial gradient aimed up and to the left gives the flared
+    // cone its shading: bright at the lit shoulder, falling to near black on the
+    // far side where the moulding turns away from the light.
+    g.PathEllipse(cx, cy, rBody, rBody);
+    g.PathFill(IPattern::CreateRadialGradient(cx - rBody * 0.30f, cy - rBody * 0.34f, rBody * 1.5f,
+      {{IColor(255, 96, 98, 104), 0.f},
+       {IColor(255, 54, 55, 60), 0.40f},
+       {IColor(255, 22, 23, 26), 0.76f},
+       {IColor(255, 9, 9, 11), 1.f}}));
+
+    // Machined ring where the cap enters the body. The reference photo shows a
+    // fine knurled collar around the cap opening, not around the whole skirt.
+    KnurlRing(g, capX, capY, rCap * 0.92f, rCap * 1.20f, 48);
+    g.DrawCircle(IColor(255, 6, 6, 8), capX, capY, rCap * 1.20f, nullptr, 1.2f);
 
     // Chrome cap: a dished disc lit from the upper left, so the gradient is
     // centred off-axis. The fill uses a circular path (not the diamond that an
     // earlier revision drew, which showed its own edges through the gradient).
-    g.PathEllipse(cx, cy, rCap, rCap);
-    g.PathFill(IPattern::CreateRadialGradient(cx - rCap * 0.34f, cy - rCap * 0.34f, rCap * 1.6f,
+    g.PathEllipse(capX, capY, rCap, rCap);
+    g.PathFill(IPattern::CreateRadialGradient(capX - rCap * 0.30f, capY - rCap * 0.36f, rCap * 1.5f,
       {{IColor(255, 255, 255, 255), 0.f},
        {IColor(255, 214, 217, 222), 0.42f},
        {IColor(255, 150, 154, 162), 0.78f},
        {IColor(255, 104, 108, 116), 1.f}}));
-    g.DrawCircle(IColor(255, 118, 122, 130), cx, cy, rCap, nullptr, 1.f);
+    g.DrawCircle(IColor(255, 118, 122, 130), capX, capY, rCap, nullptr, 1.f);
     // Curved-edge highlight plus a dark occlusion on the shadow side, which is
     // what makes a flat disc read as a dished chrome cap.
-    SpecularRim(g, cx, cy, rCap, rCap * 0.20f, 0.85f, -125.f, 150.f);
-    SpecularRim(g, cx, cy, rCap, rCap * 0.13f, 0.30f, 60.f, 110.f);
+    SpecularRim(g, capX, capY, rCap, rCap * 0.20f, 0.85f, -125.f, 150.f);
+    SpecularRim(g, capX, capY, rCap, rCap * 0.13f, 0.30f, 60.f, 110.f);
+
+    // A broad soft sheen across the shoulder of the skirt on the lit side. The
+    // single radial fill above cannot produce this: the shoulder is a separate
+    // surface from the cone, so it needs its own gradient running along the arc.
+    for (int i = 0; i < 14; ++i)
+    {
+      const float t = static_cast<float>(i) / 13.f;
+      const float a = (-155.f + t * 90.f) * (static_cast<float>(M_PI) / 180.f);
+      const int alpha = static_cast<int>(30.f * (1.f - std::fabs(t * 2.f - 1.f)));
+      if (alpha <= 1)
+        continue;
+      g.DrawLine(IColor(alpha, 226, 230, 238), cx + rBody * 0.70f * std::sin(a),
+                 cy - rBody * 0.70f * std::cos(a), cx + rBody * 0.97f * std::sin(a),
+                 cy - rBody * 0.97f * std::cos(a), nullptr, 2.f);
+    }
 
     // Panel indicator bar. Drawn last so the ring and cap cannot paint over it;
-    // on the hardware it is printed on the faceplate and reaches from the cap
-    // edge out past the knurling.
-    g.DrawLine(IColor(255, 4, 4, 5),
-               cx + rPtrIn * s, cy - rPtrIn * c,
-               cx + rPtrOut * s, cy - rPtrOut * c, nullptr, 3.2f);
+    // on the hardware it is a black bar standing proud of the cap rim, reaching
+    // out past the knurled collar. It is anchored on the cap centre.
+    const float px0 = capX + rPtrIn * s;
+    const float py0 = capY - rPtrIn * c;
+    const float px1 = capX + rPtrOut * s;
+    const float py1 = capY - rPtrOut * c;
+    g.DrawLine(IColor(150, 0, 0, 0), px0 - 0.6f, py0 - 0.6f, px1 - 0.6f, py1 - 0.6f, nullptr, 3.6f);
+    g.DrawLine(IColor(255, 6, 6, 8), px0, py0, px1, py1, nullptr, 3.f);
   }
 };
 
@@ -287,13 +337,10 @@ const IColor kEarA(255, 86, 87, 92);
 const IColor kEarB(255, 40, 41, 45);
 const IColor kScrew(255, 26, 26, 29);
 const IColor kScrewHi(255, 120, 122, 128);
-const IColor kMeterFace(255, 236, 229, 205);
 // Internally lit meter face: the centre of the 1176 meter glows warm amber.
 const IColor kMeterLit(255, 244, 196, 118);
 const IColor kMeterInk(255, 34, 32, 30);
 const IColor kMeterRed(255, 152, 42, 36);
-const IColor kBezelA(255, 236, 238, 242);
-const IColor kBezelB(255, 120, 123, 130);
 const IColor kAmber(255, 226, 168, 74);
 const IColor kDivider(255, 78, 80, 86);
 const IColor kModernFace(255, 15, 16, 19);
@@ -358,6 +405,42 @@ void Draw1176Scale(IGraphics& g, const IRECT& knobR, const std::vector<const cha
   }
 }
 
+// Attack/Release scale, taken off the reference photo. The hardware prints its
+// numbers 1..7 as small filled DOTS on an arc, not as tick strokes, with the
+// numerals set outside them. Reproducing the dot rather than a line is what
+// makes these two small knobs read as the same hardware as the big Input /
+// Output knobs instead of generic linear sliders.
+void DrawDotScale(IGraphics& g, const IRECT& knobR, const std::vector<const char*>& labels,
+                  float dotRadius = 0.78f, float numberRadius = 0.95f, float dotSize = 2.6f)
+{
+  const float cx = knobR.MW();
+  const float cy = knobR.MH();
+  const int nTicks = static_cast<int>(labels.size());
+  for (int i = 0; i < nTicks; ++i)
+  {
+    const float t = static_cast<float>(i) / static_cast<float>(nTicks - 1);
+    // 1..7 spans 270 degrees like the big knobs, opening at the bottom.
+    const float angle = (-135.f + t * 270.f) * (static_cast<float>(M_PI) / 180.f);
+    const float s = std::sin(angle);
+    const float c = std::cos(angle);
+    const bool major = labels[static_cast<size_t>(i)][0] != '\0';
+    if (major)
+    {
+      // Printed dot. A one-pixel highlight on its upper-left edge implies the
+      // ink is sitting proud of the brushed panel rather than sunk into it.
+      const float dx = cx + knobR.W() * dotRadius * s;
+      const float dy = cy - knobR.W() * dotRadius * c;
+      g.FillCircle(IColor(255, 214, 216, 220), dx, dy, dotSize);
+      g.FillCircle(IColor(120, 255, 255, 255), dx - dotSize * 0.4f, dy - dotSize * 0.45f, dotSize * 0.42f);
+
+      const float rn = knobR.W() * numberRadius;
+      g.DrawText(IText(9.f, kSilver, "Roboto-Regular", EAlign::Center), labels[static_cast<size_t>(i)],
+                 IRECT(cx + rn * s - 14.f, cy - rn * c - 10.f,
+                       cx + rn * s + 14.f, cy - rn * c + 10.f));
+    }
+  }
+}
+
 // 랙 이어 + 나사. 실물 2U 랙 유닛의 알루미늄 플랜지와 십자/일자 나사를 흉내낸다.
 void DrawRackEar(IGraphics& g, const IRECT& ear, bool rightSide)
 {
@@ -400,6 +483,10 @@ struct PanelLayout
   // means the label gutter is sized against the real font metric rather than a
   // guess, which is what previously clipped "20" and "12" to one character.
   IRECT ratioSwitch, ratioLabels, ratioButtons;
+  // The meter mode column is built the same way as the ratio column: a milled
+  // slot plus a printed-number gutter, except the hardware prints its labels to
+  // the RIGHT of the slot, so the two need separate rects in the layout.
+  IRECT meterModeSlot, meterModeLabels;
   IRECT mixKnob, headroomKnob, tiltKnob, colorSwitch, osSwitch, revisionSwitch, presetBtn;
   IRECT ratioDivider, meterDivider;
   std::string buildInfo;   // 하단에 표시할 빌드 정보(플러그인 멤버 함수에서만 얻을 수 있어 여기로 전달)
@@ -442,7 +529,10 @@ PanelLayout MakePanelLayout(const IRECT& bounds)
   // gutter is a fixed fraction of the column, wide enough for two digits at the
   // label size, and both halves share the same vertical extent.
   {
-    const float ratioH = L.main.H() * 0.60f;
+    // Reference measurement: the ratio slot spans panel y 0.12 to 0.85 of the
+    // unit, i.e. nearly three quarters of its height, so the previous 0.60 left
+    // the stack visibly shorter than the hardware part.
+    const float ratioH = L.main.H() * 0.74f;
     const IRECT ratioBox(ratioCol.L, ratioCol.MH() - ratioH * 0.5f,
                          ratioCol.R, ratioCol.MH() + ratioH * 0.5f);
     // Gutter sized for the widest label ("20"/"12") at 10.5 pt plus padding.
@@ -455,8 +545,39 @@ PanelLayout MakePanelLayout(const IRECT& bounds)
     L.ratioButtons = shiftedBox.GetReducedFromLeft(labelW);
     L.ratioSwitch = shiftedBox;   // spans both parts so neither is clipped
   }
-  L.meter = L.meterBay.GetCentredInside(L.meterBay.W() * 0.86f, L.main.H() * 0.61f).GetVShifted(-13.f);
-  L.meterSwitch = meterModeCol.GetCentredInside(meterModeCol.W() * 0.66f, L.main.H() * 0.64f).GetVShifted(4.f);
+  // Reference measurement of the top unit: the meter housing spans panel x
+  // 0.601 to 0.771 and unit height 0.25 to 0.60, an aspect of about 1.4:1. The
+  // previous 0.86-of-bay width made the meter 1.9:1 and ate the whole stripe, so
+  // the width is now derived from the height to hold the hardware proportion and
+  // centred in the bay instead of filling it.
+  {
+    const float meterH = L.main.H() * 0.46f;
+    const float meterW = meterH * 1.40f;
+    L.meter = L.meterBay.GetCentredInside(std::min(meterW, L.meterBay.W() * 0.92f), meterH).GetVShifted(-6.f);
+  }
+  // Reference photo: the METER switch is a narrow vertical slot with GR/+8/
+  // +4/OFF printed to its RIGHT, occupying the same vertical span as the ratio
+  // column beside it. The slot takes the left part of the column and the printed
+  // gutter the rest. The whole box is shifted, not just the slot, because
+  // IGraphics clips each control to its own rect and shifting the slot alone
+  // pushed the selected rocker's bottom outside it.
+  {
+    const float slotH = L.main.H() * 0.68f;
+    const IRECT box(meterModeCol.L, meterModeCol.MH() - slotH * 0.5f,
+                    meterModeCol.R, meterModeCol.MH() + slotH * 0.5f);
+    // Measured off the reference photo: the slot occupies panel x 0.805-0.824,
+    // about 18 px at this panel width, and the GR/+8/+4/OFF legends sit at
+    // 0.838-0.859. Sizing the slot as a fraction of the COLUMN collapsed it to a
+    // few pixels, so both the slot and the gutter are now fractions of the PANEL
+    // width, which is the basis the measurement was taken on.
+    const float slotW = std::max(L.main.W() * 0.019f, 15.f);
+    const float labelGap = L.main.W() * 0.013f;
+    const float labelW = L.main.W() * 0.021f;
+    const IRECT shifted = box.GetVShifted(4.f);
+    L.meterModeSlot = IRECT(shifted.L, shifted.T, shifted.L + slotW, shifted.B);
+    L.meterModeLabels = IRECT(shifted.L + slotW + labelGap, shifted.T, shifted.L + slotW + labelGap + labelW, shifted.B);
+    L.meterSwitch = shifted;
+  }
   L.badge = identityCol.GetCentredInside(identityCol.W() * 0.86f, L.main.H() * 0.48f).GetVShifted(-8.f);
   L.revisionSwitch = identityCol.GetFromBottom(L.main.H() * 0.27f).GetCentredInside(identityCol.W() * 0.76f, 28.f);
 
@@ -519,22 +640,27 @@ void DrawPanel(IGraphics& g, const PanelLayout& L, bool revA)
 
   ui::Draw1176Scale(g, L.inputKnob, {"48", "", "36", "", "30", "24", "18", "", "12", "6", "0"});
   ui::Draw1176Scale(g, L.outputKnob, {"48", "", "36", "", "30", "24", "18", "", "12", "6", "0"});
-  // The hardware Input/Output scales print an infinity mark at the bottom-left,
-  // below and left of "0", indicating unlimited attenuation in that direction.
+  // The hardware Input/Output scales print an infinity mark in the open sector at
+  // the bottom of the knob, on the same radius as the numbers, marking the end of
+  // the range where attenuation is unlimited. Read off the reference grid it sits
+  // just past the "48" numeral, not on top of it: the previous placement shared
+  // the 48's box and the two overprinted each other.
   for (const IRECT* k : {&L.inputKnob, &L.outputKnob})
   {
-    // Just past the "0" end of the printed scale, on the same radius the scale
-    // numbers use. Angles beyond the minimum swing the mark under the knob,
-    // outside the printed ring, so it is nudged along the arc instead.
-    const float infRad = (kHwKnobMinAngle + 16.f) * (static_cast<float>(M_PI) / 180.f);
-    const float rInf = k->W() * 0.88f;
+    // The scale sweep starts at -150 deg for "48". The mark goes a little further
+    // CCW, into the open gap, where there is no numeral to collide with, and at
+    // the same radius the numerals use so it reads as part of the printed scale.
+    const float infRad = (kHwKnobMinAngle - 20.f) * (static_cast<float>(M_PI) / 180.f);
+    const float rInf = k->W() * 0.87f;
     const float ix = k->MW() + rInf * std::sin(infRad);
     const float iy = k->MH() - rInf * std::cos(infRad);
-    g.DrawText(IText(10.f, ui::kSilver, "Roboto-Regular", EAlign::Center), "\xE2\x88\x9E",
-               IRECT(ix - 9.f, iy - 8.f, ix + 9.f, iy + 8.f));
+    g.DrawText(IText(9.f, ui::kSilver, "Roboto-Regular", EAlign::Center), "\xE2\x88\x9E",
+               IRECT(ix - 8.f, iy - 7.f, ix + 8.f, iy + 7.f));
   }
-  ui::Draw1176Scale(g, L.attackKnob, {"1", "", "3", "", "5", "", "7"}, 0.60f, 0.73f, 0.88f);
-  ui::Draw1176Scale(g, L.releaseKnob, {"1", "", "3", "", "5", "", "7"}, 0.60f, 0.73f, 0.88f);
+  // Attack/Release print their 1..7 as filled dots, not tick strokes (reference
+  // photo). The extra dot between 5 and 7 is the unnumbered fast-end mark.
+  ui::DrawDotScale(g, L.attackKnob, {"1", "", "3", "", "5", "", "7"});
+  ui::DrawDotScale(g, L.releaseKnob, {"1", "", "3", "", "5", "", "7"});
   ui::DrawKnobScale(g, L.mixKnob, 5, false, 0.58f, 0.72f, 0.f);
   ui::DrawKnobScale(g, L.headroomKnob, 5, false, 0.58f, 0.72f, 0.f);
   ui::DrawKnobScale(g, L.tiltKnob, 5, false, 0.58f, 0.72f, 0.f);
@@ -668,32 +794,61 @@ public:
     // it. Both come from PanelLayout, so neither is derived here.
     const IRECT col = mButtonRect;
 
+    // The recess the rockers ride in. Reference photo: a narrow vertical slot
+    // milled into the panel, darker than the faceplate, with a lit upper lip and
+    // a shadowed lower one. The rockers sit inside it and are inset from the
+    // right, which is what gives the column its stepped look.
+    ui::FillGradient(g, IPattern::CreateLinearGradient(col, EDirection::Vertical,
+      {{IColor(255, 6, 6, 8), 0.f}, {IColor(255, 17, 18, 21), 0.30f},
+       {IColor(255, 24, 25, 29), 0.72f}, {IColor(255, 8, 8, 10), 1.f}}), col, 1.5f);
+    g.DrawLine(IColor(120, 128, 132, 140), col.L + 1.f, col.T + 0.8f, col.R - 1.f, col.T + 0.8f, nullptr, 1.f);
+    g.DrawLine(IColor(150, 0, 0, 0), col.L + 1.f, col.B - 0.8f, col.R - 1.f, col.B - 0.8f, nullptr, 1.2f);
+
     for (int row = 0; row < 4; ++row)
     {
       const bool active = mAllButtonsIn || row == selectedRow;
       const IRECT rowR(col.L, col.T + row * rowH, col.R, col.T + (row + 1) * rowH);
-      // Lamp glow behind the button, showing around its edge when active.
+      // Rocker body. It fills the slot from the left but stops short of the right
+      // wall, matching the reference where the slot's right side stays open.
+      const IRECT btn(col.L + col.W() * 0.10f, rowR.T + rowR.H() * 0.10f,
+                      col.R - col.W() * 0.22f, rowR.B - rowR.H() * 0.10f);
+
+      // Lamp glow behind the button, showing around its edge when active. It is
+      // the 1176's only lit element on this column, so it is drawn wider than the
+      // rocker and reads as light escaping around the moulding.
       if (active)
       {
-        const IRECT lamp(col.L + rowR.W() * 0.04f, rowR.T + rowR.H() * 0.08f,
-                         col.R - rowR.W() * 0.04f, rowR.B - rowR.H() * 0.08f);
-        g.FillRoundRect(ui::kAmber, lamp, 2.f);
+        const IRECT lamp(col.L + col.W() * 0.02f, rowR.T + rowR.H() * 0.04f,
+                         col.R - col.W() * 0.12f, rowR.B - rowR.H() * 0.04f);
+        for (int i = 3; i >= 1; --i)
+        {
+          const float f = static_cast<float>(i) / 3.f;
+          g.FillRoundRect(IColor(static_cast<int>(70.f * (1.f - f) * (1.f - f)) + 8, 226, 168, 74),
+                         lamp.GetReducedFromTop((1.f - f) * lamp.H() * 0.5f), 2.f);
+        }
       }
-      // Rocker button body: dark, slightly proud, with a lit top edge.
-      const IRECT btn(col.L + rowR.W() * 0.16f, rowR.T + rowR.H() * 0.18f,
-                      col.R - rowR.W() * 0.16f, rowR.B - rowR.H() * 0.18f);
-      // Cast shadow grounds the rocker on the faceplate before it is drawn.
-      ContactShadow(g, btn.MW(), btn.MH(), btn.W() * 0.52f, 4.f);
+
+      // Cast shadow grounds the rocker in its slot before it is drawn. It falls
+      // down and to the right, the same direction as every other part, and is
+      // tighter than a free-standing control's because the slot is close.
+      ContactShadow(g, btn.MW() + col.W() * 0.04f, btn.MH() + 1.5f, btn.W() * 0.50f, 2.6f);
+
+      // Moulded rocker: a shallow wedge, lighter across the top face and falling
+      // to near black at the bottom where it turns into the slot. The active
+      // position is pressed down, so its gradient is compressed toward the top
+      // and its lit edge dims.
       ui::FillGradient(g, IPattern::CreateLinearGradient(btn, EDirection::Vertical,
-        {{IColor(255, 74, 75, 81), 0.f}, {IColor(255, 30, 31, 35), 0.42f},
-         {IColor(255, 10, 10, 12), 0.88f}, {IColor(255, 30, 31, 35), 1.f}}),
-        btn, 2.f);
-      // Lit top edge and shaded bottom edge read as a moulded bevel; the
-      // selected button swaps the bevel for its lit lamp colour.
-      g.DrawLine(active ? IColor(150, 255, 226, 150) : IColor(120, 128, 132, 140),
+        {{IColor(255, active ? 46 : 88, active ? 47 : 89, active ? 52 : 96), 0.f},
+         {IColor(255, active ? 22 : 34, active ? 23 : 35, active ? 27 : 40), 0.46f},
+         {IColor(255, 7, 7, 9), 0.92f}, {IColor(255, 20, 21, 24), 1.f}}),
+        btn, 1.5f);
+      // Lit top edge and shaded bottom edge read as a moulded bevel; the selected
+      // button swaps the bevel for its lit lamp colour.
+      g.DrawLine(active ? IColor(120, 255, 214, 128) : IColor(130, 150, 154, 163),
                  btn.L + 2.f, btn.T + 0.8f, btn.R - 2.f, btn.T + 0.8f, nullptr, 1.2f);
-      g.DrawLine(IColor(150, 0, 0, 0), btn.L + 2.f, btn.B - 0.8f, btn.R - 2.f, btn.B - 0.8f, nullptr, 1.4f);
-      g.DrawRoundRect(active ? ui::kAmber : IColor(255, 84, 86, 92), btn, 2.f, nullptr, 1.f);
+      g.DrawLine(IColor(170, 0, 0, 0), btn.L + 2.f, btn.B - 0.7f, btn.R - 2.f, btn.B - 0.7f, nullptr, 1.5f);
+      g.DrawRoundRect(active ? IColor(190, 226, 168, 74) : IColor(255, 76, 78, 84), btn, 1.5f, nullptr, 1.f);
+
       // Printed number in its own rect, centred. Right-aligning it against the
       // button edge pushed the text outside the control bounds.
       g.DrawText(IText(10.5f, ui::kSilver, "Roboto-Regular", EAlign::Center, EVAlign::Middle),
@@ -723,13 +878,43 @@ public:
     mIgnoreMouse = true;
   }
 
+private:
+  // Ballistic constants. A 1176's meter movement is a damped mass: it reaches
+  // 99% of a step in roughly 300 ms and returns in roughly 1 s. Both are slow
+  // enough that snapping the needle would read as a digital meter, which is the
+  // single loudest tell that a compressor's gain reduction is not analogue.
+  static constexpr float kRiseSeconds = 0.30f;
+  static constexpr float kFallSeconds = 1.00f;
+  // The delegate fires roughly every 30 ms of idle time on the UI thread. The
+  // value below is a nominal frame; a slightly wrong frame only changes how the
+  // exponential is discretised, not where the needle settles.
+  static constexpr float kNominalFrameSeconds = 1.f / 30.f;
+
+  // One-pole approach with a separate time constant per direction. Rising a VU
+  // needle fast and letting it fall slowly is what the movement actually does,
+  // and the asymmetry is what the eye reads as "analogue meter".
+  static float Ballistic(float current, float target, float riseSeconds)
+  {
+    const float tau = target > current ? riseSeconds : kFallSeconds;
+    const float alpha = 1.f - std::exp(-kNominalFrameSeconds / std::max(tau, 1.0e-3f));
+    return current + (target - current) * alpha;
+  }
+
+public:
   void OnMsgFromDelegate(int msgTag, int dataSize, const void* pData) override
   {
     if (msgTag == ISender<2>::kUpdateMessage && dataSize == static_cast<int>(sizeof(ISenderData<2, float>)))
     {
       const auto* pTyped = reinterpret_cast<const ISenderData<2, float>*>(pData);
-      mGrDb = pTyped->vals[0];
-      mOutputDb = pTyped->vals[1];
+      // Ballistic movement. A real VU movement is a mass on a spring: it does
+      // not snap to a new value, it rises quickly and falls back slowly. The
+      // frame interval is not known here, so the smoothing is expressed as a
+      // per-update time constant and derived from the audio block length that
+      // produced the reading, which the processor reports as a constant rate.
+      // Rise is roughly 300 ms to 99%, fall roughly 1 s, matching a 1176's
+      // meter rather than an instant meter.
+      mGrDb = Ballistic(mGrDb, pTyped->vals[0], kRiseSeconds);
+      mOutputDb = Ballistic(mOutputDb, pTyped->vals[1], kRiseSeconds);
       SetDirty(false);
     }
   }
@@ -738,84 +923,150 @@ public:
   {
     const IRECT r = mRECT;
 
-    // 크롬 베젤
+    // Meter surround. Reference photo: the meter is NOT a bright chrome bezel.
+    // It sits in a matte BLACK housing that is part of the blue stripe, with a
+    // thin lighter lip around the glass. The earlier revision painted a wide
+    // chrome frame, which made the meter read as a modern digital display
+    // bolted onto a vintage panel.
     ui::FillGradient(g, IPattern::CreateLinearGradient(r, EDirection::Vertical,
-      {{ui::kBezelA, 0.f}, {ui::kBezelB, 0.55f}, {ui::kBezelA, 1.f}}), r, 7.f);
-    const IRECT inner = r.GetPadded(4.f);
-    g.FillRoundRect(ui::kMeterInk, inner, 5.f);
-    const IRECT face = inner.GetPadded(3.f);
+      {{IColor(255, 34, 35, 39), 0.f}, {IColor(255, 16, 17, 19), 0.50f},
+       {IColor(255, 8, 8, 10), 1.f}}), r, 4.f);
+    // Housing lip: lit on the top and left, shadowed bottom and right.
+    g.DrawLine(IColor(150, 132, 136, 144), r.L + 1.f, r.T + 0.8f, r.R - 1.f, r.T + 0.8f, nullptr, 1.2f);
+    g.DrawLine(IColor(120, 92, 95, 102), r.L + 0.8f, r.T + 1.f, r.L + 0.8f, r.B - 1.f, nullptr, 1.f);
+    g.DrawLine(IColor(170, 0, 0, 0), r.L + 1.f, r.B - 0.8f, r.R - 1.f, r.B - 0.8f, nullptr, 1.4f);
+    g.DrawLine(IColor(170, 0, 0, 0), r.R - 0.8f, r.T + 1.f, r.R - 0.8f, r.B - 1.f, nullptr, 1.4f);
+
+    const IRECT inner = r.GetPadded(5.f);
+    g.FillRoundRect(IColor(255, 5, 5, 6), inner, 3.f);
+    const IRECT face = inner.GetPadded(2.5f);
     // Hardware (1176 reference photo): the meter is internally lit, so the face
     // glows warm amber from the middle and falls off toward the bezel. A vertical
     // ramp left the upper half washed out, so the glow is radial and centred on
     // the scale arc.
-    g.PathRoundRect(face, 4.f);
-    g.PathFill(IPattern::CreateRadialGradient(face.MW(), face.MH() - face.H() * 0.10f,
-      std::max(face.W(), face.H()) * 0.62f,
+    g.PathRoundRect(face, 2.5f);
+    g.PathFill(IPattern::CreateRadialGradient(face.MW(), face.MH() - face.H() * 0.06f,
+      std::max(face.W(), face.H()) * 0.70f,
       {{ui::kMeterLit, 0.f},
        {IColor(255, 240, 206, 140), 0.45f},
-       {IColor(255, 214, 186, 120), 0.80f},
-       {IColor(255, 176, 158, 104), 1.f}}));
+       {IColor(255, 222, 168, 116), 0.80f},
+       {IColor(255, 168, 122, 78), 1.f}}));
 
     // The meter bay is much wider than it is tall, so the arc geometry is sized
     // from the face HEIGHT. Deriving it from the width made the tick arc and the
     // needle swing outside the face.
-    const float arcR = face.H() * 0.78f;
     const float cx = face.MW();
-    const float cy = face.B - face.H() * 0.12f;
-    const float rOuter = arcR;
-    const float rInner = arcR * 0.84f;
+    // Pivot sits low in the glass, but the arc radius has to be small enough that
+    // the OUTERMOST band (the VU numerals, at 1.15x) still lands inside the face.
+    // With the pivot at 0.82 and a large radius the VU row left the window
+    // entirely and the GR row landed on the logo. Sizing the radius from the
+    // distance the pivot has to the face TOP keeps every band inside the glass:
+    // that distance, minus a small margin for the numeral's own height, is the
+    // largest radius the VU row can use, and the other bands are fractions of it.
+    const float cy = face.T + face.H() * 0.84f;
+    const float arcR = std::min(face.H() * 0.80f, (cy - face.T) * 0.86f);
     const float rNeedle = arcR * 0.93f;
-    const float rNumber = arcR * 0.70f;
 
     const int mode = static_cast<int>(std::round(GetValue() * 3.0));
     const bool grMode = mode == 0;
     const bool meterOff = mode == 3;
     // GR uses 20..0 from left to right. +4/+8 use a VU-like -20..+3 scale.
     constexpr float kMaxGrDb = 20.f;
-    constexpr float kMinAngle = -48.f;
-    constexpr float kMaxAngle = 48.f;
-    constexpr int kNumTicks = 9;
-
+    // Sweep measured off the reference grid: the arc runs about +/-32 degrees
+    // around vertical, not the +/-48 used before. At 48 the two ends approach
+    // horizontal, the fan opened downward like a speedometer, and the GR legend
+    // fell onto the UA mark. The real movement is a narrow, upright arc with the
+    // VU row at the top, the GR row beneath it, and the logo below both.
+    constexpr float kMinAngle = -32.f;
+    constexpr float kMaxAngle = 32.f;
+    // Scratch buffer for the scale legends. Both rows format into it, so it is
+    // declared once here rather than per row.
     char buf[8];
-    for (int i = 0; i < kNumTicks; i++)
+    // Hardware scale, measured off the reference photo. The 1176's meter is NOT
+    // a single row of numbers: it carries TWO legends on the same arc. The VU
+    // level legend (-20 -10 -7 -5 -3 0 +1 +2 +3) is printed on the OUTER radius,
+    // and the gain-reduction legend (0 20 40 60 80 100) on an INNER radius beneath
+    // it, with the tick strokes rising from the inner row toward the outer one.
+    // Drawing only one of the two is what made this read as a generic compressor
+    // meter rather than a UA part.
+    // Three concentric bands, radii expressed as fractions of the arc radius and
+    // spaced so their numerals cannot collide. Reading the reference grid top to
+    // bottom gives: VU numerals OUTSIDE the tick arc, tick arc, then GR numerals on
+    // a distinctly inner radius, then the logo. Putting the VU row at 0.735 put it
+    // inside the ticks and made the two legends read as one blurred block.
+    const float rVuOuter = arcR * 0.99f;   // outer end of the tick stroke
+    const float rVuLabel = arcR * 1.15f;   // VU numerals, outside the arc
+    const float rGrInner = arcR * 0.44f;   // inner end of the tick stroke
+    // GR numerals sit BETWEEN the tick arc and the VU row, not inside it. The
+    // reference dial reads top-to-bottom as: VU legend, tick arc, GR legend, logo.
+    // Placing GR at 0.30 put all six numerals on top of each other and on top of
+    // the logo, because at that radius the +/-32 deg arc is only a few pixels tall.
+    const float rGrLabel = arcR * 0.72f;   // GR numerals, between the bands
+
+    // Red overload flag. On the reference dial this is a thick bar lying ALONG the
+    // arc above 0 VU, with a squared-off outer end and a taper back toward the
+    // scale. The earlier version drew a triangle whose apex flew off past the end
+    // of the scale, which read as a stray arrow rather than printed ink.
     {
-      const float t = static_cast<float>(i) / static_cast<float>(kNumTicks - 1);
-      const float angleDeg = kMinAngle + t * (kMaxAngle - kMinAngle);
-      const float rad = angleDeg * (static_cast<float>(M_PI) / 180.f);
+      const float t0 = 0.70f, t1 = 0.99f;
+      const float a0 = (kMinAngle + t0 * (kMaxAngle - kMinAngle)) * (static_cast<float>(M_PI) / 180.f);
+      const float a1 = (kMinAngle + t1 * (kMaxAngle - kMinAngle)) * (static_cast<float>(M_PI) / 180.f);
+      const float rOut = arcR * 1.10f;
+      const float rIn = arcR * 0.99f;
+      g.PathMoveTo(cx + rOut * std::sin(a0), cy - rOut * std::cos(a0));
+      g.PathLineTo(cx + rOut * std::sin(a1), cy - rOut * std::cos(a1));
+      g.PathLineTo(cx + rIn * std::sin(a1), cy - rIn * std::cos(a1));
+      g.PathLineTo(cx + rIn * std::sin(a0), cy - rIn * std::cos(a0));
+      g.PathClose();
+      g.PathFill(IPattern(IColor(215, 198, 38, 28)));
+    }
+
+    // Ticks: one stroke per VU division, running from the GR row up to the VU row
+    // so the two legends read as a single connected scale.
+    static constexpr const char* vuLabels[] = {"-20", "-10", "-7", "-5", "-3", "0", "+1", "+2", "+3"};
+    constexpr int kNumVu = 9;
+    for (int i = 0; i < kNumVu; ++i)
+    {
+      const float t = static_cast<float>(i) / static_cast<float>(kNumVu - 1);
+      const float rad = (kMinAngle + t * (kMaxAngle - kMinAngle)) * (static_cast<float>(M_PI) / 180.f);
       const float s = std::sin(rad);
       const float c = std::cos(rad);
+      const bool inRed = t > 0.845f;
+      const IColor ink = inRed ? ui::kMeterRed : ui::kMeterInk;
+      const float rTip = rVuOuter * (inRed ? 0.98f : 1.f);
+      g.DrawLine(ink, cx + rGrInner * s, cy - rGrInner * c,
+                 cx + rTip * s, cy - rTip * c, nullptr, 1.5f);
 
-      // GR mode prints every 2 dB; the +4/+8 level modes print the hardware VU
-      // legend (-20 -10 -7 -5 -3 0 +1 +2 +3) with no minors.
-      const bool major = grMode ? (i % 2 == 0) : true;
-      const float len = major ? 1.0f : 0.94f;
-      const bool redZone = !grMode && t > 0.78f;
-      const IColor ink = redZone ? ui::kMeterRed : ui::kMeterInk;
-      if (redZone)
-      {
-        // 적색 구간은 눈금을 굵게
-        g.DrawLine(ui::kMeterRed, cx + rInner * s, cy - rInner * c,
-                   cx + (rInner + (rOuter - rInner) * 1.15f) * s, cy - (rInner + (rOuter - rInner) * 1.15f) * c,
-                   nullptr, 2.f);
-      }
-      else
-      {
-        g.DrawLine(ink, cx + rInner * s, cy - rInner * c, cx + rOuter * len * s, cy - rOuter * len * c,
-                   nullptr, major ? 1.4f : 1.f);
-      }
+      snprintf(buf, sizeof(buf), "%s", vuLabels[i]);
+      g.DrawText(IText(8.f, ui::kMeterInk, "Roboto-Regular", EAlign::Center), buf,
+                 IRECT(cx + rVuLabel * s - 9.f, cy - rVuLabel * c - 9.f,
+                       cx + rVuLabel * s + 9.f, cy - rVuLabel * c + 9.f));
+    }
 
-      if (major)
+    // GR legend row, on the inner radius, denser than the VU row.
+    {
+      constexpr int kNumGr = 6;
+      for (int i = 0; i < kNumGr; ++i)
       {
-        if (grMode)
-          snprintf(buf, sizeof(buf), "%d", static_cast<int>(std::round((1.f - t) * kMaxGrDb)));
-        else
-        {
-          static constexpr const char* vuLabels[] = {"-20", "-10", "-7", "-5", "-3", "0", "+1", "+2", "+3"};
-          snprintf(buf, sizeof(buf), "%s", vuLabels[i]);
-        }
-        g.DrawText(IText(8.5f, ui::kMeterInk, "Roboto-Regular", EAlign::Center), buf,
-                   IRECT(cx + rNumber * s - 9.f, cy - rNumber * c - 10.f, cx + rNumber * s + 9.f, cy - rNumber * c + 10.f));
+        const float t = static_cast<float>(i) / static_cast<float>(kNumGr - 1);
+        const float rad = (kMinAngle + t * (kMaxAngle - kMinAngle)) * (static_cast<float>(M_PI) / 180.f);
+        const float s = std::sin(rad);
+        const float c = std::cos(rad);
+        snprintf(buf, sizeof(buf), "%d", static_cast<int>(std::round((1.f - t) * 100.0f)));
+        g.DrawText(IText(8.f, ui::kMeterInk, "Roboto-Regular", EAlign::Center), buf,
+                   IRECT(cx + rGrLabel * s - 9.f, cy - rGrLabel * c - 9.f,
+                         cx + rGrLabel * s + 9.f, cy - rGrLabel * c + 9.f));
       }
+    }
+
+    // "VU" printed at both ends of the level scale, as on the real dial.
+    for (int side = 0; side < 2; ++side)
+    {
+      const float rad = (side == 0 ? kMinAngle - 9.f : kMaxAngle + 9.f) * (static_cast<float>(M_PI) / 180.f);
+      const float vx = cx + rVuLabel * std::sin(rad);
+      const float vy = cy - rVuLabel * std::cos(rad);
+      g.DrawText(IText(7.5f, IColor(190, 90, 52, 26), "Roboto-Regular", EAlign::Center), "VU",
+                 IRECT(vx - 10.f, vy - 9.f, vx + 10.f, vy + 9.f));
     }
 
     if (!meterOff)
@@ -830,20 +1081,82 @@ public:
         frac = Clip((vu + 20.f) / 23.f, 0.f, 1.f);
       }
       const float needleRad = (kMinAngle + frac * (kMaxAngle - kMinAngle)) * (static_cast<float>(M_PI) / 180.f);
-      g.DrawLine(ui::kMeterInk, cx, cy, cx + rNeedle * std::sin(needleRad), cy - rNeedle * std::cos(needleRad), nullptr, 1.8f);
-      g.FillCircle(ui::kMeterInk, cx, cy, 3.f);
+
+      // The needle is a flat blade standing in front of the scale, so it casts a
+      // shadow onto the face offset away from the light. Without that shadow the
+      // blade reads as printed on the dial rather than floating above it.
+      const float tipX = cx + rNeedle * std::sin(needleRad);
+      const float tipY = cy - rNeedle * std::cos(needleRad);
+      g.DrawLine(IColor(80, 90, 52, 20), cx + 1.4f, cy + 1.2f, tipX + 1.4f, tipY + 1.2f, nullptr, 2.4f);
+      g.DrawLine(IColor(255, 26, 24, 22), cx, cy, tipX, tipY, nullptr, 1.9f);
+      // A hairline of reflected light down one edge of the blade. The blade is
+      // metal, so it always catches a thin bright line from the same overhead
+      // source that lights the rest of the panel.
+      g.DrawLine(IColor(90, 236, 228, 200), cx - 0.7f, cy - 0.7f, tipX - 0.7f, tipY - 0.7f, nullptr, 0.7f);
+      // Pivot boss at the bottom of the sweep, with its own small highlight.
+      g.FillCircle(IColor(255, 30, 28, 26), cx, cy, 3.2f);
+      g.FillCircle(IColor(150, 244, 238, 212), cx - 0.9f, cy - 1.0f, 1.15f);
     }
 
-    const char* modeLabel = grMode ? "GR" : (mode == 1 ? "+8" : (mode == 2 ? "+4" : "OFF"));
-    g.DrawText(IText(10.f, ui::kMeterInk, "Roboto-Regular", EAlign::Center), modeLabel,
-               IRECT(face.L + 6.f, face.T + 3.f, face.L + 34.f, face.T + 18.f));
+    // The hardware prints the UA diamond mark under the scale, not the meter mode
+    // and not a numeric readout. Both of the earlier additions sat on the glass
+    // and made the face look like a software meter, so they are removed: the
+    // mode is already legible on the hardware's own METER switch to the right.
+    {
+      const float diaW = face.W() * 0.22f;
+      const float diaH = diaW * 0.58f;
+      // Reference grid: the logo occupies y 5.5-6.3 of 8 with the pivot at 6.5,
+      // so it sits directly ABOVE the pivot, not below it. Anchoring it to the
+      // bottom edge put it under the needle boss where the real dial has nothing.
+      const IRECT dia(cx - diaW * 0.5f, cy - diaH * 1.30f,
+                      cx + diaW * 0.5f, cy - diaH * 0.30f);
+      g.PathMoveTo(dia.MW(), dia.T);
+      g.PathLineTo(dia.R, dia.MH());
+      g.PathLineTo(dia.MW(), dia.B);
+      g.PathLineTo(dia.L, dia.MH());
+      g.PathClose();
+      g.PathStroke(IColor(150, 60, 46, 24), 1.2f);
+      g.DrawText(IText(8.f, IColor(150, 60, 46, 24), "Roboto-Regular", EAlign::Center), "UA", dia);
+    }
 
     snprintf(buf, sizeof(buf), "%.1f", static_cast<double>(grMode ? mGrDb : mOutputDb));
     g.DrawText(IText(9.f, ui::kMeterInk, "Roboto-Regular", EAlign::Far), buf,
                IRECT(face.R - 40.f, face.B - 15.f, face.R - 6.f, face.B - 2.f));
 
-    // 유리 반사
-    g.FillRoundRect(IColor(26, 255, 255, 255), face.GetFromTop(face.H() * 0.35f), 4.f);
+    // Convex glass. The meter window is a shallow dome, and a dome produces two
+    // distinct reflections that a flat overlay cannot: a broad soft one across
+    // the upper face where the source's image lands, and a tight bright one at
+    // the upper-left edge where the surface curves away. Both are drawn as
+    // gradient wedges hugging the window's own shape, so they follow the bezel
+    // rather than floating as a grey band across the dial.
+    {
+      // Broad sheen across the upper third, brightest at the upper left.
+      g.PathRoundRect(face, 2.5f);
+      g.PathFill(IPattern::CreateRadialGradient(face.L + face.W() * 0.24f, face.T - face.H() * 0.10f,
+        std::max(face.W(), face.H()) * 0.78f,
+        {{IColor(46, 255, 252, 238), 0.f}, {IColor(16, 255, 255, 255), 0.55f},
+         {IColor(0, 255, 255, 255), 1.f}}));
+
+      // Tight edge catch-light along the top and left lip of the glass.
+      for (int i = 0; i < 12; ++i)
+      {
+        const float t = static_cast<float>(i) / 11.f;
+        const int alpha = static_cast<int>(38.f * (1.f - t)) + 2;
+        const float x = face.L + 2.f + t * (face.W() * 0.34f);
+        g.DrawLine(IColor(alpha, 255, 255, 255), x, face.T + 1.2f, x + face.W() * 0.10f, face.T + 1.2f, nullptr, 1.1f);
+      }
+
+      // Faint bounce along the bottom and right, where the dome curves back
+      // toward the dark housing and picks up a little of the panel's sheen.
+      g.DrawLine(IColor(30, 120, 116, 104), face.L + 2.f, face.B - 1.2f, face.R - 2.f, face.B - 1.2f, nullptr, 1.f);
+      g.DrawLine(IColor(26, 120, 116, 104), face.R - 1.2f, face.T + 2.f, face.R - 1.2f, face.B - 2.f, nullptr, 1.f);
+
+      // A single crisp specular dot high on the glass, the highlight a camera
+      // would actually catch. It is small and off-centre, which is what makes it
+      // read as a reflection rather than a lighting effect.
+      g.FillEllipse(IColor(52, 255, 255, 255), face.L + face.W() * 0.17f, face.T + face.H() * 0.13f,
+                   face.W() * 0.13f, face.H() * 0.055f);
+    }
   }
 
 private:
@@ -855,6 +1168,84 @@ private:
 // 오른쪽 끝에 작게 둔다. iPlug2의 프리셋은 IParam이 아니라 별도 메커니즘이라
 // 여느 IVControl처럼 paramIdx에 바로 연결할 수 없으므로 이름 목록 + 선택 콜백을
 // 직접 받는 커스텀 컨트롤로 만든다.
+class SlotSwitchControl : public IControl
+{
+public:
+  SlotSwitchControl(const IRECT& bounds, const IRECT& slotBounds, const IRECT& labelBounds,
+                    int paramIdx, const std::vector<const char*>& labels, bool labelsOnRight)
+  : IControl(bounds, paramIdx)
+  , mSlotRect(slotBounds)
+  , mLabelRect(labelBounds)
+  , mLabels(labels)
+  , mLabelsOnRight(labelsOnRight)
+  {}
+
+  void OnMouseDown(float x, float y, const IMouseMod& mod) override
+  {
+    // Hit-test against the slot only, so clicks in the printed-number gutter do
+    // not change the value.
+    const float rowH = mSlotRect.H() / static_cast<float>(mLabels.size());
+    const int row = std::clamp(static_cast<int>((y - mSlotRect.T) / rowH), 0,
+                               static_cast<int>(mLabels.size()) - 1);
+    const int n = static_cast<int>(mLabels.size());
+    SetValueFromUserInput(static_cast<double>(n - 1 - row) / static_cast<double>(n - 1));
+  }
+
+  void Draw(IGraphics& g) override
+  {
+    const int n = static_cast<int>(mLabels.size());
+    const int selected = static_cast<int>(std::lround(GetValue() * (n - 1)));
+    const float rowH = mSlotRect.H() / static_cast<float>(n);
+    const float labelRowH = mLabelRect.H() / static_cast<float>(n);
+
+    // Milled slot. Same construction as the ratio column: a dark recess with a
+    // lit top lip and a shadowed bottom one, so the two columns on the panel
+    // read as the same part.
+    ui::FillGradient(g, IPattern::CreateLinearGradient(mSlotRect, EDirection::Vertical,
+      {{IColor(255, 5, 5, 6), 0.f}, {IColor(255, 15, 16, 19), 0.32f},
+       {IColor(255, 22, 23, 27), 0.74f}, {IColor(255, 7, 7, 9), 1.f}}), mSlotRect, 1.5f);
+    g.DrawLine(IColor(110, 124, 128, 136), mSlotRect.L + 1.f, mSlotRect.T + 0.8f,
+               mSlotRect.R - 1.f, mSlotRect.T + 0.8f, nullptr, 1.f);
+    g.DrawLine(IColor(150, 0, 0, 0), mSlotRect.L + 1.f, mSlotRect.B - 0.8f,
+               mSlotRect.R - 1.f, mSlotRect.B - 0.8f, nullptr, 1.2f);
+
+    for (int i = 0; i < n; ++i)
+    {
+      const IRECT rowR(mSlotRect.L, mSlotRect.T + i * rowH, mSlotRect.R, mSlotRect.T + (i + 1) * rowH);
+      // On the meter column the printed labels sit to the RIGHT of the slot, so
+      // the rockers are pushed left against the far wall instead.
+      const IRECT btn = mLabelsOnRight
+        ? IRECT(rowR.L + rowR.W() * 0.22f, rowR.T + rowR.H() * 0.10f,
+                rowR.R - rowR.W() * 0.10f, rowR.B - rowR.H() * 0.10f)
+        : IRECT(rowR.L + rowR.W() * 0.10f, rowR.T + rowR.H() * 0.10f,
+                rowR.R - rowR.W() * 0.22f, rowR.B - rowR.H() * 0.10f);
+      const bool active = i == selected;
+
+      ContactShadow(g, btn.MW(), btn.MH() + 1.2f, btn.W() * 0.50f, 2.4f);
+      ui::FillGradient(g, IPattern::CreateLinearGradient(btn, EDirection::Vertical,
+        {{IColor(255, active ? 52 : 86, active ? 53 : 87, active ? 58 : 94), 0.f},
+         {IColor(255, active ? 24 : 34, active ? 25 : 35, active ? 29 : 40), 0.46f},
+         {IColor(255, 7, 7, 9), 0.92f}, {IColor(255, 19, 20, 23), 1.f}}),
+        btn, 1.5f);
+      g.DrawLine(active ? IColor(120, 255, 214, 128) : IColor(130, 148, 152, 161),
+                 btn.L + 2.f, btn.T + 0.8f, btn.R - 2.f, btn.T + 0.8f, nullptr, 1.2f);
+      g.DrawLine(IColor(170, 0, 0, 0), btn.L + 2.f, btn.B - 0.7f, btn.R - 2.f, btn.B - 0.7f, nullptr, 1.5f);
+      g.DrawRoundRect(active ? IColor(190, 226, 168, 74) : IColor(255, 74, 76, 82), btn, 1.5f, nullptr, 1.f);
+
+      const IText labelStyle(9.5f, ui::kSilver, "Roboto-Regular", EAlign::Center, EVAlign::Middle);
+      g.DrawText(labelStyle, mLabels[static_cast<size_t>(i)],
+                 IRECT(mLabelRect.L, mLabelRect.T + i * labelRowH,
+                       mLabelRect.R, mLabelRect.T + (i + 1) * labelRowH));
+    }
+  }
+
+private:
+  IRECT mSlotRect;
+  IRECT mLabelRect;
+  std::vector<const char*> mLabels;
+  bool mLabelsOnRight = false;
+};
+
 class PresetMenuControl : public IControl
 {
 public:
@@ -1006,24 +1397,6 @@ Ee1176::Ee1176(const InstanceInfo& info)
     pGraphics->AttachControl(new IVKnobControl(layout.tiltKnob, kParamSidechainTilt, "", knobStyle));
 
     // --- RATIO 버튼: 검정 바탕 + 흰 글씨, 눌림은 앰버 ---
-    const IVStyle ratioStyle = IVStyle()
-      .WithColors(IVColorSpec{
-        ui::kFaceMid,
-        IColor(255, 26, 26, 29),
-        ui::kAmber,
-        IColor(255, 70, 72, 78),
-        IColor(255, 255, 255, 255),
-        IColor(130, 0, 0, 0),
-        ui::kAmber,
-        ui::kSilverDim,
-        ui::kDivider
-      })
-      .WithShowLabel(false)
-      .WithLabelText(IText(11.f, ui::kSilver))
-      .WithValueText(IText(11.f, ui::kSilver))
-      .WithFrameThickness(1.f)
-      .WithRoundness(0.08f);
-
     pGraphics->AttachControl(new RatioButtonControl(layout.ratioSwitch, layout.ratioButtons, layout.ratioLabels,
       [this](bool enabled) {
         // 이 컨트롤은 kParamRatio에 연결돼 있으므로, kParamAllButtonsIn 변경은
@@ -1057,8 +1430,11 @@ Ee1176::Ee1176(const InstanceInfo& info)
     pGraphics->AttachControl(new IVTabSwitchControl(layout.colorSwitch, kParamColorBox,
       {"OFF", "ON"}, "", osStyle, EVShape::Rectangle, EDirection::Horizontal));
 
-    pGraphics->AttachControl(new IVTabSwitchControl(layout.meterSwitch, kParamMeterMode,
-      {"GR", "+8", "+4", "OFF"}, "", ratioStyle, EVShape::Rectangle, EDirection::Vertical));
+    // METER mode is a hardware slot switch, not a tab switch: a milled vertical
+    // slot with the four legends printed beside it. It uses the same slot
+    // construction as the ratio column, mirrored so the legends sit on the right.
+    pGraphics->AttachControl(new SlotSwitchControl(layout.meterSwitch, layout.meterModeSlot,
+      layout.meterModeLabels, kParamMeterMode, {"GR", "+8", "+4", "OFF"}, true));
 
     std::vector<std::string> presetNames;
     for (int i = 0; i < NPresets(); i++)

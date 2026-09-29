@@ -6,22 +6,32 @@ Reference: the supplied photograph of three stacked 1176-family units. The
 shared across revisions, and the silver 1176 (bottom) is ignored for styling.
 
 The UI follows the control hierarchy, reading order, and mechanism forms of the
-hardware: lever-style ratio and meter selectors, an internally lit meter, and
-the printed knob scales. Third-party logos, product names, and bitmap artwork
-are not copied; the identity badge is the project's own mark. Every visible
-control is connected to a stored plug-in parameter.
+hardware: stepped slot rockers for ratio and meter mode, an internally lit
+meter, and the printed knob scales. Third-party logos, product names, and bitmap
+artwork are not copied; the identity badge is the project's own mark. Every
+visible control is connected to a stored plug-in parameter.
+
+Component geometry is measured rather than eyeballed. The reference photograph
+was overlaid with a 20-column panel grid and then a 10 px grid on each part;
+the resulting coordinates are the layout constants in the code. The measurement
+record and the grid overlays live in `quality/ui-hardware-2026-09-30/`.
 
 ## Panel reading order (left to right, as on the hardware)
 
-1. `INPUT` - large chrome-cap knob over a black knurled ring, with the value read
-   from a separate black pointer bar printed on the panel. Printed scale
-   `48 36 30 24 18 12 6 0` plus the hardware infinity mark at the lower left
+1. `INPUT` - a deep black moulded skirt with a small chrome cap pressed into its
+   lower LEFT, not a concentric cap. The cap measures 0.37 of the skirt diameter
+   and is offset left and down; a knurled collar rings the cap opening. The value
+   is read from a black bar standing proud of the cap rim. Printed scale
+   `48 36 30 24 18 12 6 0` on the skirt's outer circle, plus the hardware
+   infinity mark in the open sector at the bottom
 2. `OUTPUT` - same assembly, same printed scale
-3. `ATTACK` (small, upper) and `RELEASE` (small, lower), positions 1-7, with
-   `SLO` printed under Attack
-4. `RATIO` - a column of four rectangular rocker buttons, printed `20 12 8 4`
-   to the left of the column
-5. Meter bay - internally lit meter with the `GR / +8 / +4 / OFF` lever
+3. `ATTACK` (small, upper) and `RELEASE` (small, lower), positions 1-7 printed as
+   filled DOTS on an arc with the numerals set outside them, with `SLO` printed
+   under Attack
+4. `RATIO` - a narrow milled slot holding four rockers, printed `20 12 8 4` to
+   the left of the slot. The rockers fill the slot from the left and stop short
+   of the right wall, which is what produces the stepped silhouette
+5. Meter bay - internally lit meter with the `GR / +8 / +4 / OFF` slot switch
    selector on its right and the identity badge on the blue stripe
 
 The modern extension row (Mix, Headroom, SC Tilt, Color, Quality, Presets) sits
@@ -56,11 +66,27 @@ exist on the hardware.
 
 - The meter face is drawn as internally lit (warm amber centre, cooler edges),
   matching the reference hardware rather than a flat cream face.
+- The dial carries BOTH legends on the same arc, which is the structural fact
+  that separates a real 1176 meter from a generic compressor meter. The VU level
+  legend `-20 -10 -7 -5 -3 0 +1 +2 +3` is printed OUTSIDE the tick arc, and the
+  gain-reduction legend `0 20 40 60 80 100` is printed on an inner radius
+  between the ticks and the UA diamond. A thick red overload bar lies along the
+  arc above 0 VU, and `VU` is printed at both ends of the level scale.
 - GR displays 20 dB at the left and 0 dB at the right, matching the physical
-  gain-reduction reading direction.
-- +4 and +8 print the hardware VU legend `-20 -10 -7 -5 -3 0 +1 +2 +3` with a red
-  zone past `+1`. +4 uses -18 dBFS and +8 uses -14 dBFS as the nominal digital
-  0 VU reference.
+  gain-reduction reading direction. +4 uses -18 dBFS and +8 uses -14 dBFS as the
+  nominal digital 0 VU reference.
+- The needle sweeps about +/-32 degrees around vertical. The earlier +/-48 made
+  the arc approach horizontal and read as a speedometer rather than a VU
+  movement.
+- The needle is ballistically filtered: a one-pole approach with a 300 ms rise
+  and a 1.0 s fall, matching a real VU movement's mass on a spring. Rising fast
+  and falling slowly is what the eye reads as an analogue meter. iPlug2's
+  `IControl` has no `OnTimer` hook, so the filtering is applied to the measured
+  value rather than to the frame, which keeps it independent of host jitter.
+- The glass is drawn as a shallow dome: a broad upper sheen, a tight catch-light
+  along the top-left lip, a faint bounce along the bottom and right, and one
+  small off-centre specular dot. A single flat overlay cannot produce any of
+  these, and without them the window reads as a printed panel rather than glass.
 - Off suppresses the needle while retaining the face and selector state. On the
   hardware this position also unlights the meter bulb; the plug-in keeps the
   internally lit face so the control stays readable, which is a documented
@@ -71,11 +97,12 @@ exist on the hardware.
 ## Documented deviations from the hardware
 
 - The knob assemblies are drawn procedurally. Input/Output reproduce the chrome
-  cap, knurled ring, and external panel pointer; Attack/Release reproduce the
-  smaller silver dome with a dot indicator. Neither is a bitmap of the original
-  part, so highlights and knurling are approximations.
-- The ratio and meter selectors are drawn as button/lever columns rather than
-  photographed 3D rocker parts.
+  cap, the moulded skirt, the cap's knurled collar, and the cap-rim pointer;
+  Attack/Release reproduce the smaller silver dome with a dot indicator and the
+  hardware's dot scale. Neither is a bitmap of the original part, so highlights
+  and knurling are approximations of the measured geometry.
+- The ratio and meter-mode selectors are drawn as milled slots with stepped
+  rockers rather than photographed 3D parts.
 - The identity badge is the project's own mark; no UAD or UREI logo, name, or
   certification badge is reproduced.
 - `Quality`, `Mix`, `Headroom`, `SC Tilt`, and `Color` are modern extensions
