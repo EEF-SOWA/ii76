@@ -271,7 +271,11 @@ quality/uad-1176/ 아래 결과 문서와 LEVEL-MATCHED-FINAL-COMPARISON.json에
    샘플 단위 정렬, Mix=0 비트 단위 바이패스 유지. run-all 11/11 통과, 보고=실측
    지연 48==48 확인, alias 개선 +32~34 dB(구동 조건), pluginval strictness 10
    SUCCESS, auval SUCCEEDED. VST3 SHA256 6fe9f75e…74dd8. 남은 것: ADAA
-   하이브리드 검토, 등급별 CPU 벤치마크(미기록), Live 로드/청취 게이트
+   하이브리드 검토, Live 로드/청취 게이트.
+   등급별 CPU 벤치마크 완료 (2026-10-09, dsp-tests/fet1176_cpu_bench.cpp,
+   48 kHz 스테레오 512샘플 블록 20초 렌더×3회 최소값): 1x 211.5x,
+   2x 79.5x, 4x 43.9x realtime — 상대 비용 2x=1x의 2.66배, 4x=4.82배로
+   모두 실시간 여유 충분
 5. **UAD 1176 레퍼런스 기반 음질 업그레이드** — 구현 결과와 남은 캘리브레이션은
    [`docs/UAD-1176-SOUND-QUALITY-PLAN.md`](docs/UAD-1176-SOUND-QUALITY-PLAN.md)와
    [`quality/uad-1176/`](quality/uad-1176/)에 기록
