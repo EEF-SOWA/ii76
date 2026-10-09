@@ -59,3 +59,20 @@ samples per block.
 
 These host checks prove loading and active device state. They do not prove
 UAD/ii76 sonic equivalence. Level-matched blind listening remains open.
+
+## 2026-10-09 — Live rescan evidence (device insertion not yet verified)
+
+Host: Ableton Live 12.4.5, launched 12:22 today, plugin scan 12:22:33-12:22:48.
+
+- Live's plugin DB (Live-plugins-1.db, plugin_modules table) records
+  ~/Library/Audio/Plug-Ins/VST3/Ee1176.vst3 with fingerprint mtime
+  0x6ac85b56 = 2026-10-09 12:11:18 KST — the current 4x-capable binary
+  (SHA256 6fe9f75e…74dd8), scanstate=1, enabled=1. This proves the new
+  binary was discovered and rescanned successfully by Live at startup.
+- Not yet proven: device insertion + parameter publication of this binary.
+  The Mac was locked during the check, so no UI-level device check was done.
+- WARNING — stale duplicate: /Library/Audio/Plug-Ins/VST3/Ee1176.vst3
+  (system-wide, mtime 2026-08-26, SHA256 0ef196b7…03b99) is an old
+  pre-Phase-7 build listed in Live under the same vendor/name. Inserting
+  "Ee1176" from the Live browser may pick the stale copy. Left in place;
+  removal pending user decision.
