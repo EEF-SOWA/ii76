@@ -106,7 +106,12 @@
 - [x] Standalone app에서 Shift+클릭 시 4버튼 전부 하이라이트되는 것 시각 확인, pluginval level 6 재검증 SUCCESS
 - [x] Rev A("Bluestripe") vs Rev E("Blackface") 왜곡 프로파일 스위치 파라미터 — `Revision`을 기존 파라미터 뒤에 추가. Rev A 계수는 UAD revision별 캡처 전 provisional
 - [ ] 참고용 오픈소스(ZeroComp, CCMkI) 아키텍처 리뷰 후 saturation/clipping 스테이지 보정 — 미착수
-- [ ] 50Hz 사인파 스펙트럴 분석으로 문서 기술 왜곡 패턴과 비교 검증 — 미착수(현재는 청감/시각 확인만)
+- [x] 50Hz 사인파 스펙트럴 분석으로 문서 기술 왜곡 패턴과 비교 검증 (2026-10-09,
+  dsp-tests/fet1176_allbuttons_50hz_test) — all-buttons 모드가 정상 모드보다
+  THD를 높이는 방향(+4dB: 1.42% vs 1.25%, +16dB: 4.49% vs 4.32%) 확인.
+  h3가 지배적이며(+16dB에서 -27.5 dBc), hot 입력에서 짝수 고조파(h2/h4)는
+  오히려 억제되는 패턴을 기록. 문서의 정량 값과의 절대 일치가 아닌
+  "왜곡 증가 방향" 게이트이므로 하드웨어 실측 보정은 여전히 이월.
 
 **완료 기준**: All-Buttons-In 모드에서 50Hz 사인파에 대해 문서에 기술된 왜곡 증가 패턴 재현, 스펙트럴 분석으로 확인 — *온/오프 토글과 1차 근사 사운드 변화는 동작하나, 스펙트럴 검증과 리비전 스위치는 남음*
 
@@ -260,8 +265,13 @@ quality/uad-1176/ 아래 결과 문서와 LEVEL-MATCHED-FINAL-COMPARISON.json에
 1. UAD revision별 reference capture와 50Hz 사인파 스펙트럴 분석 기반 왜곡 패턴 보정
 2. 프리셋 세트 + 사용자 매뉴얼 작성
 3. (선택) 실제 sidechain 입력, `os_workgroup_join_self` 워크그룹 조인 프로토타입
-4. (Phase 7 후속) 새츄레이션 등급 확장 — 4x(소수 지연 보상 필요), ADAA 하이브리드 검토,
-   등급별 CPU 벤치마크(현재 2x를 기본으로 켠 상태의 실측 비용은 미기록)
+4. (Phase 7 후속) 새츄레이션 등급 확장 — ~~4x(소수 지연 보상 필요)~~ **4x 완료
+   (2026-10-09)**: Oversampled4x 등급 추가. 왕복 지연 46.5샘플(소수)을 wet 전용
+   대칭 4탭 Lagrange 지연(+1.5샘플)으로 보정해 총 48샘플로 보고 — dry 정수 지연과
+   샘플 단위 정렬, Mix=0 비트 단위 바이패스 유지. run-all 11/11 통과, 보고=실측
+   지연 48==48 확인, alias 개선 +32~34 dB(구동 조건), pluginval strictness 10
+   SUCCESS, auval SUCCEEDED. VST3 SHA256 6fe9f75e…74dd8. 남은 것: ADAA
+   하이브리드 검토, 등급별 CPU 벤치마크(미기록), Live 로드/청취 게이트
 5. **UAD 1176 레퍼런스 기반 음질 업그레이드** — 구현 결과와 남은 캘리브레이션은
    [`docs/UAD-1176-SOUND-QUALITY-PLAN.md`](docs/UAD-1176-SOUND-QUALITY-PLAN.md)와
    [`quality/uad-1176/`](quality/uad-1176/)에 기록

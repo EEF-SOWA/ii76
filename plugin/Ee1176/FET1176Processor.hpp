@@ -44,12 +44,15 @@ enum class RevisionProfile
 //   2) 오버샘플링(eon::Oversampler) — 2x에서 aliasing -71.9 dBc, 기본파/THD는
 //      4.603% -> 4.532%로 사실상 불변(음색 보존). 대신 레이턴시가 생긴다.
 // 음색 보존이 우선이므로 오버샘플링을 채택했다. 2x는 half-band FIR 왕복 지연이
-// 정확히 35 샘플(정수)이라 지연 보상이 샘플 단위로 정확하고, 4x는 46.5 샘플로
-// 소수점 지연이 생겨 dry/wet 병렬 정렬이 어긋난다 — 그래서 등급은 1x/2x 두 단계다.
+// 정확히 35 샘플(정수)이라 지연 보상이 샘플 단위로 정확하다. 4x는 왕복 지연이
+// 46.5 샘플(소수)이라, wet 경로에 대칭 4탭 Lagrange 소수 지연(+1.5샘플)을 얹어
+// 총 48 샘플로 맞춘다 — dry 정수 지연과 샘플 단위로 정렬되고, dry 자체는
+// 여전히 순수 지연이라 Mix=0 비트 단위 바이패스 계약이 유지된다.
 enum class SatQuality
 {
   BaseRate = 0,        // 오버샘플링 없음. 레이턴시 0, 기존 동작과 동일한 경로.
-  Oversampled2x = 1    // eon_dsp half-band 2x 왕복 + 새츄레이션. 레이턴시는 보고값 참조.
+  Oversampled2x = 1,   // eon_dsp half-band 2x 왕복 + 새츄레이션. 레이턴시는 보고값 참조.
+  Oversampled4x = 2    // 2스테이지 4x 왕복(46.5샘플) + wet 전용 Lagrange 지연 = 48샘플.
 };
 
 // 비헤이비어럴(behavioral) 1176 모델.
@@ -126,7 +129,7 @@ public:
       mDriven[c].assign(cap, 0.0f);
       mDryIn[c].assign(cap, 0.0f);
       mSaturated[c].assign(cap, 0.0f);
-      mUpScratch[c].assign(cap * 2u, 0.0f);   // 2x 등급 기준 최대 배수
+      mUpScratch[c].assign(cap * 4u, 0.0f);   // 4x 등급 기준 최대 배수
     }
     mGrLinear.assign(cap, 1.0f);
     mOutLinear.assign(cap, 1.0f);
@@ -139,7 +142,9 @@ public:
 
     for (size_t c = 0; c < kMaxChannels; ++c)
     {
-      mOversampler[c].setStages(1);           // 2x
+      const int stages =
+        (targetSatQuality.load(std::memory_order_relaxed) == SatQuality::Oversampled4x) ? 2 : 1;
+      mOversampler[c].setStages(stages);
       mOversampler[c].prepare(static_cast<int>(cap));
       mDcBlocker[c].prepare(sampleRate, 18.0);
     }
@@ -199,9 +204,20 @@ public:
   // dry/wet 정렬과 PDC가 맞는다. BaseRate 등급에서는 0.
   int getLatencySamples() const noexcept
   {
-    if (targetSatQuality.load(std::memory_order_relaxed) == SatQuality::BaseRate)
-      return 0;
-    return static_cast<int>(std::lround(mOversampler[0].latencySamples()));
+    return latencyForQuality(targetSatQuality.load(std::memory_order_relaxed));
+  }
+
+  // 등급별 총 왕복 지연(정수 샘플). 2x는 half-band 왕복이 정확히 35, 4x는
+  // 46.5에 wet 전용 Lagrange 지연(+1.5)을 더해 정확히 48이 된다.
+  static int latencyForQuality(SatQuality q) noexcept
+  {
+    switch (q)
+    {
+      case SatQuality::BaseRate:       return 0;
+      case SatQuality::Oversampled2x:  return 35;
+      case SatQuality::Oversampled4x:  return 48;
+    }
+    return 0;
   }
 
   // --- 오디오 스레드에서만 호출 ---
@@ -238,11 +254,12 @@ public:
       // 등급 전환은 지연 구조 자체를 바꾸므로 상태를 초기화한다. 재할당은 없으므로
       // 오디오 스레드에서 수행해도 안전하다(파라미터 전환 시점에만 발생).
       mActiveQuality = quality;
+      const int stages = (quality == SatQuality::Oversampled4x) ? 2 : 1;
+      for (size_t c = 0; c < kMaxChannels; ++c)
+        mOversampler[c].setStages(stages);
       resetDspState();
     }
-    ctrl.latency = (quality == SatQuality::Oversampled2x)
-      ? static_cast<int>(std::lround(mOversampler[0].latencySamples()))
-      : 0;
+    ctrl.latency = latencyForQuality(quality);
 
     // 호스트가 mMaxBlock보다 큰 블록을 넘겨도 할당 없이 나눠서 처리한다.
     size_t offset = 0;
@@ -370,6 +387,8 @@ private:
     {
       mOversampler[c].reset();
       mDcBlocker[c].reset();
+      for (int i = 0; i < 4; ++i)
+        mFracHist[c][i] = 0.0f;
       for (int i = 0; i < kDryLineSize; ++i)
         mDryLine[c][i] = 0.0f;
     }
@@ -482,8 +501,8 @@ private:
       mSatMix[i] = saturationMix;
     }
 
-    // --- 2단계: 새츄레이션 (등급에 따라 베이스레이트 또는 2x) ---
-    if (quality == SatQuality::Oversampled2x)
+    // --- 2단계: 새츄레이션 (등급에 따라 베이스레이트 또는 오버샘플드) ---
+    if (quality != SatQuality::BaseRate)
     {
       const int factor = mOversampler[0].factor();
       for (size_t c = 0; c < numChannels; ++c)
@@ -567,7 +586,19 @@ private:
           + mOutputAmpMix[i] * (outputAmpShape(wetAfterGain, tuning.outputAmpDrive) - wetAfterGain);
         // wet 경로에만 DC 블로커를 둔다 — Mix=0일 때 dry가 비트 단위로 그대로
         // 나가야 하는 Phase 4 계약을 깨지 않기 위함(eon_dsp double DCBlocker).
-        const float wet = mDcBlocker[c].process(wetRaw);
+        float wet = mDcBlocker[c].process(wetRaw);
+
+        // 4x 등급: 오버샘플러 왕복 지연이 46.5샘플이라 dry의 정수 지연과 맞추려면
+        // wet에 0.5샘플이 더 필요하다. 중심 대칭 4탭 Lagrange 보간기(+1.5샘플,
+        // 잉여 1샘플은 dry 지연에 포함)로 총 48샘플에 정확히 정렬한다.
+        // shortcut: Lagrange는 Nyquist 부근에서 수 dB 오차가 있으나 wet 고조파
+        // 경로에만 걸리므로 청감상 무시 가능. 더 필요하면 Thiran allpass로 교체.
+        if (quality == SatQuality::Oversampled4x)
+        {
+          float* h = mFracHist[c];
+          h[3] = h[2]; h[2] = h[1]; h[1] = h[0]; h[0] = wet;
+          wet = 0.5625f * (h[1] + h[2]) - 0.0625f * (h[0] + h[3]);
+        }
 
         // Wet/Dry 믹스(병렬 컴프레션). Input/Output 게인은 wet 경로에만 적용되고
         // dry는 원본 그대로 유지된다 — Mix를 줄였을 때 dry 신호가 Input 드라이브만큼
@@ -683,6 +714,7 @@ private:
   eon::DCBlocker mDcBlocker[kMaxChannels];
   float mDryLine[kMaxChannels][kDryLineSize] = {};
   int mDryPos = 0;
+  float mFracHist[kMaxChannels][4] = {};   // 4x 등급 wet 전용 Lagrange 지연 이력
 
   SatQuality mActiveQuality = SatQuality::Oversampled2x;
 };

@@ -1301,7 +1301,7 @@ Ee1176::Ee1176(const InstanceInfo& info)
   GetParam(kParamAllButtonsIn)->InitBool("AllButtonsIn", false);
   // 새츄레이션 anti-aliasing 등급. 기본 2x — 음색을 바꾸지 않고 aliasing만
   // 줄이므로(ROADMAP Phase 7 측정 참고) 켜둔 상태가 기본이다.
-  GetParam(kParamOversampling)->InitEnum("Oversampling", 1, {"1x", "2x"});
+  GetParam(kParamOversampling)->InitEnum("Oversampling", 1, {"1x", "2x", "4x"});
   GetParam(kParamRevision)->InitEnum("Revision", 0, {"Rev E", "Rev A"});
   GetParam(kParamHeadroom)->InitDouble("Headroom", 0.5, 0.0, 1.0, 0.001, "");
   GetParam(kParamSidechainTilt)->InitDouble("SidechainTilt", 0.0, 0.0, 1.0, 0.001, "");
@@ -1422,7 +1422,7 @@ Ee1176::Ee1176(const InstanceInfo& info)
       .WithRoundness(0.12f);
 
     pGraphics->AttachControl(new IVTabSwitchControl(layout.osSwitch, kParamOversampling,
-      {"1x", "2x"}, "", osStyle, EVShape::Rectangle, EDirection::Horizontal));
+      {"1x", "2x", "4x"}, "", osStyle, EVShape::Rectangle, EDirection::Horizontal));
 
     pGraphics->AttachControl(new IVTabSwitchControl(layout.revisionSwitch, kParamRevision,
       {"REV E", "REV A"}, "", osStyle, EVShape::Rectangle, EDirection::Horizontal));
@@ -1498,12 +1498,15 @@ void Ee1176::OnParamChange(int paramIdx)
       mCompressor.setAllButtonsIn(GetParam(kParamAllButtonsIn)->Bool());
       break;
     case kParamOversampling:
-      mCompressor.setSatQuality(GetParam(kParamOversampling)->Int() == 0
-                                  ? SatQuality::BaseRate
-                                  : SatQuality::Oversampled2x);
+    {
+      const int q = GetParam(kParamOversampling)->Int();
+      mCompressor.setSatQuality(q == 0 ? SatQuality::BaseRate
+                              : q == 1 ? SatQuality::Oversampled2x
+                                       : SatQuality::Oversampled4x);
       // 등급이 바뀌면 지연이 바뀐다 — 즉시 다시 보고해야 호스트 정렬이 유지된다.
       SetLatency(mCompressor.getLatencySamples());
       break;
+    }
     case kParamRevision:
       mCompressor.setRevision(GetParam(kParamRevision)->Int() == 0
                                 ? RevisionProfile::RevE

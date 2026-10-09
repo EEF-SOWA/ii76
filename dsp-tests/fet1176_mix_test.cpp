@@ -111,10 +111,10 @@ int main()
 
   std::printf("=== Wet/Dry Mix + 레이턴시 검증 (ROADMAP.md Phase 4 / Phase 7) ===\n\n");
 
-  const SatQuality grades[] = { SatQuality::BaseRate, SatQuality::Oversampled2x };
-  const char* gradeNames[] = { "BaseRate(1x)", "Oversampled2x" };
+  const SatQuality grades[] = { SatQuality::BaseRate, SatQuality::Oversampled2x, SatQuality::Oversampled4x };
+  const char* gradeNames[] = { "BaseRate(1x)", "Oversampled2x", "Oversampled4x" };
 
-  for (int g = 0; g < 2; g++)
+  for (int g = 0; g < 3; g++)
   {
     const SatQuality quality = grades[g];
     const int latency = ReportedLatency(quality);

@@ -96,21 +96,27 @@ int main()
   {
     const auto base = Analyze(Render(SatQuality::BaseRate, inputDb));
     const auto os2x = Analyze(Render(SatQuality::Oversampled2x, inputDb));
+    const auto os4x = Analyze(Render(SatQuality::Oversampled4x, inputDb));
     const double improvementDb = base.aliasDbc - os2x.aliasDbc;
+    const double improvement4xDb = base.aliasDbc - os4x.aliasDbc;
     const double fundDeltaDb = 20.0 * std::log10(os2x.fundamental / base.fundamental);
     const double thdDelta = std::fabs(os2x.thdPercent - base.thdPercent);
 
     const bool aliasOk = improvementDb >= 15.0;
+    const bool alias4xOk = improvement4xDb >= 30.0;   // 4x는 2x보다 높은 등급 — 최소 30 dB 개선
     const bool fundOk = std::fabs(fundDeltaDb) < 0.5;     // 기본파 = 음색 보존
     const bool thdOk = thdDelta < 0.5;                    // THD(%) 절대 변화 < 0.5
-    allPass = allPass && aliasOk && fundOk && thdOk;
+    allPass = allPass && aliasOk && alias4xOk && fundOk && thdOk;
 
     std::printf("입력 %+5.1f dB\n", static_cast<double>(inputDb));
     std::printf("  BaseRate     : fund=%9.6f  THD=%6.3f%%  alias=%8.2f dBc\n",
                 base.fundamental, base.thdPercent, base.aliasDbc);
     std::printf("  Oversampled2x: fund=%9.6f  THD=%6.3f%%  alias=%8.2f dBc\n",
                 os2x.fundamental, os2x.thdPercent, os2x.aliasDbc);
+    std::printf("  Oversampled4x: fund=%9.6f  THD=%6.3f%%  alias=%8.2f dBc\n",
+                os4x.fundamental, os4x.thdPercent, os4x.aliasDbc);
     std::printf("  개선: alias %+.2f dB (>=15 필요) %s\n", improvementDb, aliasOk ? "OK" : "FAIL");
+    std::printf("  개선(4x): alias %+.2f dB (>=30 필요) %s\n", improvement4xDb, alias4xOk ? "OK" : "FAIL");
     std::printf("  보존: 기본파 %+.3f dB (<0.5), THD 차 %.3f%% (<0.5) %s\n\n",
                 fundDeltaDb, thdDelta, (fundOk && thdOk) ? "OK" : "FAIL");
   }
@@ -118,4 +124,3 @@ int main()
   std::printf("%s\n", allPass ? "전체 통과" : "일부 실패 — 위 FAIL 항목 확인 필요");
   return allPass ? 0 : 1;
 }
-
