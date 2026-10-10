@@ -172,7 +172,8 @@
   - 현재 빌드는 ad-hoc(linker-signed) 상태 — 이 Mac에서는 동작하지만 다른 사람에게 배포하면 Gatekeeper에 막힌다
 - [ ] UAD 1176 등 상용 레퍼런스와의 레벨 매칭 A/B 청취 테스트 — 미실시(청취/모니터링 증거 필요)
 - [x] Ableton Live VST3 로드 확인 — 실제 호스트 장치·파라미터·레이턴시 표시 확인. DAW 청취 품질은 별도 게이트. 2026-09-22에 REAPER에서도 동일 형태의 로드 확인을 실행했으나 그 기록은 당시 증거로만 보존한다
-- [ ] 사용자 매뉴얼 작성 — 미착수
+- [x] 사용자 매뉴얼 작성 — `docs/USER-MANUAL.md` (컨트롤·프리셋·확장 기능·
+  알려진 제한 정리)
 - [x] **팩토리 프리셋 8종 + UI 메뉴 구현** — `Init`, `Vocal Smooth`, `Vocal British Mode`, `Drum Bus Punch`, `Bass Tighten`, `Master Bus Glue`, `Parallel NY Drums`, `Fast Limiter`. VST3 `VST3_PRESET_LIST`를 활성화해 호스트 프로그램 목록에도 노출하고, UI의 `PRESETS` 메뉴에서 `RestorePreset()`으로 호출한다. All-Buttons-In은 정식 파라미터로 저장·복원되며 Shift+클릭 시각 상태도 함께 동기화된다.
 
 ## Phase 7 — eon_dsp 도입: 새츄레이션 anti-aliasing + 실시간 안전 (2026-09-22)
