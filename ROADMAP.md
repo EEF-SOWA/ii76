@@ -105,7 +105,13 @@
 - [x] UI 트리거: RATIO 버튼 열에서 **Shift+클릭**으로 토글 (`AllButtonsTabSwitchControl`, `Ee1176.cpp`) — 실물 하드웨어의 "4버튼 동시 누름"을 흉내내어 활성화 시 4개 버튼 전부 눌림 상태로 오버레이 표시. 일반 클릭은 기존 ratio 단일 선택 동작 그대로 유지(로직상 독립적)
 - [x] Standalone app에서 Shift+클릭 시 4버튼 전부 하이라이트되는 것 시각 확인, pluginval level 6 재검증 SUCCESS
 - [x] Rev A("Bluestripe") vs Rev E("Blackface") 왜곡 프로파일 스위치 파라미터 — `Revision`을 기존 파라미터 뒤에 추가. Rev A 계수는 UAD revision별 캡처 전 provisional
-- [ ] 참고용 오픈소스(ZeroComp, CCMkI) 아키텍처 리뷰 후 saturation/clipping 스테이지 보정 — 미착수
+- [x] 참고용 오픈소스 아키텍처 리뷰 (2026-10-10) — 이식할 변경 없음.
+  ZeroComp(Jun-Murakami): 비대칭 바이어스 tanh(짝수 고조파용) + dB 도메인
+  엔벨로프 + soft-knee 2차 정적 곡선 + Opto 듀얼 엔벨로프 — 우리의
+  odd/even 분리 경로와 동일 의도의 더 단순한 근사라, 이미 실측 보정된
+  현재 모델을 교체할 이유 없음. CCMKI(bansky0): LevelDetector →
+  GainComputer → Gain의 표준 피드포워드 토폴로지, 1176 특화 비선형 없음.
+  두 프로젝트 모두 참조 계수 대신 실측 UAD 데이터로 보정한 현 방식이 우위.
 - [x] 50Hz 사인파 스펙트럴 분석으로 문서 기술 왜곡 패턴과 비교 검증 (2026-10-09,
   dsp-tests/fet1176_allbuttons_50hz_test) — all-buttons 모드가 정상 모드보다
   THD를 높이는 방향(+4dB: 1.42% vs 1.25%, +16dB: 4.49% vs 4.32%) 확인.
