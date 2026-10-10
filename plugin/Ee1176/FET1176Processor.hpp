@@ -76,7 +76,12 @@ public:
   static constexpr float kAllButtonsEvenMaxMix = 1.0f;
   static constexpr float kAllButtonsEvenGrReferenceDb = 14.0f;
   static constexpr float kAllButtonsEvenGrSlope = 0.075f;
+  // All Buttons extra even drive decays with GR: the reference adds ~5 dB of
+  // 2nd harmonic at hot (GR~14.5) and ~3.6 dB at nominal (GR~3.3) over the
+  // shared even path, so a flat +0.065 boost overshoots hot_all by 3.8 dB.
   static constexpr float kAllButtonsExtraEvenDrive = 0.065f;
+  static constexpr float kAllButtonsEvenDriveGrRefDb = 11.0f;
+  static constexpr float kAllButtonsEvenDriveGrDbPerDb = 3.0f;
   static constexpr float kAllButtonsExtraFetDrive = 2.20f;
 
   // 새츄레이션 스테이지의 채널 수 상한. PLUG_CHANNEL_IO("1-1 2-2")와 일치한다.
@@ -287,6 +292,14 @@ private:
   // signal level the way the reference does.
   static constexpr float kEvenStartDb = 0.0f;
   static constexpr float kEvenFullDb = 20.0f;
+  // The level-matched UAD sweep shows the reference's 2nd harmonic RISING with
+  // gain reduction (~flat -62 dBc ours vs -62.2/-65.7 UAD across nominal
+  // r4->r20, matched at hot GR>=13 dB). An input-drive-only even path
+  // overshoots by up to +3.2 dB at low GR, so below ~7 dB GR the even mix is
+  // attenuated ~0.7 dB per dB of GR deficit. The All Buttons override path
+  // already carries its own GR law and stays untouched.
+  static constexpr float kEvenGrFullDb = 7.2f;
+  static constexpr float kEvenGrSlopeDbPerDb = 0.7f;
 
   // UAD 1176 계열은 FET gain reduction만이 아니라 input/output amplifier
   // 경로도 색채를 만든다. 기존 FET stage보다 낮은 drive의 독립 stage로 두고,
@@ -522,10 +535,15 @@ private:
             kAllButtonsEvenMaxMix
               - kAllButtonsEvenGrSlope * std::max(0.0f, grForColor - kAllButtonsEvenGrReferenceDb),
             0.09f, kAllButtonsEvenMaxMix);
-          const float evenMix = mEvenMix[baseIndex]
-            + currentAllButtons * (allEvenTarget - mEvenMix[baseIndex]);
+          const float baseEvenMix = mEvenMix[baseIndex] * dbToLinear(
+            -kEvenGrSlopeDbPerDb * std::max(0.0f, kEvenGrFullDb - grForColor));
+          const float evenMix = baseEvenMix
+            + currentAllButtons * (allEvenTarget - baseEvenMix);
           const float fetDrive = tuning.fetDrive + currentAllButtons * kAllButtonsExtraFetDrive;
-          const float evenDrive = tuning.evenDrive + currentAllButtons * kAllButtonsExtraEvenDrive;
+          const float evenDrive = tuning.evenDrive
+            + currentAllButtons * kAllButtonsExtraEvenDrive
+                * dbToLinear(-kAllButtonsEvenDriveGrDbPerDb
+                             * std::max(0.0f, grForColor - kAllButtonsEvenDriveGrRefDb));
           // The reference keeps the odd FET component comparatively stable as
           // compression increases, while the asymmetric even component follows
           // the driven input level. Apply those paths at their respective circuit
@@ -553,10 +571,15 @@ private:
             kAllButtonsEvenMaxMix
               - kAllButtonsEvenGrSlope * std::max(0.0f, grForColor - kAllButtonsEvenGrReferenceDb),
             0.09f, kAllButtonsEvenMaxMix);
-          const float evenMix = mEvenMix[i]
-            + currentAllButtons * (allEvenTarget - mEvenMix[i]);
+          const float baseEvenMix = mEvenMix[i] * dbToLinear(
+            -kEvenGrSlopeDbPerDb * std::max(0.0f, kEvenGrFullDb - grForColor));
+          const float evenMix = baseEvenMix
+            + currentAllButtons * (allEvenTarget - baseEvenMix);
           const float fetDrive = tuning.fetDrive + currentAllButtons * kAllButtonsExtraFetDrive;
-          const float evenDrive = tuning.evenDrive + currentAllButtons * kAllButtonsExtraEvenDrive;
+          const float evenDrive = tuning.evenDrive
+            + currentAllButtons * kAllButtonsExtraEvenDrive
+                * dbToLinear(-kAllButtonsEvenDriveGrDbPerDb
+                             * std::max(0.0f, grForColor - kAllButtonsEvenDriveGrRefDb));
           const float compressed = inputColored * mGrLinear[i];
           const float oddColored = compressed
             + mSatMix[i] * (fetShape(compressed, fetDrive) - compressed);

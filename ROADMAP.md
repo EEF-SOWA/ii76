@@ -248,11 +248,15 @@
 - [ ] 레벨 매칭 후 UAD/ii76 blind A/B 청취와 실제 DAW 렌더 비교
 
 최종 deterministic 비교는 10개 scenario에서 RMS 최대 차이 0.0174 dB,
-mean THD 차이 0.0429%를 기록했다. hot_all h2는 UAD보다 약 3.84 dB 높고
-nominal r20 h3는 약 6.78 dB 낮다. 상세 수치와 run ID는
-quality/uad-1176/ 아래 결과 문서와 LEVEL-MATCHED-FINAL-COMPARISON.json에
-기록한다. generic UAD fixture의 정적 비교 통과는 revision별 음색 일치나
-청취 동등성을 의미하지 않는다.
+mean THD 차이 0.0429%를 기록했다. 이후 2026-10-10에 even-harmonic 경로를
+GR에 연동해 재보정했다(베이스 even mix는 GR<7.2 dB에서 ~0.7 dB/dB 감쇠,
+all-buttons extra even drive는 GR>11 dB에서 ~3 dB/dB 감쇠). 그 결과
+max |h2 delta|는 3.84 dB(hot_all)에서 1.05 dB로 줄었고, h3 delta
+(±1~3 dB)는 UAD 노이즈 플로어 지배 영역이라 별도 보정 대상에서 제외했다.
+신규 바이너리 SHA256 4e435591…c4622c, 상세 수치와 run ID는
+quality/uad-1176/ 아래 결과 문서와 LEVEL-MATCHED-FINAL-COMPARISON.json
+및 LEVEL-MATCHED-2026-10-10.json에 기록한다. generic UAD fixture의 정적
+비교 통과는 revision별 음색 일치나 청취 동등성을 의미하지 않는다.
 
 ---
 

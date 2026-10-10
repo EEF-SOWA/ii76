@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "title": "ii76 level-matched UAD 1176 comparison after even-path GR calibration",
+  "reference": {
+    "plugin": "UADx 1176 FET Compressor",
+    "binary_sha256": "3554ae3ebe602a83afcc7e66d8a1691f5b1e611fb221edaa35af22b208730f03",
+    "run_id": "eacd1b5f2c043623ab34b7d2d2cc3ff77a6a23c6b07c2f0af7a987222b3aba46",
+    "run_dir": "runs/uadx-1176-ratio-level-sweep-20261010-154902-a61f2d0a"
+  },
+  "candidate": {
+    "plugin": "EE-1176 mkii (EonAudio)",
+    "binary_sha256": "4e4355915077d507bf7d48c02ed7b6621876b8e50b04473eed403e8f10c4622c",
+    "run_id": "9e75bb57dc3a3dfd1b6512d9e24c750af2c9a66562b9cdf08d6156fa66d99353",
+    "run_dir": "runs/ee1176-level-matched-20261010-163357-b9ec2dc1"
+  },
+  "render": {
+    "host": "eonqc-host",
+    "host_sha256": "2f9a07e7d91f302ed759f479bde9f6fa11255b6879b3481936094a7f58ed7940",
+    "sample_rate_hz": 48000,
+    "block_size": 512,
+    "channels": 2,
+    "level_matched": true
+  },
+  "summary": {
+    "scenario_count": 10,
+    "max_abs_rms_delta_db": 0.0213,
+    "max_abs_h2_delta_db": 1.0466,
+    "max_abs_h3_delta_db": 3.0324,
+    "mean_abs_thd_delta_percent": 0.018,
+    "previous": "max_abs_h2_delta_db 3.8356 (hot_all +3.84) -> 1.05 after GR-coupled even-path calibration; h3 deltas are UAD noise-floor dominated (deep harmonics vary run to run)"
+  },
+  "scenarios": [
+    {
+      "name": "nominal_r4",
+      "rms_delta_db": -0.0032,
+      "h2_delta_db": -0.3476,
+      "h3_delta_db": -1.0055,
+      "thd_delta_percent": -0.0064,
+      "uad_h2_dbc": -62.24,
+      "ee_h2_dbc": -62.59,
+      "uad_h3_dbc": -68.47,
+      "ee_h3_dbc": -69.48,
+      "uad_thd_percent": 0.089,
+      "ee_thd_percent": 0.0826
+    },
+    {
+      "name": "nominal_r8",
+      "rms_delta_db": -0.0036,
+      "h2_delta_db": -0.3786,
+      "h3_delta_db": -0.6797,
+      "thd_delta_percent": -0.0065,
+      "uad_h2_dbc": -63.04,
+      "ee_h2_dbc": -63.42,
+      "uad_h3_dbc": -67.43,
+      "ee_h3_dbc": -68.11,
+      "uad_thd_percent": 0.0861,
+      "ee_thd_percent": 0.0796
+    },
+    {
+      "name": "nominal_r12",
+      "rms_delta_db": -0.0036,
+      "h2_delta_db": -0.4584,
+      "h3_delta_db": -1.4866,
+      "thd_delta_percent": -0.0092,
+      "uad_h2_dbc": -64.02,
+      "ee_h2_dbc": -64.48,
+      "uad_h3_dbc": -66.45,
+      "ee_h3_dbc": -67.94,
+      "uad_thd_percent": 0.0829,
+      "ee_thd_percent": 0.0737
+    },
+    {
+      "name": "nominal_r20",
+      "rms_delta_db": -0.0036,
+      "h2_delta_db": 0.0905,
+      "h3_delta_db": -3.0324,
+      "thd_delta_percent": -0.0138,
+      "uad_h2_dbc": -65.73,
+      "ee_h2_dbc": -65.64,
+      "uad_h3_dbc": -64.62,
+      "ee_h3_dbc": -67.65,
+      "uad_thd_percent": 0.0825,
+      "ee_thd_percent": 0.0687
+    },
+    {
+      "name": "nominal_all",
+      "rms_delta_db": -0.0213,
+      "h2_delta_db": 0.132,
+      "h3_delta_db": 0.0063,
+      "thd_delta_percent": -0.0159,
+      "uad_h2_dbc": -48.58,
+      "ee_h2_dbc": -48.45,
+      "uad_h3_dbc": -51.85,
+      "ee_h3_dbc": -51.84,
+      "uad_thd_percent": 0.4727,
+      "ee_thd_percent": 0.4568
+    },
+    {
+      "name": "hot_r4",
+      "rms_delta_db": -0.0032,
+      "h2_delta_db": -1.0466,
+      "h3_delta_db": 2.2248,
+      "thd_delta_percent": -0.037,
+      "uad_h2_dbc": -49.67,
+      "ee_h2_dbc": -50.72,
+      "uad_h3_dbc": -70.9,
+      "ee_h3_dbc": -68.68,
+      "uad_thd_percent": 0.3307,
+      "ee_thd_percent": 0.2937
+    },
+    {
+      "name": "hot_r8",
+      "rms_delta_db": -0.0037,
+      "h2_delta_db": -0.8242,
+      "h3_delta_db": 1.9441,
+      "thd_delta_percent": -0.0292,
+      "uad_h2_dbc": -49.9,
+      "ee_h2_dbc": -50.72,
+      "uad_h3_dbc": -69.44,
+      "ee_h3_dbc": -67.5,
+      "uad_thd_percent": 0.3237,
+      "ee_thd_percent": 0.2945
+    },
+    {
+      "name": "hot_r12",
+      "rms_delta_db": -0.0038,
+      "h2_delta_db": -0.5484,
+      "h3_delta_db": 1.7901,
+      "thd_delta_percent": -0.0195,
+      "uad_h2_dbc": -50.17,
+      "ee_h2_dbc": -50.72,
+      "uad_h3_dbc": -68.8,
+      "ee_h3_dbc": -67.01,
+      "uad_thd_percent": 0.3145,
+      "ee_thd_percent": 0.295
+    },
+    {
+      "name": "hot_r20",
+      "rms_delta_db": -0.004,
+      "h2_delta_db": -0.1488,
+      "h3_delta_db": 2.0487,
+      "thd_delta_percent": -0.0056,
+      "uad_h2_dbc": -50.57,
+      "ee_h2_dbc": -50.72,
+      "uad_h3_dbc": -68.51,
+      "ee_h3_dbc": -66.47,
+      "uad_thd_percent": 0.3011,
+      "ee_thd_percent": 0.2955
+    },
+    {
+      "name": "hot_all",
+      "rms_delta_db": -0.0212,
+      "h2_delta_db": -0.815,
+      "h3_delta_db": 1.5819,
+      "thd_delta_percent": -0.0373,
+      "uad_h2_dbc": -45.12,
+      "ee_h2_dbc": -45.94,
+      "uad_h3_dbc": -51.99,
+      "ee_h3_dbc": -50.41,
+      "uad_thd_percent": 0.6257,
+      "ee_thd_percent": 0.5884
+    }
+  ],
+  "listening_gate": "Open: level-matched blind listening in UAD and ii76 within a DAW"
+}
