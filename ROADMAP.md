@@ -275,11 +275,18 @@ quality/uad-1176/ 아래 결과 문서와 LEVEL-MATCHED-FINAL-COMPARISON.json
    대칭 4탭 Lagrange 지연(+1.5샘플)으로 보정해 총 48샘플로 보고 — dry 정수 지연과
    샘플 단위 정렬, Mix=0 비트 단위 바이패스 유지. run-all 11/11 통과, 보고=실측
    지연 48==48 확인, alias 개선 +32~34 dB(구동 조건), pluginval strictness 10
-   SUCCESS, auval SUCCEEDED. VST3 SHA256 6fe9f75e…74dd8. 남은 것: ADAA
-   하이브리드 검토, Live 로드/청취 게이트. Live 디바이스 삽입은
+   SUCCESS, auval SUCCEEDED. VST3 SHA256 6fe9f75e…74dd8. Live 디바이스 삽입은
    2026-10-10에 확인 (AbletonMCP 소켓으로 VST3 EE-1176 mkii 로드 +
    파라미터 14개 확인, quality/uad-1176/DAW-HOST-RESULTS.md)
    — 청취만 남음.
+   **ADAA 하이브리드 검토 완료 (2026-10-10) — 기각.** 4x 경로의 잔여 alias는
+   최악 -68.6 dBc(+20 dB 입력)인데, 이 플로어는 셰이퍼 aliasing이 아니라
+   wet 전용 Lagrange 소수 지연 보간기 아티팩트+분석 창 한계다. ADAA는
+   셰이퍼 도메인만 개선하므로 ~-90 dBc 근처의 셰이퍼 잔여분을 더 낮춰도
+   합성 플로어는 불변 — 실익 없음. 부수 발견: 4x는 Lagrange 고역 롤오프로
+   7 kHz에서 THD를 ~1% 낮추는 음색 편향이 있고, alias 테스트의
+   음색 보존 게이트는 현재 2x만 검사한다(4x 미검사 — 실제 음악 신호에서는
+   무시 가능한 수준, 필요시 Thiran allpass로 교체).
    등급별 CPU 벤치마크 완료 (2026-10-09, dsp-tests/fet1176_cpu_bench.cpp,
    48 kHz 스테레오 512샘플 블록 20초 렌더×3회 최소값): 1x 211.5x,
    2x 79.5x, 4x 43.9x realtime — 상대 비용 2x=1x의 2.66배, 4x=4.82배로
