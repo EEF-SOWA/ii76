@@ -13,7 +13,7 @@ INCLUDE_DIR="../plugin/Ee1176"
 # eon_dsp 공용 DSP 코어(third_party) — FET1176Processor.hpp가 Dsp/*.h를 include한다.
 # Dsp/Stages.h가 std::numbers를 쓰므로 C++20이 필요하다.
 EON_DSP_DIR="../third_party/eon_dsp"
-TESTS=(fet1176_timing_test fet1176_thd_test fet1176_mix_test fet1176_paramjump_test fet1176_alias_test fet1176_color_test fet1176_revision_test fet1176_program_release_test fet1176_color_box_test fet1176_even_harmonic_test fet1176_quality_boundary_test fet1176_allbuttons_50hz_test)
+TESTS=(fet1176_timing_test fet1176_thd_test fet1176_mix_test fet1176_paramjump_test fet1176_alias_test fet1176_color_test fet1176_revision_test fet1176_program_release_test fet1176_color_box_test fet1176_even_harmonic_test fet1176_quality_boundary_test fet1176_allbuttons_50hz_test fet_circuit_engine_test)
 
 failed=0
 
