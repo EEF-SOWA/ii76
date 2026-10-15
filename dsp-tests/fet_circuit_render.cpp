@@ -103,6 +103,12 @@ int main (int argc, char** argv)
     const float outNorm = std::atof (argv[4]);
     const float atkNorm = std::atof (argv[5]);
     const float relNorm = std::atof (argv[6]);
+    // optional arg8/arg9: raw internal inputDb/outputDb overrides for calibration
+    const float rawInDb  = argc > 8 ? std::atof (argv[8]) : 9999.0f;
+    const float rawOutDb = argc > 9 ? std::atof (argv[9]) : 9999.0f;
+    // optional arg10/arg11: ironAmount / linearisation probes
+    const float rawIron = argc > 10 ? std::atof (argv[10]) : -1.0f;
+    const float rawLin  = argc > 11 ? std::atof (argv[11]) : -1.0f;
     const float ratNorm = std::atof (argv[7]);
 
     eon1176::FetCircuitEngine e;
@@ -111,8 +117,8 @@ int main (int argc, char** argv)
     eon1176::FetCircuitEngine::Parameters p;
     // faceplate: normalized 0..1 over the -55..0 attenuator dial
     auto faceplate = [] (float n) { return -55.0f + 55.0f * n; };
-    p.inputDb  = eon1176::FetCircuitEngine::PanelCal::mapInput  (faceplate (inNorm));
-    p.outputDb = eon1176::FetCircuitEngine::PanelCal::mapOutput (faceplate (outNorm));
+    p.inputDb  = rawInDb  < 9000.0f ? rawInDb  : eon1176::FetCircuitEngine::PanelCal::mapInput  (faceplate (inNorm));
+    p.outputDb = rawOutDb < 9000.0f ? rawOutDb : eon1176::FetCircuitEngine::PanelCal::mapOutput (faceplate (outNorm));
     // attack/release: normalized over panel dial 1..7 (7 fastest)
     const float atkDial = 1.0f + 6.0f * atkNorm;
     const float relDial = 1.0f + 6.0f * relNorm;
@@ -121,6 +127,8 @@ int main (int argc, char** argv)
     const int ri = (int) std::lround (ratNorm * 4.0f);
     if (ri >= 4) p.allButtons = true;
     else p.ratio = (eon1176::FetCircuitEngine::Ratio) ri;
+    if (rawIron >= 0.0f) p.ironAmount = rawIron;
+    if (rawLin  >= 0.0f) p.linearisation = rawLin;
     e.setParameters (p);
 
     std::fprintf (stderr, "faceplate in=%.1f out=%.1f -> internal %.2f/%.2f dB, atk %.1fus rel %.0fms ratio %d\n",

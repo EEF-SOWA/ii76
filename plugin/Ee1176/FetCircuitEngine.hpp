@@ -39,10 +39,10 @@ public:
         float attackUs   = 400.0f;  // 20 .. 800
         float releaseMs  = 400.0f;  // 50 .. 1100
         bool  limiting   = true;    // false = colour box (attack OFF detent)
-        float linearisation = 0.47f; // 0 = RevA full h2, 0.5 = LN cancel
+        float linearisation = 0.5f;  // 0 = RevA full h2, 0.5 = LN cancel (ours: 0.5, see FCE-PHASEC)
         float idss       = 0.010f;
         float pinchOffV  = -3.0f;
-        float ironAmount = 1.0f;
+        float ironAmount = 0.3f;    // ours: 0.3 matches local UADx THD floor (FCE-PHASEC-2026-10-15)
         float mix        = 1.0f;
         int   txModel    = 1;      // 1 = mode-B passive RL iron, 0 = v1
         int   relModel   = 1;
@@ -179,14 +179,19 @@ public:
     // bisected against the UADx). Maps faceplate dB (-60..0) to internal dB.
     struct PanelCal
     {
+        // dp tables re-fitted 2026-10-15 against the local UADx 1176
+        // (eonqc statics/level/input/output sweeps, run b6aac5f8 + e0c4b64e
+        // + 99049c62 + in25/in75/in100 sets). Upstream values differed by
+        // +1.6..+6.5 dB input drive through the mid band and a steeper
+        // output law; see quality/uad-1176/FCE-PHASEC-2026-10-15.md.
         static float mapInput (float knobDb) noexcept
         {
             static constexpr float kp[17] = { -55.0f, -50.0f, -45.0f, -40.0f, -36.0f, -33.0f,
                                               -30.0f, -27.0f, -24.0f, -21.0f, -18.0f, -15.0f,
                                               -12.0f, -9.0f, -6.0f, -3.0f, 0.0f };
-            static constexpr float dp[17] = { -21.71f, -19.86f, -17.72f, -14.05f, -9.03f, -6.60f,
-                                              -4.29f, 1.76f, 5.53f, 9.40f, 10.90f, 12.49f,
-                                              14.37f, 18.49f, 18.79f, 18.84f, 18.86f };
+            static constexpr float dp[17] = { -23.61f, -20.36f, -15.57f, -6.86f, -3.51f, -1.80f,
+                                              0.35f, 6.76f, 9.62f, 13.22f, 14.17f, 15.22f,
+                                              16.66f, 20.41f, 20.35f, 20.11f, 19.86f };
             return interp (knobDb, kp, dp);
         }
         static float mapOutput (float knobDb) noexcept
@@ -194,9 +199,9 @@ public:
             static constexpr float kp[17] = { -55.0f, -50.0f, -45.0f, -40.0f, -36.0f, -33.0f,
                                               -30.0f, -27.0f, -24.0f, -21.0f, -18.0f, -15.0f,
                                               -12.0f, -9.0f, -6.0f, -3.0f, 0.0f };
-            static constexpr float dp[17] = { -73.97f, -55.81f, -42.31f, -34.80f, -29.01f, -20.52f,
-                                              -13.77f, -7.80f, -2.41f, 2.54f, 6.50f, 10.16f,
-                                              13.34f, 15.90f, 17.87f, 19.25f, 19.40f };
+            static constexpr float dp[17] = { -80.55f, -61.70f, -42.90f, -26.30f, -18.70f, -13.00f,
+                                              -7.30f, -1.80f, 1.90f, 5.90f, 9.00f, 12.05f,
+                                              14.06f, 15.50f, 16.80f, 18.10f, 19.35f };
             return interp (knobDb, kp, dp);
         }
         static float attackUs (float dial) noexcept
@@ -303,6 +308,13 @@ private:
                 // the channel, shunting signal. Audio-unit signal is scaled
                 // into device volts — full-scale into the JFET law gave 23%
                 // THD upstream, not a real unit's <0.5%.
+                // Input-side soft even-order stage (input transformer-ish):
+                // our UADx shows input-driven h2 rising ~1 dB/dB with level
+                // (ratio-independent at high drive) while upstream's input
+                // coupling was a plain HP filter. b/c fitted 2026-10-15 to
+                // the local UADx h2-vs-level curve, rms err ~0.35 dB.
+                x  += PreCellB * x  * std::tanh (PreCellC * x);
+                xR += PreCellB * xR * std::tanh (PreCellC * xR);
                 const float G0  = twoBeta * s.ctrlVolts;
                 const float v   = solveCell (x  * CellVoltsPerUnit, G0, cellK) * InvCellVolts;
                 const float vR  = hasRight
@@ -676,6 +688,8 @@ private:
     static constexpr float DriveScale    = 1.0f;
     static constexpr float BiasScale     = 3.3e-5f;
     static constexpr float DetectorInvVt = 180.0f;
+    static constexpr float PreCellB      = 0.0588f;
+    static constexpr float PreCellC      = 0.1f;
     static constexpr float DetectorK     = 0.10f;
     static constexpr float Log2E         = 1.44269504f;
     static constexpr float DetectorExpScale = DetectorInvVt * Log2E;

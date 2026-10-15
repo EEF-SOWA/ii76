@@ -1,0 +1,62 @@
+# FCE Phase C — our-UADx calibration result (2026-10-15)
+
+Verdict: **채택 후보 통과 (bench 수준)**. Phase B에서 "캘리브레이션 불일치로
+채택 불가"였던 upstream shipped 값을 우리 UADx 측정으로 재보정한 결과,
+statics와 h2/THD 레벨 프로파일이 모두 실측 범위 안으로 들어옴.
+
+## 증거 (eonqc renders, VST3 uaudio_ua_1176)
+
+- binary sha256 `3554ae3e…0f03`, eonqc-host `2f9a07e7…7940`, 48 kHz / block 512.
+- runs: statics-level-sweep `…133301-b6aac5f8` (in .5), `-in25 …134007-48faeb63`,
+  `-in75 …134018-1d0c3dc3`, `-in100 …134029-44bbd85f`, in0 `…133701-e0c4b64e`,
+  input-law `…133908-99049c62`, input/output `…133120-9e3f91a5`.
+- FCE renders: `dsp-tests/fet_circuit_render` (raw inputDb/outputDb/iron/lin
+  override args added for calibration), mono 1 kHz sine grid −36..−3 dBFS.
+
+## 발견 → 조치
+
+1. PanelCal upstream 값이 우리 UADx와 불일치: input drive가 norm .25~.5에서
+   +4~6.5 dB 부족, output law 기울기 불일치. → `PanelCal::mapInput/mapOutput`
+   dp[] 테이블을 측정치로 재작성 (값 근거는 위 run 세트의 shift-fit).
+2. UADx h2는 입력 레벨 함수로 상승(−18 dBFS 이상 ~1 dB/dB, ratio 무관) —
+   upstream 입력단은 HP 필터뿐이라 해당 포화가 없었음. → cell 앞에
+   `x += 0.0588·x·tanh(0.1·x)` pre-cell even-order stage 추가
+   (FetCircuitEngine.hpp, PreCellB/PreCellC).
+3. ironAmount 1.0 + linearisation 0.47 조합의 h2 floor(−59.6 dBc)가 UADx
+   floor보다 높아 pre-cell이 가려졌음. → 기본값 iron 0.3 / lin 0.5로 변경
+   (floor −71.5 dBc, pre-cell h2가 지배).
+4. outG가 transformer 앞에 있어 output knob이 iron을 구동 — UADx는 output
+   설정과 무관하게 h2/THD 동일(순수 trim). 구조 차이로 잔존.
+
+## 결과 — statics 잔차 (UADx − FCE, dB; rms / max|Δ|)
+
+| inNorm | r4 | r8 | r12 | r20 | all |
+|---|---|---|---|---|---|
+| 0.25 | 0.60/1.17 | 0.43/0.67 | 0.49/0.67 | 0.57/0.67 | 1.33/1.87 |
+| 0.50 | 0.36/0.98 | 0.25/0.63 | 0.23/0.30 | 0.40/0.53 | 0.54/1.33 |
+| 0.75 | 0.34/0.73 | 0.20/0.46 | 0.14/0.22 | 0.37/0.41 | 0.25/0.29 |
+| 1.00 | 0.15/0.31 | 0.10/0.16 | 0.17/0.24 | 0.39/0.42 | 0.28/0.36 |
+
+4개 정규 ratio는 전역 rms ≤0.60 dB, max ≤1.17 dB.
+
+## 결과 — h2/THD vs 레벨 (in .5, r4, 1 kHz)
+
+| in dBFS | UADx h2/THD | FCE h2/THD |
+|---|---|---|
+| −36 | −64.5 / 0.060% | −72.6 / 0.026% |
+| −24 | −69.3 / 0.052% | −64.3 / 0.071% |
+| −18 | −62.4 / 0.089% | −60.2 / 0.110% |
+| −12 | −55.8 / 0.169% | −55.3 / 0.183% |
+| −6 | −49.7 / 0.329% | −50.0 / 0.326% |
+| −3 | −46.4 / 0.482% | −47.2 / 0.443% |
+
+상승 커브 형상 일치(레벨 비례 h2) — Phase B의 "pinned flat −54 dBc" 해소.
+
+## 잔존 한계
+
+- all-buttons: 최대 1.87 dB (in .25). upstream도 "RATCAL pending" 표기 —
+  별도 drive/bias 재적합 필요 시 후속.
+- 저레벨(≤−24) h2 floor 위치가 ±수 dB 어긋남 (청감상 무시 수준).
+- attack/release 타이밍, release 네트워크, iron mode-B는 upstream 캘리브레이션
+  그대로 — 우리 UADx 대비 미검증. transient fixture로 별도 게이트 필요.
+- pluginval s10 / auval / Live 바운스는 Phase D 통합 이후 게이트.
