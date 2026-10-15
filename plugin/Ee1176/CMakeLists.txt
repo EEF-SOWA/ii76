@@ -29,6 +29,14 @@ include(${IPLUG2_DIR}/iPlug2.cmake)
 
 find_package(iPlug2 REQUIRED)
 
+# Phase D opt-in: ship FetCircuitEngine (fetcomp-dsp port, recalibrated to
+# the local UADx — FCE-PHASEC-2026-10-15.md) instead of FET1176Processor.
+# OFF keeps the proven engine; ON swaps DSP only, params/UI unchanged.
+option(EE1176_ENABLE_CIRCUIT_ENGINE "Use FetCircuitEngine as the DSP core" OFF)
+if(EE1176_ENABLE_CIRCUIT_ENGINE)
+  add_compile_definitions(EE1176_ENABLE_CIRCUIT_ENGINE=1)
+endif()
+
 # eon_dsp — 프레임워크 비의존 공용 DSP 코어(헤더 온리). third_party/eon_dsp/REVISION
 # 에 고정된 리비전을 사용하며, #include "Dsp/Adaa.h" 형태로 접근한다.
 add_library(eon_dsp INTERFACE)

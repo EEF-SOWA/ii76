@@ -3,6 +3,9 @@
 #include "IPlug_include_in_plug_hdr.h"
 #include "ISender.h"
 #include "FET1176Processor.hpp"
+#if EE1176_ENABLE_CIRCUIT_ENGINE
+#include "FetCircuitEngine.hpp"
+#endif
 
 const int kNumPresets = 8;
 
@@ -65,6 +68,12 @@ public:
 
 private:
   FET1176Processor mCompressor;
+#if EE1176_ENABLE_CIRCUIT_ENGINE
+  eon1176::FetCircuitEngine mCircuitEngine;
+  eon1176::FetCircuitEngine::Parameters mCircuitParams;
+  // FCE runs float; iPlug2 sample is double — pre-allocated conversion IO.
+  std::vector<float> mCircuitIO[2];
+#endif
   ISender<2> mMeterSender;
 #endif
 };

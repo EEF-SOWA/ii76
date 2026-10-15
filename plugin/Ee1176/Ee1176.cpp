@@ -1464,6 +1464,12 @@ void Ee1176::OnReset()
   // ProcessBlock()과 겹치지 않는 시점에 sample rate/블록 크기를 반영한다.
   mCompressor.prepare(GetSampleRate(), GetBlockSize());
 
+#if EE1176_ENABLE_CIRCUIT_ENGINE
+  mCircuitEngine.prepare(GetSampleRate(), GetBlockSize(), 2);
+  mCircuitIO[0].assign(GetBlockSize(), 0.0f);
+  mCircuitIO[1].assign(GetBlockSize(), 0.0f);
+#endif
+
   // 새츄레이션 등급이 지연을 만든다(2x = half-band FIR 왕복 35 샘플). 실제 값은
   // 코어가 계산해 주므로 그대로 호스트에 보고한다 — PDC가 이 값에 맞춰진다.
   // dsp-tests/fet1176_mix_test.cpp의 임펄스 그룹 지연 검사로 보고값과 실측이
@@ -1473,6 +1479,49 @@ void Ee1176::OnReset()
 
 void Ee1176::OnParamChange(int paramIdx)
 {
+#if EE1176_ENABLE_CIRCUIT_ENGINE
+  // Circuit-engine path (Phase D flag): same host params mapped onto
+  // FetCircuitEngine::Parameters. Headroom/SidechainTilt/Revision have no
+  // circuit counterpart on this path (RevA -> linearisation 0 approx).
+  switch (paramIdx)
+  {
+    case kParamInput:
+      mCircuitParams.inputDb = static_cast<float>(GetParam(kParamInput)->Value());
+      break;
+    case kParamOutput:
+      mCircuitParams.outputDb = static_cast<float>(GetParam(kParamOutput)->Value());
+      break;
+    case kParamAttack:
+      mCircuitParams.attackUs = static_cast<float>(NormToAttackSec(GetParam(kParamAttack)->Value()) * 1.0e6);
+      break;
+    case kParamRelease:
+      mCircuitParams.releaseMs = static_cast<float>(NormToReleaseSec(GetParam(kParamRelease)->Value()) * 1.0e3);
+      break;
+    case kParamRatio:
+      mCircuitParams.ratio = static_cast<eon1176::FetCircuitEngine::Ratio>(GetParam(kParamRatio)->Int());
+      break;
+    case kParamMix:
+      mCircuitParams.mix = static_cast<float>(GetParam(kParamMix)->Value() / 100.0);
+      break;
+    case kParamAllButtonsIn:
+      mCircuitParams.allButtons = GetParam(kParamAllButtonsIn)->Bool();
+      break;
+    case kParamOversampling:
+      mCircuitEngine.setOversamplingLog2(GetParam(kParamOversampling)->Int());
+      SetLatency(mCircuitEngine.getLatencySamples());
+      break;
+    case kParamRevision:
+      mCircuitParams.linearisation = (GetParam(kParamRevision)->Int() == 0) ? 0.5f : 0.0f;
+      break;
+    case kParamColorBox:
+      mCircuitParams.limiting = ! GetParam(kParamColorBox)->Bool();
+      break;
+    default:
+      break;
+  }
+  mCircuitEngine.setParameters(mCircuitParams);
+  return;
+#endif
   // 모두 메시지 스레드에서만 호출됨: atomic store로 오디오 스레드에 값 전달
   switch (paramIdx)
   {
@@ -1559,7 +1608,27 @@ void Ee1176::ProcessBlock(sample** inputs, sample** outputs, int nFrames)
   }
 
   // DSP 코어에 위임: 오디오 스레드 내 할당/락 없이 FET 게인 리덕션 적용
+#if EE1176_ENABLE_CIRCUIT_ENGINE
+  // FCE는 float 코어 — preparedBlock까지 확보된 스크래치로 double<->float 변환.
+  // nFrames > GetBlockSize()인 호스트는 없다고 가정한다(iPlug2 계약상 블록 상한).
+  const int useN = std::min(nFrames, (int) mCircuitIO[0].size());
+  const int nCh = numOutputs > 1 ? 2 : 1;
+  for (int c = 0; c < nCh; ++c)
+    for (int s = 0; s < useN; ++s)
+      mCircuitIO[c][s] = static_cast<float>(outputs[c][s]);
+  float* chans[2] = { mCircuitIO[0].data(), mCircuitIO[1].data() };
+  mCircuitEngine.process(chans, nCh, useN);
+  for (int c = 0; c < numOutputs; ++c)
+  {
+    const float* src = mCircuitIO[std::min(c, nCh - 1)].data();
+    for (int s = 0; s < useN; ++s)
+      outputs[c][s] = static_cast<sample>(src[s]);
+    for (int s = useN; s < nFrames; ++s)
+      outputs[c][s] = 0.0;
+  }
+#else
   mCompressor.process(outputs, static_cast<size_t>(numOutputs), static_cast<size_t>(nFrames));
+#endif
 
   // GR and post-effect RMS feed the hardware-style GR/+8/+4 meter modes.
   // The scan is bounded by the host block and performs no allocation or locking.
@@ -1572,7 +1641,13 @@ void Ee1176::ProcessBlock(sample** inputs, sample** outputs, int nFrames)
       sumSquares += value * value;
     }
   const float outputRmsDb = static_cast<float>(10.0 * std::log10(std::max(sumSquares / sampleCount, 1.0e-12)));
-  ISenderData<2> meterData(kCtrlTagGRMeter, {mCompressor.getGainReductionDb(), outputRmsDb});
+  ISenderData<2> meterData(kCtrlTagGRMeter, {
+#if EE1176_ENABLE_CIRCUIT_ENGINE
+    mCircuitEngine.getGainReductionDb(),
+#else
+    mCompressor.getGainReductionDb(),
+#endif
+    outputRmsDb});
   mMeterSender.PushData(meterData);
 }
 #endif

@@ -96,6 +96,10 @@ public:
 
     int getOversamplingLog2() const noexcept { return osFactorLog2; }
 
+    // Roundtrip oversampler latency in base-rate samples (host PDC).
+    double getLatencySamples() const noexcept
+    { return oversamplers[osFactorLog2].latencySamples(); }
+
     void reset()
     {
         for (auto& s : state)
