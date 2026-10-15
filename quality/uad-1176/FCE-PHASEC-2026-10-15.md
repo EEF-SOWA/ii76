@@ -70,10 +70,18 @@ all-mode 잔차 원인 분해 결과, drive/bias 스케일 문제가 아니라
 남은 형상: in .25 서브스레숄드에 −0.18 dB 고정 잔차(공통 체인의 ~1 dB
 스테이징 잔차가 allGainDb로 상쇄된 뒤의 나머지), 그 외 ±0.1~0.3 dB 산포.
 
+all-buttons release 재적합 (all_a5r5 level_step, 0.95–1.45 s 구간 GR(t)
+형상 rms): 기존 네트워크는 >1 s 크립(rms 12.7 dB)이었고, releaseSec 스케일은
+relR 하한(270k)에 막혀 도달 불가. release+reservoir tau 직접 스케일
+allRelScale 도입 — k=0.07 채택으로 ~150 ms 착지 형상 재현(rms 1.02,
+잔차는 allGainDb +2.0 기인 플래토 −1.1 dB, 타이밍은 일치). relNorm .5
+단일 시나리오 근거 — 다른 relNorm/all-mode 조합은 미검증.
+
 ## 잔존 한계
 
 - 저레벨(≤−24) h2 floor 위치가 ±수 dB 어긋남 (청감상 무시 수준).
-- all-buttons release는 UADx가 명백히 더 빠름 (release 네트워크 상수 영역).
+- all-buttons release는 allRelScale 0.07로 ~150 ms 착지 형상 재현(위),
+  플래토 오프셋 ~1.1 dB 잔존. relNorm .5 외 포인트 미검증.
 - attack/release 타이밍, release 네트워크, iron mode-B는 upstream 캘리브레이션
   그대로 — 우리 UADx 대비 미검증. transient fixture로 별도 게이트 필요.
 - pluginval s10 / auval / Live 바운스는 Phase D 통합 이후 게이트.

@@ -132,6 +132,7 @@ int main (int argc, char** argv)
     if (argc > 12) p.allDriveMul = std::atof (argv[12]);
     if (argc > 13) p.allBiasMul  = std::atof (argv[13]);
     if (argc > 14) p.allGainDb   = std::atof (argv[14]);
+    if (argc > 15) p.allRelScale = std::atof (argv[15]);
     e.setParameters (p);
 
     std::fprintf (stderr, "faceplate in=%.1f out=%.1f -> internal %.2f/%.2f dB, atk %.1fus rel %.0fms ratio %d\n",

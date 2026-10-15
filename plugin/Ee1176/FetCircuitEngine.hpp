@@ -54,6 +54,11 @@ public:
         // all input norms) — ratio-network gain, not GR. 2.0 dB minimises the
         // all-mode level grid: rms 0.15 dB, max cell 0.36 dB (2026-10-15).
         float allGainDb   = 2.0f;
+        // All ratio resistors in parallel also shrink the release network:
+        // UADx all-mode release lands in ~150 ms where the normal path creeps
+        // >1 s. Scales the release+reservoir taus (Phase C follow-up fit on
+        // the all_a5r5 level_step fixture — single norm .5 datapoint).
+        float allRelScale = 0.07f;
     };
 
     void prepare (double newSampleRate, int blockSize, int numChannels = 2)
@@ -637,6 +642,7 @@ private:
         const double attackSec = (atkFrac <= 0.5)
             ? 20.0e-6 * std::pow (atkMid / 20.0e-6, atkFrac / 0.5)
             : atkMid * std::pow (800.0e-6 / atkMid, (atkFrac - 0.5) / 0.5);
+        const double relScale = params.allButtons ? (double) params.allRelScale : 1.0;
         const double releaseSec = (double) params.releaseMs * 1.0e-3;
 
         attackStep  = (float) (EnvSlewSpan / std::max (1.0, attackSec * osRate));
@@ -659,19 +665,19 @@ private:
             const double cTot = 0.22e-6;
             if (relNet)
             {
-                releaseCoef = timeToCoefficient (relR * cTot / (1.0 + (double) RelCapRatio));
-                relCoupleA  = timeToCoefficient (RelCoupleTauMs * 1.0e-3);
-                relChargeB  = timeToCoefficient (RelCoupleTauMs * 1.0e-3 * RelCapRatio);
+                releaseCoef = timeToCoefficient (relR * cTot * relScale / (1.0 + (double) RelCapRatio));
+                relCoupleA  = timeToCoefficient (RelCoupleTauMs * 1.0e-3 * relScale);
+                relChargeB  = timeToCoefficient (RelCoupleTauMs * 1.0e-3 * RelCapRatio * relScale);
                 biasFracEff = BiasChargeFrac;
             }
             else
             {
-                releaseCoef = timeToCoefficient (relR * cTot);
+                releaseCoef = timeToCoefficient (relR * cTot * relScale);
                 relCoupleA  = 0.0f;
                 relChargeB  = 0.0f;
                 biasFracEff = 0.0f;
             }
-            biasDrainCoef = timeToCoefficient ((double) BiasTauSec);
+            biasDrainCoef = timeToCoefficient ((double) BiasTauSec * relScale);
         }
 
         // Ratio bank (Rev D drawing values) × solved pole-B trims.
