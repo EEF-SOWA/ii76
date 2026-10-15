@@ -52,11 +52,28 @@ statics와 h2/THD 레벨 프로파일이 모두 실측 범위 안으로 들어�
 
 상승 커브 형상 일치(레벨 비례 h2) — Phase B의 "pinned flat −54 dBc" 해소.
 
+## 보충 — all-buttons 재적합 (2026-10-15 후반)
+
+all-mode 잔차 원인 분해 결과, drive/bias 스케일 문제가 아니라
+**선형 게인 스테이징**이었다: UADx all은 니 아래에서 r20 대비 +1.2 dB
+(in .25~.5 서브스레숄드 측정), FCE는 all이 r20 스테이징을 공유해 상대적으로
+저열. 여기에 in .25에서 FCE 공통 체인 자체가 ~1 dB 낮은 잔차가 겹쳐
+표면상 −2.18 dB 플로어로 나타났다 (dm/bm 전 구간 불변으로 확인).
+
+추가 파라미터 allGainDb(allButtons 시 outputDb에 가산) 도입 후
+3차원 그리드 피트 (dm/bm/g, 32셀 = 4 inNorm × 8 레벨):
+
+- 채택값: allGainDb +2.0 dB, allDriveMul 1.10, allBiasMul 0.90
+- 결과: 전체 rms 0.154 dB, mean −0.007, max |Δ| 0.36 dB
+  (적합 전 rms 0.91 / 플로어 −2.18)
+
+남은 형상: in .25 서브스레숄드에 −0.18 dB 고정 잔차(공통 체인의 ~1 dB
+스테이징 잔차가 allGainDb로 상쇄된 뒤의 나머지), 그 외 ±0.1~0.3 dB 산포.
+
 ## 잔존 한계
 
-- all-buttons: 최대 1.87 dB (in .25). upstream도 "RATCAL pending" 표기 —
-  별도 drive/bias 재적합 필요 시 후속.
 - 저레벨(≤−24) h2 floor 위치가 ±수 dB 어긋남 (청감상 무시 수준).
+- all-buttons release는 UADx가 명백히 더 빠름 (release 네트워크 상수 영역).
 - attack/release 타이밍, release 네트워크, iron mode-B는 upstream 캘리브레이션
   그대로 — 우리 UADx 대비 미검증. transient fixture로 별도 게이트 필요.
 - pluginval s10 / auval / Live 바운스는 Phase D 통합 이후 게이트.

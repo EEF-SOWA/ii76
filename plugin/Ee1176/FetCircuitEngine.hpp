@@ -46,6 +46,14 @@ public:
         float mix        = 1.0f;
         int   txModel    = 1;      // 1 = mode-B passive RL iron, 0 = v1
         int   relModel   = 1;
+        // all-buttons fit multipliers — upstream's own pole-B[4] fit was left
+        // "RATCAL pending"; we refit against the local UADx (Phase C).
+        float allDriveMul = 1.10f;
+        float allBiasMul  = 0.90f;
+        // UADx all-buttons sits hotter than r20 below the knee (statics grid,
+        // all input norms) — ratio-network gain, not GR. 2.0 dB minimises the
+        // all-mode level grid: rms 0.15 dB, max cell 0.36 dB (2026-10-15).
+        float allGainDb   = 2.0f;
     };
 
     void prepare (double newSampleRate, int blockSize, int numChannels = 2)
@@ -138,7 +146,7 @@ public:
         params.ironAmount    = std::clamp (params.ironAmount, 0.0f, 1.0f);
 
         const float inG  = dbToGain (params.inputDb);
-        const float outG = dbToGain (params.outputDb);
+        const float outG = dbToGain (params.outputDb + (params.allButtons ? params.allGainDb : 0.0f));
 
         // Ramp knob moves, but SNAP the first set after prepare — a preset
         // load gliding over 20 ms made every attack read 1161 us upstream.
@@ -683,8 +691,10 @@ private:
         }
         {
             const int sel = params.allButtons ? 4 : (int) params.ratio;
-            ratioDrive = fit.drive * DriveScale * poleBDrive[sel];
-            ratioBiasV = fit.biasR * BiasScale  * poleBBias[sel];
+            const float dm = params.allButtons ? params.allDriveMul : 1.0f;
+            const float bm = params.allButtons ? params.allBiasMul : 1.0f;
+            ratioDrive = fit.drive * DriveScale * poleBDrive[sel] * dm;
+            ratioBiasV = fit.biasR * BiasScale  * poleBBias[sel] * bm;
         }
         envBias = QBiasFrac * (ratioBiasV / std::max (1.0e-6f, ratioDrive));
     }
