@@ -60,3 +60,17 @@ statics와 h2/THD 레벨 프로파일이 모두 실측 범위 안으로 들어�
 - attack/release 타이밍, release 네트워크, iron mode-B는 upstream 캘리브레이션
   그대로 — 우리 UADx 대비 미검증. transient fixture로 별도 게이트 필요.
 - pluginval s10 / auval / Live 바운스는 Phase D 통합 이후 게이트.
+
+## 보충 — 다이내믹스 (level_step fixture, 2026-10-15)
+
+새 신호 `level_step`(soundcraft eonqc/signals.py)으로 −30→−6 dBFS 스텝에서
+GR(t) 포락선을 비교 (runs …135052-4015ebe4, …135205-1033c5aa).
+
+- attack: UADx 노브가 norm .75까지 느린 구간에 머물다 급격히 빨라지는
+  테이퍼 — `attackUsNorm(n) = attackUs(1+6·n^5)` 워프 추가로
+  atk90 오차 ~0.6–1.2 ms 이내로 일치.
+- release tau: norm 0~.5에서 UADx ~165ms / FCE ~160ms 일치,
+  norm .75~1.0에서 UADx 72–84 vs FCE 71–134ms — 빠른 끝에서 FCE가
+  약간 느림 (release 네트워크 상수 영역, 후속 조정 후보).
+- all-buttons release는 UADx가 명백히 더 빠름 — all-mode drive/bias와
+  함께 후속 재적합 항목.

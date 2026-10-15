@@ -208,6 +208,11 @@ public:
         { return 800.0f * std::pow (20.0f / 800.0f, (dial - 1.0f) / 6.0f); }
         static float releaseMs (float dial) noexcept
         { return 1100.0f * std::pow (50.0f / 1100.0f, (dial - 1.0f) / 6.0f); }
+        // our UADx attack knob stays in the slow half of the taper until
+        // ~norm .75 then snaps fast — warp the normalized host value before
+        // the dial law (measured 2026-10-15, level_step GR envelopes).
+        static float attackUsNorm (float n) noexcept
+        { return attackUs (1.0f + 6.0f * std::pow (n, 5.0f)); }
 
     private:
         static float interp (float k, const float (&kp)[17], const float (&dp)[17]) noexcept

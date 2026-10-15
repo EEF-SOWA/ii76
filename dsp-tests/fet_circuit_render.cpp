@@ -119,10 +119,9 @@ int main (int argc, char** argv)
     auto faceplate = [] (float n) { return -55.0f + 55.0f * n; };
     p.inputDb  = rawInDb  < 9000.0f ? rawInDb  : eon1176::FetCircuitEngine::PanelCal::mapInput  (faceplate (inNorm));
     p.outputDb = rawOutDb < 9000.0f ? rawOutDb : eon1176::FetCircuitEngine::PanelCal::mapOutput (faceplate (outNorm));
-    // attack/release: normalized over panel dial 1..7 (7 fastest)
-    const float atkDial = 1.0f + 6.0f * atkNorm;
+    // attack: normalized through the measured warp (see PanelCal::attackUsNorm)
     const float relDial = 1.0f + 6.0f * relNorm;
-    p.attackUs  = eon1176::FetCircuitEngine::PanelCal::attackUs  (atkDial);
+    p.attackUs  = eon1176::FetCircuitEngine::PanelCal::attackUsNorm (atkNorm);
     p.releaseMs = eon1176::FetCircuitEngine::PanelCal::releaseMs (relDial);
     const int ri = (int) std::lround (ratNorm * 4.0f);
     if (ri >= 4) p.allButtons = true;

@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "plugin": "uadx-1176-timing-step",
+  "format": "VST3",
+  "bundle": "/Library/Audio/Plug-Ins/VST3/uaudio_ua_1176.vst3",
+  "binary": "/Library/Audio/Plug-Ins/VST3/uaudio_ua_1176.vst3/Contents/MacOS/uaudio_ua_1176",
+  "host": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+  "sample_rates": [
+    48000
+  ],
+  "block_sizes": [
+    512
+  ],
+  "channels": 2,
+  "parameter_units": "reaper_normalized_0_to_1",
+  "parameter_ids": {
+    "0": "48",
+    "1": "49",
+    "2": "50",
+    "3": "51",
+    "4": "52",
+    "5": "53",
+    "6": "54",
+    "7": "1652125811"
+  },
+  "scenarios": [
+    {
+      "id": "a0r0",
+      "description": "level step -30->-6 @0.5s hold .4s, atk 0.0 rel 0.0 ratio 0.0",
+      "signal": {
+        "type": "level_step",
+        "freq": 1000,
+        "seconds": 1.5,
+        "sample_rate": 48000,
+        "low_db": -30.0,
+        "high_db": -6.0,
+        "step_s": 0.5,
+        "hold_s": 0.4
+      },
+      "params_normalized": {
+        "0": 0.5,
+        "1": 0.625,
+        "2": 0.0,
+        "3": 0.0,
+        "4": 0.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 0.0
+      },
+      "analysis": {
+        "warmup_samples": 0,
+        "window": {
+          "start_samples": 0,
+          "end_samples": 72000
+        }
+      },
+      "expect": {
+        "non_finite": {
+          "max": 0
+        }
+      },
+      "allow_out_of_range": true
+    },
+    {
+      "id": "a1r0",
+      "description": "level step -30->-6 @0.5s hold .4s, atk 1.0 rel 0.0 ratio 0.0",
+      "signal": {
+        "type": "level_step",
+        "freq": 1000,
+        "seconds": 1.5,
+        "sample_rate": 48000,
+        "low_db": -30.0,
+        "high_db": -6.0,
+        "step_s": 0.5,
+        "hold_s": 0.4
+      },
+      "params_normalized": {
+        "0": 0.5,
+        "1": 0.625,
+        "2": 1.0,
+        "3": 0.0,
+        "4": 0.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 0.0
+      },
+      "analysis": {
+        "warmup_samples": 0,
+        "window": {
+          "start_samples": 0,
+          "end_samples": 72000
+        }
+      },
+      "expect": {
+        "non_finite": {
+          "max": 0
+        }
+      },
+      "allow_out_of_range": true
+    },
+    {
+      "id": "a0r1",
+      "description": "level step -30->-6 @0.5s hold .4s, atk 0.0 rel 1.0 ratio 0.0",
+      "signal": {
+        "type": "level_step",
+        "freq": 1000,
+        "seconds": 1.5,
+        "sample_rate": 48000,
+        "low_db": -30.0,
+        "high_db": -6.0,
+        "step_s": 0.5,
+        "hold_s": 0.4
+      },
+      "params_normalized": {
+        "0": 0.5,
+        "1": 0.625,
+        "2": 0.0,
+        "3": 1.0,
+        "4": 0.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 0.0
+      },
+      "analysis": {
+        "warmup_samples": 0,
+        "window": {
+          "start_samples": 0,
+          "end_samples": 72000
+        }
+      },
+      "expect": {
+        "non_finite": {
+          "max": 0
+        }
+      },
+      "allow_out_of_range": true
+    },
+    {
+      "id": "a1r1",
+      "description": "level step -30->-6 @0.5s hold .4s, atk 1.0 rel 1.0 ratio 0.0",
+      "signal": {
+        "type": "level_step",
+        "freq": 1000,
+        "seconds": 1.5,
+        "sample_rate": 48000,
+        "low_db": -30.0,
+        "high_db": -6.0,
+        "step_s": 0.5,
+        "hold_s": 0.4
+      },
+      "params_normalized": {
+        "0": 0.5,
+        "1": 0.625,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 0.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 0.0
+      },
+      "analysis": {
+        "warmup_samples": 0,
+        "window": {
+          "start_samples": 0,
+          "end_samples": 72000
+        }
+      },
+      "expect": {
+        "non_finite": {
+          "max": 0
+        }
+      },
+      "allow_out_of_range": true
+    },
+    {
+      "id": "a5r5",
+      "description": "level step -30->-6 @0.5s hold .4s, atk 0.5 rel 0.5 ratio 0.0",
+      "signal": {
+        "type": "level_step",
+        "freq": 1000,
+        "seconds": 1.5,
+        "sample_rate": 48000,
+        "low_db": -30.0,
+        "high_db": -6.0,
+        "step_s": 0.5,
+        "hold_s": 0.4
+      },
+      "params_normalized": {
+        "0": 0.5,
+        "1": 0.625,
+        "2": 0.5,
+        "3": 0.5,
+        "4": 0.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 0.0
+      },
+      "analysis": {
+        "warmup_samples": 0,
+        "window": {
+          "start_samples": 0,
+          "end_samples": 72000
+        }
+      },
+      "expect": {
+        "non_finite": {
+          "max": 0
+        }
+      },
+      "allow_out_of_range": true
+    },
+    {
+      "id": "all_a5r5",
+      "description": "level step -30->-6 @0.5s hold .4s, atk 0.5 rel 0.5 ratio 1.0",
+      "signal": {
+        "type": "level_step",
+        "freq": 1000,
+        "seconds": 1.5,
+        "sample_rate": 48000,
+        "low_db": -30.0,
+        "high_db": -6.0,
+        "step_s": 0.5,
+        "hold_s": 0.4
+      },
+      "params_normalized": {
+        "0": 0.5,
+        "1": 0.625,
+        "2": 0.5,
+        "3": 0.5,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 0.0
+      },
+      "analysis": {
+        "warmup_samples": 0,
+        "window": {
+          "start_samples": 0,
+          "end_samples": 72000
+        }
+      },
+      "expect": {
+        "non_finite": {
+          "max": 0
+        }
+      },
+      "allow_out_of_range": true
+    }
+  ]
+}
