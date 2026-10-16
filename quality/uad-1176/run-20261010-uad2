@@ -1,0 +1,43 @@
+{
+  "binary": "/Library/Audio/Plug-Ins/VST3/uaudio_ua_1176.vst3/Contents/MacOS/uaudio_ua_1176",
+  "binary_sha256": "3554ae3ebe602a83afcc7e66d8a1691f5b1e611fb221edaa35af22b208730f03",
+  "error": {
+    "message": "render evidence run_id does not match this contract",
+    "type": "tooling_error"
+  },
+  "execution_id": "c6d0b8258ddf4af083250c855c7e08d1",
+  "generated_at": "2026-10-10T06:31:45.219535+00:00",
+  "measurement_algorithm_version": "0.3.0",
+  "passed": false,
+  "plugin": "uadx-1176-reference",
+  "provenance": {
+    "cpu": {
+      "architecture": "arm64",
+      "processor": "arm"
+    },
+    "host": {
+      "juce_version": "9.0.1",
+      "path": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+      "sha256": "2f9a07e7d91f302ed759f479bde9f6fa11255b6879b3481936094a7f58ed7940",
+      "version": "eonqc-host 0.5.0; JUCE v9.0.1"
+    },
+    "os": {
+      "name": "Darwin",
+      "release": "24.6.0",
+      "version": "Darwin Kernel Version 24.6.0: Tue Jul 21 20:51:05 PDT 2026; root:xnu-11417.140.69.711.44~1/RELEASE_ARM64_T6000"
+    },
+    "python": {
+      "implementation": "CPython",
+      "version": "3.14.7"
+    },
+    "schema_version": 1,
+    "tool": {
+      "git_commit": "c839c04cc6c14bbbc5d975390b546fcce54f95e6",
+      "name": "soundcraft",
+      "version": "0.2.0"
+    }
+  },
+  "scenarios": [],
+  "schema_version": 2,
+  "status": "error"
+}
