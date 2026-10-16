@@ -21,3 +21,4 @@ xcuserdata/
 # 컴파일된 dsp-tests 실행 파일
 dsp-tests/fet1176_*
 !dsp-tests/fet1176_*.cpp
+__pycache__/
