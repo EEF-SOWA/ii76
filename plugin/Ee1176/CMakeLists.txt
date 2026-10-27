@@ -52,9 +52,14 @@ iplug_add_plugin(${PROJECT_NAME}
     Ee1176.cpp
     Ee1176.h
     FET1176Processor.hpp
+    ui/DesignSystem.h
+    ui/PanelFace.h
+    ui/HardwareParts.h
     resources/resource.h
   RESOURCES
     resources/fonts/Roboto-Regular.ttf
+    resources/fonts/RobotoCondensed-Regular.ttf
+    resources/fonts/RobotoCondensed-Bold.ttf
   LINK eon::dsp
 )
 

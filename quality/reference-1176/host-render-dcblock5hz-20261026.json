@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "generated_at": "20261026T085452Z",
+  "evidence_class": "hosted-plugin-render",
+  "change": "DC blocker corner 18 Hz -> 5 Hz (ii76/plugin/Ee1176/FET1176Processor.hpp:154)",
+  "rationale": "The 18 Hz corner cost -2.58 dB at 20 Hz and -1.33 dB at 30 Hz, outside the 1176LN manual spec of 20 Hz-20 kHz +/-1 dB (spec.json frequency_response, page 38).",
+  "binary_path": "/Users/sungha/Library/Audio/Plug-Ins/VST3/Ee1176.vst3/Contents/MacOS/Ee1176",
+  "binary_sha256": "441c3d470ee04624fb27dac12df557ac1ec2ac58765d3d7e5a487e7fe8432842",
+  "host": {
+    "path": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+    "version": "eonqc-host 0.5.0; JUCE v9.0.2",
+    "sha256": "b33ce69262f7337344b9e92e2022681a3f03c0273d310ce2b3b8d5958ce5bf1b"
+  },
+  "format": {
+    "sample_rate": 48000,
+    "block_size": 512,
+    "channels": 2
+  },
+  "source_runs": {
+    "frequency_response": {
+      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-freq-20261026-175325-5hz/result.json",
+      "run_id": "790bd5c9e7aa2f055286a37d2af1fe4efe711c5144272c3ac4b4bd4c6411c69f",
+      "contract_sha256": "790bd5c9e7aa2f055286a37d2af1fe4efe711c5144272c3ac4b4bd4c6411c69f",
+      "manifest_sha256": "dc698bbf26dd4d70b0f8cb132883b1877a990bc544be3fb6cefc908c8be2d635",
+      "status": "pass"
+    },
+    "timing": {
+      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-timing-20261026-175325-5hz/result.json",
+      "run_id": "012858af143d6b388727491aaaa239c81b7c84f9a8e1272ede339277069a8418",
+      "contract_sha256": "012858af143d6b388727491aaaa239c81b7c84f9a8e1272ede339277069a8418",
+      "manifest_sha256": "0c9d5b1bbe398a76a2e449909bef4bcc20208c4ca0e553554136052989f1995a",
+      "status": "pass"
+    }
+  },
+  "frequency_response_rel_1k": [
+    {
+      "hz": 20.0,
+      "db_rel_1k": -0.277
+    },
+    {
+      "hz": 30.0,
+      "db_rel_1k": -0.1237
+    },
+    {
+      "hz": 50.0,
+      "db_rel_1k": -0.0431
+    },
+    {
+      "hz": 100.0,
+      "db_rel_1k": -0.009
+    },
+    {
+      "hz": 1000.0,
+      "db_rel_1k": -0.0004
+    },
+    {
+      "hz": 5000.0,
+      "db_rel_1k": -0.0003
+    },
+    {
+      "hz": 10000.0,
+      "db_rel_1k": -0.0004
+    },
+    {
+      "hz": 20000.0,
+      "db_rel_1k": -0.0177
+    }
+  ],
+  "timing_6khz_default": {
+    "attack_63pct_ms": 1.7083333333333333,
+    "release_63pct_ms": 139.3125,
+    "peak_gr_db": 8.721091121388683,
+    "step_latency_samples": 33
+  },
+  "vs_previous_18hz": {
+    "measured_before": {
+      "20hz_db": -2.575,
+      "30hz_db": -1.334
+    },
+    "measured_after": {
+      "20hz_db": -0.277,
+      "30hz_db": -0.1237
+    },
+    "timing": "identical to host-render-timing-20261026.json (same 6 kHz carrier, same step depth)",
+    "predicted_not_measured": {
+      "20hz_phase_lead_deg": "42 -> 14",
+      "dc_settle_ms": "8.8 -> 31.8"
+    }
+  },
+  "full_gate_run": {
+    "path": "ii76/reference/1176/quality/reference-1176/run-20261026T085421Z.json",
+    "verdict": "fail",
+    "failed": 6,
+    "remaining": "all-buttons mode only: no_boost_near_threshold @ -30 dB (2.57 dB) and meter_matches_audio at 5 levels (2.57 / 5.076 / 5.075 / 5.074 / 5.074 dB)"
+  },
+  "verdict": {
+    "frequency_response": "pass",
+    "timing": "pass"
+  },
+  "format_validation": {
+    "vst3": {
+      "validator": "pluginval --strictness-level 10 --validate-in-process",
+      "status": "pass",
+      "binary_sha256": "441c3d470ee04624fb27dac12df557ac1ec2ac58765d3d7e5a487e7fe8432842",
+      "run": "runs/ee-1176-pluginval-20261026/result.json"
+    },
+    "au": {
+      "validator": "/usr/bin/auval -v aufx Ee11 EEFL",
+      "status": "pass",
+      "binary_sha256": "c6f368ffd26488011dab7909269f373421044200fafee649566e4b22796e738d",
+      "run": "runs/ee-1176-auval-20261026/result.json",
+      "note": "AU was stale (Oct 24 build) and was rebuilt from the same source as the VST3; audio measurements above come from the VST3 only"
+    }
+  }
+}

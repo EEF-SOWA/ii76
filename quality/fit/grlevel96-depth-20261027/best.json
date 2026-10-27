@@ -1,0 +1,21 @@
+{
+  "attack_us": 2344.378496100548,
+  "release_ms": 128.61026887262807,
+  "loss": 0.006593025675315181,
+  "evals": 65,
+  "sensed": [
+    "attack_63pct_ms",
+    "release_63pct_ms"
+  ],
+  "condition": {
+    "rest_db": -40.0,
+    "step_db": -18.0,
+    "input_db": 9.3
+  },
+  "probe_gr_db": 11.4852,
+  "target_at_probe": {
+    "attack_63pct_ms": 3.1962,
+    "release_63pct_ms": 78.7128
+  },
+  "probe_sha256": "b9eed55afe0428c6106ce41533ceb48ec874bf942f175e53e05cea9dbb9e46d9"
+}

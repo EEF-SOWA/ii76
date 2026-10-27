@@ -1,0 +1,81 @@
+# 1176 피팅 실행
+
+- 평가 65회, 프로브 sha256 `b9eed55afe0428c6`
+- 운전점 rest -40.0 dB / step -18.0 dB / Input 9.3 dB
+- 시작 attack 300 us / release 300 ms
+- 종료 attack 2344.38 us / release 128.61 ms
+
+## 깊이 맞춘 목표 (우리 GR 11.485 dB에서 보간)
+
+| 지표 | 목표 | 결과 |
+|---|---|---|
+| attack_63pct_ms | 3.196 | 3.188 |
+| release_63pct_ms | 78.713 | 78.396 |
+
+## 손실
+
+- 1: 2.1346 (attack 300 us / release 300 ms)
+- 2: 2.1671 (attack 214.286 us / release 300 ms)
+- 3: 2.0826 (attack 420 us / release 300 ms)
+- 4: 1.4511 (attack 420 us / release 214.286 ms)
+- 5: 2.9672 (attack 420 us / release 420 ms)
+- 6: 1.5031 (attack 300 us / release 214.286 ms)
+- 7: 1.3792 (attack 588 us / release 214.286 ms)
+- 8: 0.9282 (attack 588 us / release 153.061 ms)
+- 9: 2.0107 (attack 588 us / release 300 ms)
+- 10: 1.0001 (attack 420 us / release 153.061 ms)
+- 11: 0.8305 (attack 823.2 us / release 153.061 ms)
+- 12: 0.8010 (attack 823.2 us / release 109.329 ms)
+- 13: 1.2815 (attack 823.2 us / release 214.286 ms)
+- 14: 0.8986 (attack 588 us / release 109.329 ms)
+- 15: 0.6577 (attack 1152.48 us / release 109.329 ms)
+- 16: 0.8875 (attack 1152.48 us / release 78.0925 ms)
+- 17: 0.6872 (attack 1152.48 us / release 153.061 ms)
+- 18: 0.8010 (attack 823.2 us / release 109.329 ms)
+- 19: 0.4619 (attack 1613.47 us / release 109.329 ms)
+- 20: 0.6916 (attack 1613.47 us / release 78.0925 ms)
+- 21: 0.4914 (attack 1613.47 us / release 153.061 ms)
+- 22: 0.6577 (attack 1152.48 us / release 109.329 ms)
+- 23: 0.1884 (attack 2258.86 us / release 109.329 ms)
+- 24: 0.4182 (attack 2258.86 us / release 78.0925 ms)
+- 25: 0.2179 (attack 2258.86 us / release 153.061 ms)
+- 26: 0.4619 (attack 1613.47 us / release 109.329 ms)
+- 27: 0.4893 (attack 3162.41 us / release 109.329 ms)
+- 28: 0.4182 (attack 2258.86 us / release 78.0925 ms)
+- 29: 0.2179 (attack 2258.86 us / release 153.061 ms)
+- 30: 0.3448 (attack 1882.38 us / release 109.329 ms)
+- 31: 0.3003 (attack 2710.63 us / release 109.329 ms)
+- 32: 0.3223 (attack 2258.86 us / release 91.1079 ms)
+- 33: 0.0568 (attack 2258.86 us / release 131.195 ms)
+- 34: 0.2132 (attack 1882.38 us / release 131.195 ms)
+- 35: 0.1686 (attack 2710.63 us / release 131.195 ms)
+- 36: 0.1884 (attack 2258.86 us / release 109.329 ms)
+- 37: 0.2500 (attack 2258.86 us / release 157.434 ms)
+- 38: 0.1284 (attack 2091.54 us / release 131.195 ms)
+- 39: 0.0510 (attack 2439.57 us / release 131.195 ms)
+- 40: 0.0929 (attack 2439.57 us / release 121.477 ms)
+- 41: 0.1283 (attack 2439.57 us / release 141.691 ms)
+- 42: 0.0568 (attack 2258.86 us / release 131.195 ms)
+- 43: 0.1358 (attack 2634.74 us / release 131.195 ms)
+- 44: 0.0929 (attack 2439.57 us / release 121.477 ms)
+- 45: 0.1283 (attack 2439.57 us / release 141.691 ms)
+- 46: 0.0382 (attack 2415.42 us / release 131.195 ms)
+- 47: 0.0641 (attack 2463.97 us / release 131.195 ms)
+- 48: 0.0284 (attack 2415.42 us / release 129.896 ms)
+- 49: 0.0477 (attack 2415.42 us / release 132.507 ms)
+- 50: 0.0218 (attack 2391.5 us / release 129.896 ms)
+- 51: 0.0412 (attack 2439.57 us / release 129.896 ms)
+- 52: 0.0209 (attack 2391.5 us / release 128.61 ms)
+- 53: 0.0316 (attack 2391.5 us / release 131.195 ms)
+- 54: 0.0077 (attack 2367.82 us / release 128.61 ms)
+- 55: 0.0274 (attack 2415.42 us / release 128.61 ms)
+- 56: 0.0175 (attack 2367.82 us / release 127.337 ms)
+- 57: 0.0087 (attack 2367.82 us / release 129.896 ms)
+- 58: 0.0066 (attack 2344.38 us / release 128.61 ms)
+- 59: 0.0209 (attack 2391.5 us / release 128.61 ms)
+- 60: 0.0164 (attack 2344.38 us / release 127.337 ms)
+- 61: 0.0075 (attack 2344.38 us / release 129.896 ms)
+- 62: 0.0197 (attack 2321.17 us / release 128.61 ms)
+- 63: 0.0077 (attack 2367.82 us / release 128.61 ms)
+- 64: 0.0164 (attack 2344.38 us / release 127.337 ms)
+- 65: 0.0075 (attack 2344.38 us / release 129.896 ms)

@@ -45,7 +45,7 @@ exist on the hardware.
 | Input | `Input` | Input gain and input-amplifier color drive | Large left knob; drives compression because the internal threshold is fixed |
 | Output | `Output` | Output trim and output-amplifier color drive | Large output/makeup knob |
 | Attack | `Attack` | 800 us to 20 us | Position 1 is slow, position 7 is fast |
-| Release | `Release` | 1.1 s to 50 ms plus program-dependent scaling | Position 1 is slow, position 7 is fast |
+| Release | `Release` | 2.171 s to 124 ms tau (exp-square law) plus program-dependent scaling | Position 1 is slow, position 7 is fast |
 | Ratio | `Ratio` | 4:1, 8:1, 12:1, 20:1 | Hardware prints 20/12/8/4 from top to bottom as four separate rocker buttons, each with its own lamp. Parameter IDs and the `4:1, 8:1, 12:1, 20:1` enum order are unchanged, and the control maps row to parameter without touching either |
 | All Buttons | `AllButtonsIn` | 16:1 approximation, threshold shift, wider release transition, extra odd/even color | Shift-click the ratio column; all four lamps illuminate, approximating pressing every button at once on the hardware |
 | Meter | `Meter` | UI meter selector | GR, +8, +4, Off in the hardware order, drawn as a four-position column to the right of the meter bay |

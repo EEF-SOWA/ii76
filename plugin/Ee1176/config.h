@@ -1,16 +1,16 @@
 #define PLUG_NAME "EE-1176 mkii"
-#define PLUG_MFR "EonAudio"
+#define PLUG_MFR "EEF LABs"
 #define PLUG_VERSION_HEX 0x00010000
 #define PLUG_VERSION_STR "1.0.0"
 #define PLUG_UNIQUE_ID 'Ee11'
-#define PLUG_MFR_ID 'EonA'
+#define PLUG_MFR_ID 'EEFL'
 #define PLUG_URL_STR "https://example.com"
 #define PLUG_EMAIL_STR "contact@example.com"
-#define PLUG_COPYRIGHT_STR "Copyright 2026 Eon Audio"
+#define PLUG_COPYRIGHT_STR "Copyright 2026 EEF LABs"
 #define PLUG_CLASS_NAME Ee1176
 
 #define BUNDLE_NAME "Ee1176"
-#define BUNDLE_MFR "EonAudio"
+#define BUNDLE_MFR "eeflabs"
 #define BUNDLE_DOMAIN "com"
 
 #define SHARED_RESOURCES_SUBPATH "Ee1176"
@@ -38,7 +38,7 @@
 
 #define AAX_TYPE_IDS 'EE11', 'EE12'
 #define AAX_TYPE_IDS_AUDIOSUITE 'EEA1', 'EEA2'
-#define AAX_PLUG_MFR_STR "Eon Audio"
+#define AAX_PLUG_MFR_STR "EEF LABs"
 #define AAX_PLUG_NAME_STR "EE-1176 mkii\nEE11"
 #define AAX_PLUG_CATEGORY_STR "Effect"
 #define AAX_DOES_AUDIOSUITE 1
@@ -57,3 +57,6 @@
 #define APP_SIGNAL_VECTOR_SIZE 64
 
 #define ROBOTO_FN "Roboto-Regular.ttf"
+// Panel silkscreen faces — the 1176's legends are set in a condensed grotesque.
+#define ROBOTO_CONDENSED_FN "RobotoCondensed-Regular.ttf"
+#define ROBOTO_CONDENSED_BOLD_FN "RobotoCondensed-Bold.ttf"

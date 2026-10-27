@@ -1,0 +1,696 @@
+{
+  "schema_version": 1,
+  "generated_at": "20261027T042000Z",
+  "evidence_class": "installed-vst3-offline-render",
+  "gate": "step-timing multi-rate",
+  "note": "48k 값은 host-render-timing-20261027.json과 같은 run에서 온다. 이 파일은 다중 샘플레이트 스윕과 knob->시간 법칙 피팅을 담는다.",
+  "carrier_rule": "fs/4 캐리어(4 샘플/주기)를 모든 레이트에서 같은 조건으로 쓴다. 96k fs/8(12 kHz) 교차 확인도 함께 남긴다.",
+  "runs": {
+    "uadx_44k_fs4": {
+      "run": "uadx-1176-attack44-20261027-041648-c79fc03b",
+      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/uadx-1176-attack44-20261027-041648-c79fc03b",
+      "report_sha256": "07a0e3b0ee5fcd6473338452b31b3088280c97b4cbc8194f06c84db50259ba73",
+      "sample_rate": 44100,
+      "carrier_hz": 11025.0,
+      "binary_sha256": "3554ae3ebe602a83afcc7e66d8a1691f5b1e611fb221edaa35af22b208730f03"
+    },
+    "ee_44k_fs4": {
+      "run": "ee-1176-attack44-20261027-041652-c9087c21",
+      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-attack44-20261027-041652-c9087c21",
+      "report_sha256": "f7254bdb1944e2e3631e249a26371adf7b81f6ae72ce6f0879aa27d02c286f59",
+      "sample_rate": 44100,
+      "carrier_hz": 11025.0,
+      "binary_sha256": "18b9b6e6956828a5c61a5bcb22f04e3fe37367b4f05ee77d36632e80b7ec2d28"
+    },
+    "uadx_48k_fs4": {
+      "run": "uadx-1176-sweep-20261027-041236-6d6ad4bd",
+      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/uadx-1176-sweep-20261027-041236-6d6ad4bd",
+      "report_sha256": "3ae0e36f1319705de6b62c352a971a506133161e08099249be13d06ca7b2b75e",
+      "sample_rate": 48000,
+      "carrier_hz": 12000.0,
+      "binary_sha256": "3554ae3ebe602a83afcc7e66d8a1691f5b1e611fb221edaa35af22b208730f03"
+    },
+    "ee_48k_fs4": {
+      "run": "ee-1176-sweep2-20261027-041243-6aeca493",
+      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-sweep2-20261027-041243-6aeca493",
+      "report_sha256": "1201830fbbfe1ea08c67a4232412b286ce5222d869106ea5b864aa100f6b7495",
+      "sample_rate": 48000,
+      "carrier_hz": 12000.0,
+      "binary_sha256": "18b9b6e6956828a5c61a5bcb22f04e3fe37367b4f05ee77d36632e80b7ec2d28"
+    },
+    "uadx_96k_fs4": {
+      "run": "uadx-1176-attack96-20261027-041550-2c954991",
+      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/uadx-1176-attack96-20261027-041550-2c954991",
+      "report_sha256": "22060d2129bbad0aa5f8e3fe67f0438721488a16ee5265774288740fccd2eb68",
+      "sample_rate": 96000,
+      "carrier_hz": 24000.0,
+      "binary_sha256": "3554ae3ebe602a83afcc7e66d8a1691f5b1e611fb221edaa35af22b208730f03"
+    },
+    "ee_96k_fs4": {
+      "run": "ee-1176-attack96-20261027-041601-acd45302",
+      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-attack96-20261027-041601-acd45302",
+      "report_sha256": "3e1962922cea66194cc77f93170e2dee1b4b02c776a218b408b0e28a810bd524",
+      "sample_rate": 96000,
+      "carrier_hz": 24000.0,
+      "binary_sha256": "18b9b6e6956828a5c61a5bcb22f04e3fe37367b4f05ee77d36632e80b7ec2d28"
+    },
+    "uadx_96k_fs8": {
+      "run": "uadx-1176-a96c12-20261027-041806-a1a7ce7a",
+      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/uadx-1176-a96c12-20261027-041806-a1a7ce7a",
+      "report_sha256": "ea05f78574291095a5298318fb7a9a20fcb3841ed279b9f6501e49d688b0a8b5",
+      "sample_rate": 96000,
+      "carrier_hz": 12000.0,
+      "binary_sha256": "3554ae3ebe602a83afcc7e66d8a1691f5b1e611fb221edaa35af22b208730f03"
+    },
+    "ee_96k_fs8": {
+      "run": "ee-1176-a96c12-20261027-041812-c66e9fa5",
+      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-a96c12-20261027-041812-c66e9fa5",
+      "report_sha256": "a8231936ca29a16607e608318527f5e35883d400f6d2da259f7762a43e91f318",
+      "sample_rate": 96000,
+      "carrier_hz": 12000.0,
+      "binary_sha256": "18b9b6e6956828a5c61a5bcb22f04e3fe37367b4f05ee77d36632e80b7ec2d28"
+    },
+    "uadx_rel96": {
+      "run": "uadx-1176-release96-20261027-041732-a5988e3a",
+      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/uadx-1176-release96-20261027-041732-a5988e3a",
+      "report_sha256": "c07b1429e980612a97cd40eca971253f22680b6a530cd97f4586ef72d2594c3b",
+      "sample_rate": 96000,
+      "carrier_hz": 1000.0,
+      "binary_sha256": "3554ae3ebe602a83afcc7e66d8a1691f5b1e611fb221edaa35af22b208730f03"
+    },
+    "ee_rel96": {
+      "run": "ee-1176-release96-20261027-041738-c09abbe5",
+      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-release96-20261027-041738-c09abbe5",
+      "report_sha256": "10c3f03729eebd90419da4297a118c233d6a4478d17399badb908e6ae93f2350",
+      "sample_rate": 96000,
+      "carrier_hz": 1000.0,
+      "binary_sha256": "18b9b6e6956828a5c61a5bcb22f04e3fe37367b4f05ee77d36632e80b7ec2d28"
+    },
+    "ee_48k_fs8": {
+      "run": "ee-1176-a48c6-20261027-042105-c2e42b35",
+      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-a48c6-20261027-042105-c2e42b35",
+      "report_sha256": "08811c18d3d8a7b53052fab8e21388b7b2992a2e28f1863497b17dd32bd86b7d",
+      "sample_rate": 48000,
+      "carrier_hz": 6000.0,
+      "binary_sha256": "18b9b6e6956828a5c61a5bcb22f04e3fe37367b4f05ee77d36632e80b7ec2d28"
+    },
+    "rebuild_96k_fs4": {
+      "run": "ee-1176-attack96-20261027-044407-5ada4bac",
+      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-attack96-20261027-044407-5ada4bac",
+      "report_sha256": "5b4a0cdc63f78379c6a789e639051e1a7617cc8b08f939e6fe429489ccbcd751",
+      "sample_rate": 96000,
+      "carrier_hz": 24000.0,
+      "binary_sha256": "0bddc6f9854eed1cf7e713a465db1b7f791d34512764f55f2f27b0b77579670f"
+    },
+    "rebuild_44k_fs4": {
+      "run": "ee-1176-attack44-20261027-044418-134884b7",
+      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-attack44-20261027-044418-134884b7",
+      "report_sha256": "50e7809f0dbd70c9c35ae43616be3b97fe2a30bcc89f6f182d01727d05270cad",
+      "sample_rate": 44100,
+      "carrier_hz": 11025.0,
+      "binary_sha256": "0bddc6f9854eed1cf7e713a465db1b7f791d34512764f55f2f27b0b77579670f"
+    },
+    "fa_release96": {
+      "run": "ee-1176-release96-20261027-045320-7daf3646",
+      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-release96-20261027-045320-7daf3646",
+      "report_sha256": "34f8c787d8cc84939a8ff1ad16efb535f1e59d505ac5700c9dbe96146c5ecc1c",
+      "sample_rate": 96000,
+      "carrier_hz": 1000.0,
+      "binary_sha256": "55be3f4d470f8afe86879eb640831f7eed5b67d340fba732f642f21f2cdb5a07"
+    },
+    "fa_48k_sweep": {
+      "run": "ee-1176-sweep2-20261027-045325-8fcb3270",
+      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-sweep2-20261027-045325-8fcb3270",
+      "report_sha256": "148cd8bed735065ad8c87764a4e5a0a824d2bf351fd409b4b7dc7f6831d14b6e",
+      "sample_rate": 48000,
+      "carrier_hz": 12000.0,
+      "binary_sha256": "55be3f4d470f8afe86879eb640831f7eed5b67d340fba732f642f21f2cdb5a07"
+    }
+  },
+  "attack_63pct_ms": {
+    "uadx_44k_fs4": {
+      "000": 1.6327,
+      "025": 1.3152,
+      "050": 0.907,
+      "075": 0.4989,
+      "100": 0.0907
+    },
+    "ee_44k_fs4": {
+      "000": 0.4082,
+      "025": 0.2268,
+      "050": 0.0907,
+      "075": 0.0907,
+      "100": 0.0907
+    },
+    "uadx_48k_fs4": {
+      "000": 1.6667,
+      "025": 1.2917,
+      "050": 0.9167,
+      "075": 0.5,
+      "100": 0.0833
+    },
+    "ee_48k_fs4": {
+      "000": 0.4583,
+      "025": 0.25,
+      "050": 0.0833,
+      "075": 0.0833,
+      "100": 0.0833
+    },
+    "uadx_96k_fs4": {
+      "000": 1.6458,
+      "025": 1.3125,
+      "050": 0.8958,
+      "075": 0.5,
+      "100": 0.0833
+    },
+    "ee_96k_fs4": {
+      "000": 0.625,
+      "025": 0.4375,
+      "050": 0.2292,
+      "075": 0.0417,
+      "100": 0.0417
+    },
+    "uadx_96k_fs8": {
+      "000": 1.4271,
+      "025": 1.1354,
+      "050": 0.8021,
+      "075": 0.4688,
+      "100": 0.1042
+    },
+    "ee_96k_fs8": {
+      "000": 0.6458,
+      "025": 0.4583,
+      "050": 0.2604,
+      "075": 0.0833,
+      "100": 0.0833
+    },
+    "ee_48k_fs8": {
+      "000": 0.5208,
+      "025": 0.2917,
+      "050": 0.1667,
+      "075": 0.1667,
+      "100": 0.1667
+    }
+  },
+  "release_63pct_ms": {
+    "uadx_48k_fs4": {
+      "000": 1336.3542,
+      "025": 1124.7917,
+      "050": 692.3333,
+      "075": 253.875,
+      "100": 79.9167
+    },
+    "ee_48k_fs4": {
+      "000": 1643.0417,
+      "025": 1273.75,
+      "050": 900.2917,
+      "075": 528.7708,
+      "100": 157.3958
+    },
+    "uadx_rel96": {
+      "000": 1337.9479,
+      "025": 1124.3229,
+      "050": 692.7917,
+      "075": 253.8229,
+      "100": 79.9375
+    },
+    "ee_rel96": {
+      "000": 1652.8958,
+      "025": 1274.9583,
+      "050": 903.75,
+      "075": 530.2812,
+      "100": 157.8646
+    }
+  },
+  "findings": {
+    "release_is_rate_invariant": "Ee1176 48k->96k: 1643.0->1652.9, 1273.8->1275.0, 900.3->903.8, 528.8->530.3, 157.4->157.9 (전 지점 1% 이내). UADx도 동일하게 안정.",
+    "attack_is_rate_dependent_on_ee": "SUPERSEDED (2026-10-27 04:5x, rate_dependence_investigation 참조). 위 수치는 플러그인이 아니라 계측기 편향이다: 레이턴시 35샘플이 어택 대비 비율로 들어간다.",
+    "attack_floor": "해상도 하한 = 캐리어 1주기. 48k/12k 0.083 ms, 96k/24k 0.042 ms. Ee1176은 k>=0.75에서 두 레이트 모두 하한에 붙는다.",
+    "release_observable_is_tau": "Ee1176 measured = 0.62 x tau(설정값) - 이 스윕(GR 15 dB)의 다섯 지점에서 일치. 단 이 비율은 tau의 상수가 아니라 (tau, GR 깊이)의 함수다: 같은 tau 300 ms에서 GR 6 dB면 0.25 x, GR 15 dB면 0.45 x다(probe_vs_host.probe_tau_300ms_rest_minus40).",
+    "attack_observable_bias_differs": "Ee measured/tau = 0.78(knob 0, 96k), UADx measured 는 spec 800 us 대비 2.1배. 두 플러그인의 검출기 위상이 달라 관측값으로 직접 tau를 역산하면 편향이 들어간다.",
+    "carrier_vs_rate_separation": "48k: fs/4(12 kHz) 0.458/0.250  vs  fs/8(6 kHz) 0.521/0.292 (+13%). 96k: fs/4 0.625/0.438 vs fs/8 0.646/0.458 (+3-5%). 같은 레이트 안의 캐리어 효과는 13% 이하인데 48k->96k 차이는 36-75%다. 따라서 지배 변수는 캐리어가 아니라 샘플레이트다.",
+    "attack_floor_vs_collapse": "k>=0.75에서 표시값이 0.042/0.083 ms로 붙는 것은 선형 매핑의 붕괴가 아니라 캐리어 1주기 해상도 하한이다. 매핑상 실제 tau는 215/20 us(knob 0.75/1.0)다."
+  },
+  "release_law": {
+    "model": "tau(k) = A * exp(-B * k^2)  [k = knob 0..1], A,B 2개 파라미터",
+    "uadx_fit_ms": {
+      "A": 1345.1,
+      "B": 2.848
+    },
+    "residuals_pct": [
+      0.65,
+      0.09,
+      -4.67,
+      6.75,
+      -2.45
+    ],
+    "holdout_2of5": {
+      "train_knobs": [
+        0.0,
+        0.5,
+        1.0
+      ],
+      "test_knobs": [
+        0.25,
+        0.75
+      ],
+      "k2law_pred_ms": [
+        1144.0,
+        277.8
+      ],
+      "k2law_err_pct": [
+        1.7,
+        9.4
+      ],
+      "loglerp_pred_ms": [
+        961.9,
+        235.2
+      ],
+      "loglerp_err_pct": [
+        -14.5,
+        -7.3
+      ],
+      "mean_abs_err_pct": {
+        "k2law": 5.6,
+        "loglerp_baseline": 10.9
+      }
+    }
+  },
+  "ee_release_gap": {
+    "current_tau_ms": [
+      2650.0,
+      2050.0,
+      1450.0,
+      850.0,
+      250.0
+    ],
+    "current_mapping": "ds::time::NormToReleaseSec = 2650 + (250-2650)*norm  (knob에 선형)",
+    "uadx_over_ee": [
+      1.23,
+      1.13,
+      1.3,
+      2.08,
+      1.97
+    ],
+    "required_tau_ms": [
+      2155,
+      1810,
+      1115,
+      408,
+      127
+    ],
+    "required_fit": {
+      "model": "A*exp(-B k^2)",
+      "A_ms": 2171,
+      "B": 2.862,
+      "residuals_pct": [
+        0.7,
+        0.3,
+        -4.8,
+        6.4,
+        -2.2
+      ]
+    }
+  },
+  "attack_gap": {
+    "ee_96k_ms": [
+      0.625,
+      0.4375,
+      0.2292,
+      0.0417,
+      0.0417
+    ],
+    "uadx_48k_ms": [
+      1.6667,
+      1.2917,
+      0.9167,
+      0.5,
+      0.0833
+    ],
+    "factor_uadx_over_ee": [
+      2.67,
+      2.95,
+      4.0,
+      11.99,
+      2.0
+    ],
+    "ee_current_tau_us": [
+      800.0,
+      605.0,
+      410.0,
+      215.0,
+      20.0
+    ],
+    "verdict": "테이퍼 형태는 UADx와 같은 '초 단위 선형'이다(양쪽 5점이 선형에 3~5 % 이내). 다른 것은 끝점뿐: Ee 800/20 us(하드웨어 spec), UADx 측정 1667/83 us. 레이트 의존 버그는 없으므로 수정 대상 아님."
+  },
+  "proposed_change": {
+    "file": "ii76/plugin/Ee1176/ui/DesignSystem.h",
+    "release": "kReleaseSlowSec 2.65 -> 2.171, kReleaseFastSec 0.25 -> 0.127, and NormToReleaseSec becomes A*exp(-B*norm^2) with A=2.171 s, B=2.862 so that tau(1)=0.124 s matches the fitted target.",
+    "why": "현재 선형 매핑은 빠른 쪽에서 UADx보다 2.0배 느리고 느린 쪽에서 1.2배 느리다. 지수 제곱 매핑이 5개 디텐트를 7% 안쪽으로 맞춘다.",
+    "risk": "프리셋과 패널에 인쇄된 스케일이 같은 상수를 공유하므로 셋을 함께 바꿔야 한다."
+  },
+  "open_decision": {
+    "attack_target": "B 확정 권고(800/20 us 유지). A는 성립하지 않는다: UADx 어택은 고정값이 아니라 드라이브에 따라 4.4 ms에서 1.72 ms까지 2.57배 움직인다. 실측 1667 us는 15.6 dB GR 한 점의 값일 뿐이고, 같은 플러그인이 약한 드라이브에서는 800 us 레전드의 5.5배, 강한 드라이브에서는 2.0배다. 따라서 'UADx에 맞춘다'는 목표 자체가 한 측정 조건을 복사하는 일이 된다. 사용자가 반대하지 않으면 B를 기본으로 둔다.",
+    "readout": "패널 리드아웃은 tau를 표시한다(2.17 s / 124 ms). attack 리드아웃도 같은 규칙(0=800 us)이며 NormToAttackSec / NormToReleaseSec를 그대로 읽으므로 DSP와 UI의 진실 원천이 하나다. 인쇄 레전드(1.1 s)나 UADx 측정 63 %(1.34 s)로 바꾸면 UI가 DSP와 다른 공식을 갖게 된다. docs/USER-MANUAL.md 24행과 docs/1176-UI-FUNCTION-MAP.md 48행이 이미 tau 기준이라고 적고 있다."
+  },
+  "rate_dependence_investigation": {
+    "question": "attack_63pct_ms 가 레이트마다 다른 것이 디텍터 탓인가?",
+    "step_1_rebuild": {
+      "action": "ii76/plugin/Ee1176/build-cmake (Sep 22 산출물) 재빌드, 설치본 교체",
+      "old_installed_binary": "18b9b6e6956828a5c61a5bcb22f04e3fe37367b4f05ee77d36632e80b7ec2d28",
+      "fresh_build_binary": "0bddc6f9854eed1cf7e713a465db1b7f791d34512764f55f2f27b0b77579670f",
+      "result_96k": [
+        0.625,
+        0.4375,
+        0.2292,
+        0.0417,
+        0.0417
+      ],
+      "result_44k": [
+        0.4082,
+        0.2268,
+        0.0907,
+        0.0907,
+        0.0907
+      ],
+      "verdict": "기존 표와 동일. 낡은 바이너리 가설 기각."
+    },
+    "step_2_direct_processor": {
+      "harness": "/tmp/sr_sweep.cpp (FET1176Processor.hpp 직접 컴파일)",
+      "dc_step_800us": {
+        "44100": 0.7937,
+        "48000": 0.7917,
+        "96000": 0.7917,
+        "192000": 0.7969
+      },
+      "carrier_path_t63_800us": {
+        "44100": 1.2245,
+        "48000": 1.2292,
+        "96000": 1.2188,
+        "192000": 1.2135
+      },
+      "verdict": "디텍터/캐리어 경로 모두 레이트 불변(0.9 % 이내)."
+    },
+    "step_3_envelope_fit_from_rendered_audio": {
+      "method": "레벨 스텝 렌더의 입력/출력 WAV에서 캐리어 복조 엔벨로프를 구하고, edge 이후 구간을 g=1-exp(-t/tau)로 최소제곱 피팅",
+      "tau_ms": {
+        "96000": 0.803,
+        "48000": 0.807,
+        "44100": 0.808
+      },
+      "step_latency_ms": {
+        "96000": 0.365,
+        "48000": 0.729,
+        "44100": 0.794
+      },
+      "gain_progress_at_edge_pct": {
+        "96000": 21,
+        "48000": 38,
+        "44100": 40
+      },
+      "verdict": "동일 소스·동일 설정에서 tau는 0.6 % 이내로 일정. attack_63pct_ms 차이는 계측 시작점이 출력 레벨 에지이기 때문이다."
+    },
+    "conclusion": "attack 테이퍼에는 레이트 의존 버그가 없다. attack_63pct_ms는 레이트 간 직접 비교에 쓸 수 없고 tau로 비교해야 한다. 35샘플 고정 레이턴시가 어택(<=0.8 ms)의 45~99 %를 차지해 에지 이전에 이미 21~40 % 진행된 상태에서 계측이 시작된다.",
+    "measurement_rule": "attack 비교는 tau(피팅) 또는 같은 레이턴시 구조끼리만. release는 1 ms 이상이라 편향 1 % 미만."
+  },
+  "applied_change": {
+    "file": "ii76/plugin/Ee1176/ui/DesignSystem.h",
+    "backup": "ui/DesignSystem.h.bak-20261027-rel (sha256 1babacad35f451f1c36008dc1c6062f348ff639cc9b5139c7fe3806f078667b4)",
+    "release": "kReleaseSlowSec 2.65 -> 2.171, kReleaseFastSec 0.25 -> 0.124, NormToReleaseSec = A*exp(-B*n^2), B=kReleaseTaper=2.862",
+    "docs_updated": [
+      "ROADMAP.md:54",
+      "docs/1176-UI-FUNCTION-MAP.md:48",
+      "docs/USER-MANUAL.md:24"
+    ],
+    "rollback": "cp plugin/Ee1176/ui/DesignSystem.h.bak-20261027-rel plugin/Ee1176/ui/DesignSystem.h && cmake --build build-cmake --config Release -j6",
+    "verification": {
+      "binary_sha256": "55be3f4d470f8afe86879eb640831f7eed5b67d340fba732f642f21f2cdb5a07",
+      "release_63pct_ms_48k": {
+        "ee": [
+          1345.4,
+          1127.8,
+          659.4,
+          271.4,
+          79.4
+        ],
+        "uadx": [
+          1336.4,
+          1124.8,
+          692.3,
+          253.9,
+          79.9
+        ],
+        "max_abs_err_pct": 6.9
+      },
+      "release_63pct_ms_96k": {
+        "ee": [
+          1346.9,
+          1128.9,
+          661.5,
+          272.0,
+          79.8
+        ],
+        "uadx": [
+          1337.9,
+          1124.3,
+          692.8,
+          253.8,
+          79.9
+        ],
+        "max_abs_err_pct": 7.1
+      },
+      "before_48k": [
+        1643.0,
+        1273.8,
+        903.8,
+        530.3,
+        157.9
+      ],
+      "attack_unchanged_48k": [
+        0.458,
+        0.25,
+        0.083,
+        0.083,
+        0.083
+      ],
+      "dsp_tests": "dsp-tests/run-all.sh 전체 통과",
+      "note": "Ee1176.h 주석만 수정한 뒤 재빌드한 최종 바이너리. 주석 전 빌드(5988e4d9)와 측정값 완전 동일.",
+      "pluginval": "strictness 5 SUCCESS"
+    }
+  },
+  "updated_at": "2026-10-27T07:20:26+09:00",
+  "uadx_latency": {
+    "method": "edge offset = output envelope edge minus declared input edge, in eonqc.metrics.level_step_timing; measured on the rising and the falling edge of every attack_knob render",
+    "uadx_44100": {
+      "rise_samples": 86,
+      "rise_us": 1950.1,
+      "fall_samples": 88,
+      "fall_us": 1995.5
+    },
+    "uadx_96000": {
+      "rise_samples": 118,
+      "rise_us": 1229.2,
+      "fall_samples": 120,
+      "fall_us": 1250.0
+    },
+    "ee_44100": {
+      "rise_samples": 35,
+      "rise_us": 793.7,
+      "fall_samples": 37,
+      "fall_us": 839.0
+    },
+    "ee_96000": {
+      "rise_samples": 35,
+      "rise_us": 364.6,
+      "fall_samples": 37,
+      "fall_us": 385.4
+    },
+    "constancy": "identical for attack_000 / 025 / 050 / 075 / 100 and on both edges; only the +2 sample rise/fall asymmetry differs, and it is also +2 for Ee1176",
+    "control": "Ee1176 reads exactly its documented 35-sample fixed latency, so the offset is latency and not an attack-slope artifact",
+    "verdict": "UADx carries a real fixed latency of 118 samples at 96k and 86 at 44.1k. level_step_timing already starts its clock at the output edge, so the reported attack numbers exclude this latency and the 2.0-2.6x attack gap is genuine envelope, not latency."
+  },
+  "attack_drive_dependence": {
+    "method": "attack knob fixed at 0, 24 kHz carrier at 96k, input step from -40 dBFS to -24/-20/-16/-12 dBFS; attack_63pct_ms read from eonqc.metrics.level_step_timing",
+    "ee_run": "ee-1176-grlevel96-20261027-053111-80bcc51c",
+    "uadx_run": "uadx-1176-grlevel96-20261027-053113-85b4e9f5",
+    "ee": [
+      {
+        "peak_gr_db": 7.0,
+        "attack_us": 1062.5
+      },
+      {
+        "peak_gr_db": 10.0,
+        "attack_us": 958.3
+      },
+      {
+        "peak_gr_db": 13.0,
+        "attack_us": 895.8
+      },
+      {
+        "peak_gr_db": 16.0,
+        "attack_us": 854.2
+      }
+    ],
+    "uadx": [
+      {
+        "peak_gr_db": 8.4,
+        "attack_us": 4416.7
+      },
+      {
+        "peak_gr_db": 11.6,
+        "attack_us": 3145.8
+      },
+      {
+        "peak_gr_db": 14.8,
+        "attack_us": 2302.1
+      },
+      {
+        "peak_gr_db": 18.1,
+        "attack_us": 1718.8
+      }
+    ],
+    "swing": "Ee 1.24x over 9 dB of gain reduction, UADx 2.57x over 9.7 dB",
+    "code_check": "FET1176Processor.hpp:419 attackAlpha = timeConstantToAlpha(ctrl.attackSec) is one fixed first-order coefficient; no drive term exists anywhere on the detector path",
+    "confound": "고정 tau에서 63 % 지점은 스텝 깊이에 따라 움직인다. 플러그인 경로를 뺀 probe(같은 DSP)도 GR 1.5->15 dB에서 어택 0.958->0.458 ms로 2.09배 움직이므로, Ee의 1.24배는 모델링 부재가 아니라 dB 도메인 63 % 정의의 성질이다. probe_vs_host.excursion_sweep_matched 참고.",
+    "verdict": "UADx attack is program dependent (4.4 ms at 8 dB GR to 1.72 ms at 18 dB). Ee1176 is a fixed-time-constant detector. UADx's attack also sits 2.0x (heavy drive) to 5.5x (light drive) above the printed 800 us legend, so no single UADx number is a definable endpoint. Do not chase the curve: the reference itself has no stable target and there is no hardware to arbitrate. Recorded as a character difference, not a defect."
+  },
+  "probe_vs_host": {
+    "question": "같은 DSP인데 probe 167.25 ms vs 호스트 77.08 ms로 릴리스가 2.17배 갈렸다(2026-10-27 오전 기록).",
+    "root_cause": "probe가 플러그인의 Input 노브를 빼고 쟀다. 호스트 렌더는 Input 0.4883 == -20 + 0.4883*60 = +9.30 dB(Ee1176.cpp:40 InitGain 범위 -20..40)에서 돌았고, 같은 입력 스텝(-40 -> -16 dBFS)이라도 GR 깊이가 6.00 dB 대 12.99 dB로 갈린다. 63 % 지점은 tau가 아니라 (tau, GR 깊이)의 함수다.",
+    "probe_tau_300ms_rest_minus40": [
+      {
+        "step_to_db": -22.0,
+        "peak_gr_db": 1.5,
+        "attack_63pct_ms": 0.958,
+        "release_63pct_ms": 24.94
+      },
+      {
+        "step_to_db": -19.0,
+        "peak_gr_db": 3.75,
+        "attack_63pct_ms": 0.729,
+        "release_63pct_ms": 52.54
+      },
+      {
+        "step_to_db": -16.0,
+        "peak_gr_db": 6.0,
+        "attack_63pct_ms": 0.625,
+        "release_63pct_ms": 75.12
+      },
+      {
+        "step_to_db": -13.0,
+        "peak_gr_db": 8.25,
+        "attack_63pct_ms": 0.562,
+        "release_63pct_ms": 93.98
+      },
+      {
+        "step_to_db": -10.0,
+        "peak_gr_db": 10.5,
+        "attack_63pct_ms": 0.521,
+        "release_63pct_ms": 110.04
+      },
+      {
+        "step_to_db": -7.0,
+        "peak_gr_db": 12.75,
+        "attack_63pct_ms": 0.479,
+        "release_63pct_ms": 123.9
+      },
+      {
+        "step_to_db": -4.0,
+        "peak_gr_db": 15.0,
+        "attack_63pct_ms": 0.458,
+        "release_63pct_ms": 136.0
+      }
+    ],
+    "matched_operating_point": {
+      "command": "./build/reference-1176/probe --rest-db=-40 --step-db=-16 --input-db=9.3 --attack-us=800 --release-ms=124",
+      "knobs": "attack 0.0 (800 us), release 1.0 (124 ms) - grlevel96 매니페스트의 params_normalized 그대로",
+      "probe": {
+        "attack_63pct_ms": 1.042,
+        "release_63pct_ms": 79.625,
+        "peak_gr_db": 12.98
+      },
+      "host": {
+        "run": "ee-1176-grlevel96-20261027-053111-80bcc51c",
+        "scenario": "gr_02",
+        "attack_63pct_ms": 0.896,
+        "release_63pct_ms": 79.44,
+        "peak_gr_db": 12.99
+      },
+      "release_error_pct": 0.23,
+      "attack_delta_ms": 0.146
+    },
+    "excursion_sweep_matched": {
+      "note": "같은 Input +9.30 dB에서 스텝만 바꾼 4점. 호스트 값은 같은 run의 gr_00..gr_03.",
+      "rows": [
+        {
+          "peak_gr_db": 6.99,
+          "probe_attack_ms": 1.229,
+          "host_attack_ms": 1.062,
+          "probe_release_ms": 59.65,
+          "host_release_ms": 59.44
+        },
+        {
+          "peak_gr_db": 9.99,
+          "probe_attack_ms": 1.125,
+          "host_attack_ms": 0.958,
+          "probe_release_ms": 71.17,
+          "host_release_ms": 70.96
+        },
+        {
+          "peak_gr_db": 12.98,
+          "probe_attack_ms": 1.042,
+          "host_attack_ms": 0.896,
+          "probe_release_ms": 79.62,
+          "host_release_ms": 79.44
+        },
+        {
+          "peak_gr_db": 15.98,
+          "probe_attack_ms": 1.0,
+          "host_attack_ms": 0.854,
+          "probe_release_ms": 86.19,
+          "host_release_ms": 86.0
+        }
+      ],
+      "release_max_error_pct": 0.35,
+      "attack_offset_ms": "0.146-0.167, 네 점 모두 같은 방향(호스트가 짧다)",
+      "attack_swing": "probe 1.23배, 호스트 1.24배 - 같은 폭"
+    },
+    "carrier_control": {
+      "note": "gr_02를 캐리어만 바꿔 다시 렌더(96k, 나머지 동일). fs/4 지적을 배제하려는 대조군.",
+      "rows": [
+        {
+          "carrier_hz": 3000,
+          "attack_63pct_ms": 1.042,
+          "release_63pct_ms": 78.44,
+          "peak_gr_db": 12.97
+        },
+        {
+          "carrier_hz": 6000,
+          "attack_63pct_ms": 0.948,
+          "release_63pct_ms": 78.98,
+          "peak_gr_db": 12.98
+        },
+        {
+          "carrier_hz": 12000,
+          "attack_63pct_ms": 0.917,
+          "release_63pct_ms": 79.28,
+          "peak_gr_db": 12.99
+        },
+        {
+          "carrier_hz": 24000,
+          "attack_63pct_ms": 0.896,
+          "release_63pct_ms": 79.44,
+          "peak_gr_db": 12.99
+        }
+      ],
+      "verdict": "릴리스는 캐리어에 1 % 이내로 무감각. 어택만 캐리어 주기 눈금에 붙어 움직이고, 3 kHz에서는 probe의 DC 값 1.042 ms와 소수점까지 일치한다."
+    },
+    "conclusion": [
+      "릴리스 2.17배 갭은 DSP도 지표도 아니라 측정 운전점(Input 드라이브) 불일치다. 운전점을 맞추면 0.35 % 이내로 붙는다.",
+      "probe는 같은 플러그인의 빠른 대리 측정으로 쓸 수 있다 - 단, Input 드라이브와 스텝 깊이를 함께 맞출 때만.",
+      "63 % 지표는 tau의 단사 함수가 아니다(같은 tau 300 ms에서 GR 1.5 dB -> 15 dB에 릴리스 24.9 -> 136 ms). 서로 다른 유닛을 견주려면 GR 깊이를 맞춰야 하고, 맞출 수 없으면 파라미터로만 판정한다(spec.json observable_rule).",
+      "호스트 어택의 짧은 쪽 오프셋(0.15 ms)은 캐리어 눈금 성질이라 어택 절대값 비교에는 0.15 ms 바닥을 둔다."
+    ],
+    "evidence_command": "RTK_DISABLED=1 python3 reference/1176/check.py (프로브 sha256 b9eed55afe0428c6..., 게이트 88건 통과)"
+  }
+}

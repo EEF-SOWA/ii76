@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-27T08:17:00+09:00",
+  "evidence_class": "installed-vst3-offline-render",
+  "gate": "attack ratio dependence",
+  "immutability": "이 파일은 수정하지 않는다. 정정은 새 파일에서 이 파일의 sha256을 supersedes로 가리켜 남긴다.",
+  "question": "63 % 어택 2.3~4.4 ms가 비율(4/8/12/20:1)에 따라 어떻게 움직이는지. 인쇄 스펙 20~800 us와 견줄 수 있는 단일 운전점이 있는지.",
+  "run": {
+    "name": "uadx-ratioattack96d-20261027-081248-1c5a4132",
+    "run_id": "5c8c9aed084874d905eb97fe8c8e7af641346ded2137f0c4a04dbf53bb4fc538",
+    "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/uadx-ratioattack96d-20261027-081248-1c5a4132",
+    "plugin": "uadx-ratioattack96d",
+    "bundle": "/Library/Audio/Plug-Ins/VST3/uaudio_ua_1176.vst3",
+    "binary_sha256": "3554ae3ebe602a83afcc7e66d8a1691f5b1e611fb221edaa35af22b208730f03",
+    "contract_sha256": "5c8c9aed084874d905eb97fe8c8e7af641346ded2137f0c4a04dbf53bb4fc538",
+    "contract_file_sha256": "da6b3d885d0391cbfaf46792e40d327e57d3e1ce6674274dca89e25c24f13710",
+    "evidence_sha256": "e2f875474fe515b1b33153372388c877e4acb295c17596bfc3a715eb36807f65",
+    "manifest_sha256": "4fd4f9a67b44c7c1c859a17addcf3f8ec29e87be149c1537a6e53d5bf1b934cf",
+    "report_sha256": "e70d8572f5f85c6a1fc1fe6f24a44f9b81d95c65f0961ca5d062731abbc77576",
+    "measurement_algorithm_version": "0.3.0",
+    "scenarios": 20,
+    "passed": true
+  },
+  "condition": {
+    "sample_rate": 96000,
+    "block_size": 512,
+    "channels": 2,
+    "carrier_hz": 24000.0,
+    "signal": "level_step -40 dBFS -> {-24,-21,-18,-15,-12} dBFS, 1 s rest, 1 s step, 6 s render",
+    "knobs": "attack 0.0 (가장 느림, 매뉴얼 표기 800 us), release 1.0, input 0.5, output 0.5, power 1.0",
+    "params_normalized": {
+      "0": 0.5,
+      "1": 0.5,
+      "2": 0.0,
+      "3": 1.0,
+      "4": "ratio",
+      "6": 1.0
+    },
+    "ratio_normalized": {
+      "4:1": 0.0,
+      "8:1": 0.25,
+      "12:1": 0.5,
+      "20:1": 0.75
+    },
+    "repr": "manifest은 /tmp에 있던 일회성 파일이라 내용을 위 condition에 옮겨 적었다. 재실행은 이 표를 그대로 매니페스트로 옮기면 된다."
+  },
+  "rows": [
+    {
+      "id": "r4_l24",
+      "ratio": "4:1",
+      "level_db": -24.0,
+      "peak_gr_db": 8.445,
+      "attack_63pct_ms": 4.417,
+      "release_63pct_ms": 75.062,
+      "step_latency_samples": 118
+    },
+    {
+      "id": "r4_l21",
+      "ratio": "4:1",
+      "level_db": -21.0,
+      "peak_gr_db": 10.832,
+      "attack_63pct_ms": 3.417,
+      "release_63pct_ms": 77.604,
+      "step_latency_samples": 118
+    },
+    {
+      "id": "r4_l18",
+      "ratio": "4:1",
+      "level_db": -18.0,
+      "peak_gr_db": 13.177,
+      "attack_63pct_ms": 2.667,
+      "release_63pct_ms": 82.062,
+      "step_latency_samples": 118
+    },
+    {
+      "id": "r4_l15",
+      "ratio": "4:1",
+      "level_db": -15.0,
+      "peak_gr_db": 15.644,
+      "attack_63pct_ms": 2.135,
+      "release_63pct_ms": 88.01,
+      "step_latency_samples": 117
+    },
+    {
+      "id": "r4_l12",
+      "ratio": "4:1",
+      "level_db": -12.0,
+      "peak_gr_db": 18.052,
+      "attack_63pct_ms": 1.719,
+      "release_63pct_ms": 95.094,
+      "step_latency_samples": 117
+    },
+    {
+      "id": "r8_l24",
+      "ratio": "8:1",
+      "level_db": -24.0,
+      "peak_gr_db": 7.542,
+      "attack_63pct_ms": 3.042,
+      "release_63pct_ms": 67.667,
+      "step_latency_samples": 118
+    },
+    {
+      "id": "r8_l21",
+      "ratio": "8:1",
+      "level_db": -21.0,
+      "peak_gr_db": 10.144,
+      "attack_63pct_ms": 2.271,
+      "release_63pct_ms": 69.458,
+      "step_latency_samples": 118
+    },
+    {
+      "id": "r8_l18",
+      "ratio": "8:1",
+      "level_db": -18.0,
+      "peak_gr_db": 12.69,
+      "attack_63pct_ms": 1.729,
+      "release_63pct_ms": 73.271,
+      "step_latency_samples": 118
+    },
+    {
+      "id": "r8_l15",
+      "ratio": "8:1",
+      "level_db": -15.0,
+      "peak_gr_db": 15.364,
+      "attack_63pct_ms": 1.385,
+      "release_63pct_ms": 78.823,
+      "step_latency_samples": 117
+    },
+    {
+      "id": "r8_l12",
+      "ratio": "8:1",
+      "level_db": -12.0,
+      "peak_gr_db": 17.982,
+      "attack_63pct_ms": 1.115,
+      "release_63pct_ms": 85.073,
+      "step_latency_samples": 117
+    },
+    {
+      "id": "r12_l24",
+      "ratio": "12:1",
+      "level_db": -24.0,
+      "peak_gr_db": 6.681,
+      "attack_63pct_ms": 2.021,
+      "release_63pct_ms": 59.188,
+      "step_latency_samples": 118
+    },
+    {
+      "id": "r12_l21",
+      "ratio": "12:1",
+      "level_db": -21.0,
+      "peak_gr_db": 9.407,
+      "attack_63pct_ms": 1.458,
+      "release_63pct_ms": 61.667,
+      "step_latency_samples": 118
+    },
+    {
+      "id": "r12_l18",
+      "ratio": "12:1",
+      "level_db": -18.0,
+      "peak_gr_db": 12.128,
+      "attack_63pct_ms": 1.104,
+      "release_63pct_ms": 66.417,
+      "step_latency_samples": 118
+    },
+    {
+      "id": "r12_l15",
+      "ratio": "12:1",
+      "level_db": -15.0,
+      "peak_gr_db": 14.82,
+      "attack_63pct_ms": 0.885,
+      "release_63pct_ms": 72.302,
+      "step_latency_samples": 117
+    },
+    {
+      "id": "r12_l12",
+      "ratio": "12:1",
+      "level_db": -12.0,
+      "peak_gr_db": 17.601,
+      "attack_63pct_ms": 0.74,
+      "release_63pct_ms": 0.042,
+      "step_latency_samples": 117
+    },
+    {
+      "id": "r20_l24",
+      "ratio": "20:1",
+      "level_db": -24.0,
+      "peak_gr_db": 5.243,
+      "attack_63pct_ms": 1.562,
+      "release_63pct_ms": 0.042,
+      "step_latency_samples": 118
+    },
+    {
+      "id": "r20_l21",
+      "ratio": "20:1",
+      "level_db": -21.0,
+      "peak_gr_db": 8.083,
+      "attack_63pct_ms": 1.062,
+      "release_63pct_ms": 0.042,
+      "step_latency_samples": 118
+    },
+    {
+      "id": "r20_l18",
+      "ratio": "20:1",
+      "level_db": -18.0,
+      "peak_gr_db": 10.943,
+      "attack_63pct_ms": 0.792,
+      "release_63pct_ms": 0.042,
+      "step_latency_samples": 118
+    },
+    {
+      "id": "r20_l15",
+      "ratio": "20:1",
+      "level_db": -15.0,
+      "peak_gr_db": 13.804,
+      "attack_63pct_ms": 0.615,
+      "release_63pct_ms": 0.042,
+      "step_latency_samples": 117
+    },
+    {
+      "id": "r20_l12",
+      "ratio": "20:1",
+      "level_db": -12.0,
+      "peak_gr_db": 16.624,
+      "attack_63pct_ms": 0.51,
+      "release_63pct_ms": 0.042,
+      "step_latency_samples": 117
+    }
+  ],
+  "interpolation": {
+    "method": "같은 비율 안에서 (peak_gr_db, attack_63pct_ms) 점을 GR 선형 보간. 측정 범위 밖은 null.",
+    "grid_gr_db": [
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18
+    ],
+    "attack_ms": {
+      "4:1": {
+        "6": null,
+        "8": null,
+        "10": 3.765,
+        "12": 3.043,
+        "14": 2.489,
+        "16": 2.074,
+        "18": 1.728
+      },
+      "8:1": {
+        "6": null,
+        "8": 2.906,
+        "10": 2.313,
+        "12": 1.876,
+        "14": 1.561,
+        "16": 1.32,
+        "18": null
+      },
+      "12:1": {
+        "6": null,
+        "8": 1.749,
+        "10": 1.381,
+        "12": 1.121,
+        "14": 0.952,
+        "16": 0.824,
+        "18": null
+      },
+      "20:1": {
+        "6": 1.429,
+        "8": 1.077,
+        "10": 0.881,
+        "12": 0.726,
+        "14": 0.607,
+        "16": 0.533,
+        "18": null
+      }
+    }
+  },
+  "findings": {
+    "ratio_factor": "GR 12 dB에서 4:1 3.043 ms 대 20:1 0.726 ms = 4.19배. 같은 깊이에서 비율이 어택을 정한다.",
+    "span": "측정 전 구간 0.510 ms(r20_l12) ~ 4.417 ms(r4_l24) = 8.66배.",
+    "spec_position": "인쇄 스펙 상한을 tau로 읽으면 63 % 지점은 약 0.8 ms다. 그 값은 이 스팬 안쪽, 20:1 끝단(r20_l18 0.792 ms)과 거의 일치한다. 4:1은 스펙의 5.5배다.",
+    "gr_at_equal_level": "같은 입력 -24 dBFS에서 비율이 높을수록 GR이 작다(r4 8.445 -> r8 7.542 -> r12 6.681 -> r20 5.243 dB). 비율 노브가 문턱/포화 구조를 함께 움직인다는 뜻이므로 어택 비교는 깊이를 맞춰서만 한다.",
+    "consequence": "'UADx가 스펙을 위반한다'는 단일 결론은 틀린다. 위반은 4:1 저깊이 코너에서만 성립하고 20:1에서는 스펙과 일치한다. 스펙이 특정 동작점을 서술한 것인지는 미확정."
+  },
+  "caveats": {
+    "release_unusable": "r20 5개 전부와 r12_l12에서 release_63pct_ms가 0.042 ms(1샘플 하한)로 나온다. r20_l24 출력이 스텝 후 2.9 dB로 평탄하게 유지되는 것을 확인했으므로 릴리스 감지 자체가 성립하지 않는 동작이다. 원인 미조사. 이 값들은 인용 금지. 어택과 레이턴시는 정상.",
+    "latency": "step_latency_samples 117~118로 전 시나리오 일정. level_step_timing이 출력 에지에서 시계를 시작하므로 위 attack 값은 이 레이턴시를 이미 뺀 값이다.",
+    "no_hardware": "하드웨어 유닛 실측도, UADx vs 하드웨어 사용자 리포트도 없다. 스펙과의 비교는 문헌 해석에만 기댄다.",
+    "spec_semantics_open": "800 us가 63 % 지점인지, 90/95 % 지점인지, 10-90 % 상승시간인지 정의한 문헌은 못 찾았다. 더 늦은 퍼센트로 읽으면 격차는 오히려 커진다(격차 2-5.5배 -> 4.7-6.4배).",
+    "failed_runs": "같은 매니페스트 계열에서 -36 dBFS를 넣은 판(0.45 dB GR)과 -30/-27을 넣은 판(0.01 dB GR)이 지표 임계 1 dB 미만으로 중단됐다. -30/-27 단독 4-시나리오 테스트에서는 3.96/6.13 dB로 정상이었다. 원인 미확정(시나리오 수/순서에 따른 플러그인 상태 의심). 그래서 이 표는 -24~-12 dBFS로 한정한다."
+  },
+  "related": {
+    "attack_drive_dependence": {
+      "path": "quality/reference-1176/timing-law-20261027.json",
+      "sha256": "349df4c398bd18372fbbdcbce2ccb17bd14196055f468d83ff53c51bc90318d1",
+      "note": "4:1 고정에서 깊이만 움직인 스윕(2.57배). 이 파일은 그 위에 비율 축을 더한다."
+    },
+    "ee_model": "plugin/Ee1176/FET1176Processor.hpp:419는 고정 1차 계수 하나(attackAlpha = timeConstantToAlpha(ctrl.attackSec))다. 깊이·비율 항이 없으므로 이 8.66배 프로그램 의존은 지금 구조로 재현 불가."
+  }
+}

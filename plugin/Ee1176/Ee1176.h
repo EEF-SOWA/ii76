@@ -14,7 +14,7 @@ enum EParams
   kParamInput = 0,
   kParamOutput,
   kParamAttack,   // 0(=800us, 가장 느림) .. 1(=20us, 가장 빠름). 시계방향=빠름과 자연스럽게 일치
-  kParamRelease,  // 0(=1.1s, 가장 느림) .. 1(=50ms, 가장 빠름)
+  kParamRelease,  // 0(=2.171s, 가장 느림) .. 1(=124ms, 가장 빠름) — DesignSystem.h 의 지수 제곱 법칙
   kParamRatio,    // 4:1 / 8:1 / 12:1 / 20:1
   kParamMix,      // 0% = dry(바이패스) .. 100% = 완전 wet. 병렬 컴프레션용
   // 실물에는 없는 파라미터(노브가 아니라 RATIO 열 Shift+클릭으로만 조작)지만,
@@ -43,6 +43,7 @@ enum EControlTags
 {
   kCtrlTagGRMeter = 0,
   kCtrlTagRatioSwitch,
+  kCtrlTagPresetMenu,
   kNumCtrlTags
 };
 
@@ -75,5 +76,7 @@ private:
   std::vector<float> mCircuitIO[2];
 #endif
   ISender<2> mMeterSender;
+  // Debug aid state: the floating-editor request (ui/DesignSystem.h docs).
+  bool mFloatedUI = false;
 #endif
 };

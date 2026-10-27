@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "generated_at": "20261026T173812Z",
+  "evidence_class": "installed-vst3-offline-render",
+  "gate": "step-timing",
+  "host": {
+    "binary": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+    "sha256": "b33ce69262f7337344b9e92e2022681a3f03c0273d310ce2b3b8d5958ce5bf1b",
+    "version": "eonqc-host 0.5.0; JUCE v9.0.2"
+  },
+  "plugin": {
+    "name": "Ee1176",
+    "binary": "/Users/sungha/Library/Audio/Plug-Ins/VST3/Ee1176.vst3/Contents/MacOS/Ee1176",
+    "binary_sha256": "5aa1757398955bd89059e9fa024b2dc65a282db825e27bd249ef83d03312944a"
+  },
+  "manifest": {
+    "path": "soundcraft/manifests/ee-1176-timing.json",
+    "sha256": "aa23472c915185a10c51a70a05e95327fe87e4c528b06c914b72916df93a68c7",
+    "run_id": "ba7cb5397292f2b44d9736a2d955515959abeb22b427b73384d493a78dd6d9e0",
+    "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-timing-20261026-173812-cb5addda"
+  },
+  "sample_rate": 48000,
+  "block_size": 512,
+  "channels": 2,
+  "signal": {
+    "type": "level_step",
+    "carrier_hz": 6000.0,
+    "low_db": -30.0,
+    "high_db": -12.0,
+    "step_s": 1.0,
+    "hold_s": 2.0,
+    "seconds": 4.0
+  },
+  "parameters_normalized": {
+    "input": 0.33333333,
+    "output": 0.66666667,
+    "attack": 0.0,
+    "release": 0.0,
+    "ratio": 0.0
+  },
+  "parameters_real": {
+    "input_db": 0.0,
+    "output_db": 0.0,
+    "attack_us": 800.0,
+    "release_s": 1.1,
+    "ratio": "4:1",
+    "mix_pct": 100.0
+  },
+  "measured": {
+    "attack_63pct_ms": 1.708,
+    "release_63pct_ms": 139.312,
+    "peak_gr_db": 8.721,
+    "step_latency_samples": 33,
+    "peak_db": -11.961,
+    "rms_db": -26.263
+  },
+  "resolution_ms": 0.167,
+  "detector_probe": {
+    "binary": "ii76/build/reference-1176/probe",
+    "binary_sha256": "644cb795ba4999bd0dcacb96b4d19967a281aeeb503908e41ace4865c6be18bc",
+    "signal": "DC step -30 -> -12 dBFS, 4:1, 48 kHz",
+    "attack_63pct_ms": 1.104,
+    "release_63pct_ms": 601.396,
+    "peak_gr_db": 9.0
+  },
+  "parameter_sweep": {
+    "note": "scratch renders, same host and binary, 6 kHz carrier unless stated",
+    "attack_norm_1_0": {
+      "attack_63pct_ms": 0.167,
+      "release_63pct_ms": 140.417
+    },
+    "release_norm_1_0": {
+      "attack_63pct_ms": 1.438,
+      "release_63pct_ms": 4.833
+    },
+    "carrier_1khz": {
+      "attack_63pct_ms": 2.146,
+      "release_63pct_ms": 237.417
+    },
+    "carrier_375hz": {
+      "attack_63pct_ms": 2.917,
+      "release_63pct_ms": 255.708
+    }
+  },
+  "verdict": {
+    "host_pipeline_pass": true,
+    "parameters_drive_dsp": true,
+    "static_gr_matches_probe": true,
+    "timing_is_carrier_dependent": true,
+    "note": "정적 GR 8.721 dB는 probe의 8.71 dB와 일치한다. 타이밍은 캐리어에 따라 달라진다: 디텍터가 샘플 단위 |peak|를 dB envelope에 넣기 때문에, 희소한 6 kHz 사인에서는 release가 주기 평균 dB(-56 dB 부근)를 향해 풀려 DC probe(601.4 ms)보다 훨씬 빠르고, attack은 피크에만 걸려 느리게 읽힌다. 따라서 타이밍 수치는 같은 신호끼리만 비교한다."
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "product": "ii76 (Ee1176)",
+  "target": "UREI 1176LN",
+  "observable_rule": "The printed timing numbers are knob settings (the detector time constant tau). A host render measures the time to 63 % of the gain change, which is a function of tau AND the gain-reduction depth, not a fixed multiple of tau: on the probe at tau = 300 ms it runs from 0.083 * tau at 1.5 dB of gain reduction to 0.45 * tau at 15 dB, and 0.62 * tau at tau = 2.171 s with 15 dB. Compare the fitted parameter against these bounds, never the measured 63 % value, and only compare a 63 % number between two units measured at the same gain-reduction depth.",
+  "source": {
+    "path": "ii76/Engineering the 1176_ A Blueprint for a Circuit-Accurate VST3 Emulator on macOS.pdf",
+    "kind": "local research brief quoting the 1176LN manual",
+    "limit": "The brief is not the manual. Values below are quoted from it; the manual itself is not in this repo.",
+    "manual": {
+      "title": "Universal Audio 1176LN Manual v3-090908-DC, 39 pp",
+      "url": "https://media.uaudio.com/assetlibrary/1/1/1176ln_manual.pdf",
+      "sha256": "dfe79b3754931e011be2dca6c6d49bc2ff7b353fd303fa3423e32de695f98dcc",
+      "researched": "reference/1176/RESEARCH-2026-10-26.md",
+      "limit": "Reissue manual, not a 1970s UREI service sheet. It lists specifications only; no circuit values."
+    }
+  },
+  "parameters": {
+    "ratio": {
+      "values": [4, 8, 12, 20],
+      "all_buttons_range": [12, 20],
+      "page": 3,
+      "quote": "Compression Ratio 4:1, 8:1, 12:1, 20:1 ... Also supports 'all-buttons-in' mode (12:1 to 20:1)"
+    },
+    "attack_us": {
+      "min": 20,
+      "max": 800,
+      "observable": "knob setting = detector tau",
+      "binding": true,
+      "page": 3,
+      "quote": "Attack Time 20 µs (fastest) to 800 µs (slowest)"
+    },
+    "release_ms": {
+      "min": 50,
+      "max": 1100,
+      "observable": "knob setting = detector tau",
+      "binding": false,
+      "binding_why": "The shipped law follows the reference unit. UADx measures 1.336 s to 63 % on its slowest setting and our tau(0) = 2.171 s measures 1.345 s, both above the printed 1.1 s, so gating on the legend would reject the reference unit itself.",
+      "page": 3,
+      "quote": "Release Time 50 ms (fastest) to 1.1 s (slowest)"
+    },
+    "thd_percent": {
+      "max": 0.5,
+      "condition": "release around 1.1 s",
+      "page": 3,
+      "quote": "Standard THD performance for these units is typically <=0.5% at release times around 1.1 seconds"
+    }
+  },
+  "gates": {
+    "ratio_slope_relative_tolerance": 0.10,
+    "no_boost_db": 0.1,
+    "gr_monotonic_tolerance_db": 0.2,
+    "meter_vs_audio_tolerance_db": 0.25,
+    "linear_check_max_input_db": -6.0,
+    "frequency_response_tolerance_db": 1.0
+  },
+  "covered_elsewhere": {
+    "attack_release_time_constants": "dsp-tests/fet1176_timing_test.cpp",
+    "thd_at_1k1s": "dsp-tests/fet1176_thd_test.cpp"
+  },
+  "frequency_response": {
+    "claim": "20 Hz to 20 kHz within +/-1 dB",
+    "page": 38,
+    "quote": "20 Hz to 20 kHz +/- 1 dB",
+    "reference_hz": 1000.0,
+    "condition": "the manual prints no reference level, bandwidth or measurement convention; comparing to 1 kHz is our choice"
+  }
+}

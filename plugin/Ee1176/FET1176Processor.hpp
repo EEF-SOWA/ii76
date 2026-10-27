@@ -151,7 +151,8 @@ public:
         (targetSatQuality.load(std::memory_order_relaxed) == SatQuality::Oversampled4x) ? 2 : 1;
       mOversampler[c].setStages(stages);
       mOversampler[c].prepare(static_cast<int>(cap));
-      mDcBlocker[c].prepare(sampleRate, 18.0);
+      // 5 Hz: 20/30 Hz ±1 dB 스펙을 통과시키는 대신 DC 정착이 약 32 ms로 느려진다.
+      mDcBlocker[c].prepare(sampleRate, 5.0);
     }
 
     // 재생 시작 시점에 스무딩 램프가 남아 있지 않도록 목표값으로 맞춘다.
@@ -188,6 +189,7 @@ public:
   void setOutputDb(float db) noexcept { targetOutputDb.store(db, std::memory_order_relaxed); }
   void setAttackSec(float sec) noexcept { targetAttackSec.store(sec, std::memory_order_relaxed); }
   void setReleaseSec(float sec) noexcept { targetReleaseSec.store(sec, std::memory_order_relaxed); }
+  void setReleaseNorm(float norm) noexcept { targetReleaseNorm.store(norm, std::memory_order_relaxed); }
   void setRatio(CompRatio r) noexcept { targetRatio.store(r, std::memory_order_relaxed); }
   void setAllButtonsIn(bool enabled) noexcept { targetAllButtonsIn.store(enabled, std::memory_order_relaxed); }
   // 0.0 = 완전 dry(바이패스), 1.0 = 완전 wet. 병렬(뉴욕) 컴프레션용.
@@ -241,6 +243,7 @@ public:
     ctrl.mix = targetMix.load(std::memory_order_relaxed);
     ctrl.attackSec = std::max(1.0e-6f, targetAttackSec.load(std::memory_order_relaxed));
     ctrl.releaseSec = std::max(1.0e-6f, targetReleaseSec.load(std::memory_order_relaxed));
+    ctrl.releaseNorm = targetReleaseNorm.load(std::memory_order_relaxed);
     ctrl.allButtonsIn = targetAllButtonsIn.load(std::memory_order_relaxed);
     ctrl.revision = targetRevision.load(std::memory_order_relaxed);
     ctrl.headroomDb = targetHeadroomDb.load(std::memory_order_relaxed);
@@ -337,6 +340,7 @@ private:
     float inLin = 1.0f, outLin = 1.0f, mix = 1.0f;
     float thresholdDb = 0.0f, ratioValue = 4.0f;
     float attackSec = 0.0003f, releaseSec = 0.3f;
+    float releaseNorm = 0.5f;
     bool allButtonsIn = false;
     RevisionProfile revision = RevisionProfile::RevE;
     float headroomDb = 0.0f;
@@ -358,8 +362,9 @@ private:
 
   static float fetShape(float x, float drive) noexcept
   {
-    const float norm = std::tanh(drive);
-    return norm > 1.0e-6f ? std::tanh(drive * x) / norm : x;
+    // Normalise by drive, not tanh(drive): a drive stage adds curvature, not
+    // small-signal gain. tanh(drive) normalisation made +8.7 dB at drive 2.7.
+    return drive > 1.0e-6f ? std::tanh(drive * x) / drive : x;
   }
 
   // Even (asymmetric) component. Squaring the bounded odd shaper yields only
@@ -394,6 +399,7 @@ private:
     mCompressionDwellSamples = 0;
     mWasAboveThreshold = false;
     mReleaseScale = 1.0f;
+    mEnvLin = 0.0f;
     mSidechainLow = 0.0f;
     mDryPos = 0;
     for (size_t c = 0; c < kMaxChannels; ++c)
@@ -415,6 +421,7 @@ private:
     const float gainAlpha = timeConstantToAlpha(0.005f);
     const float attackAlpha = timeConstantToAlpha(ctrl.attackSec);
     const float sidechainAlpha = timeConstantToAlpha(0.010f);
+    const float holdDecay = std::exp(-1.0f / (static_cast<float>(sampleRate) * 0.003f));
 
     // --- 1단계: 디텍터 + 게인/새츄레이션 계수 (베이스레이트) ---
     for (size_t i = 0; i < n; ++i)
@@ -466,33 +473,46 @@ private:
       // At zero the original detector path is bit-for-bit unchanged.
       mSidechainLow += sidechainAlpha * (peak - mSidechainLow);
       const float tiltedPeak = peak + currentSidechainTilt * std::max(peak - mSidechainLow, 0.0f);
-      const float peakDb = linearToDb(tiltedPeak) - currentHeadroomDb;
+      // Hold the linear crest across a carrier period: without it the dB
+      // one-pole sees the between-crest dips of a sine carrier, which resets
+      // the dwell decision below and makes the release time carrier-dependent.
+      mEnvLin = std::max(tiltedPeak, mEnvLin * holdDecay);
+      const float heldDb = linearToDb(mEnvLin) - currentHeadroomDb;
 
       // 프로그램-디펜던트 엔벨로프: 짧은 피크는 빠르게, 오래 유지된 압축은
       // 느리게 회복한다. All-Buttons-In은 회로 바이어스 변화가 더 커지는
       // transition을 재현하기 위해 fast/slow 범위를 조금 넓힌다.
-      const bool aboveThreshold = peakDb > currentThresholdDb;
+      const bool aboveThreshold = heldDb > currentThresholdDb;
       if (aboveThreshold)
       {
         mCompressionDwellSamples = std::min<std::size_t>(
           mCompressionDwellSamples + 1,
-          static_cast<std::size_t>(sampleRate * 2.0));
+          static_cast<std::size_t>(sampleRate * 5.0));
         mWasAboveThreshold = true;
       }
       else if (mWasAboveThreshold)
       {
         const float dwellSec = static_cast<float>(mCompressionDwellSamples) / static_cast<float>(sampleRate);
         const float transition = std::clamp((dwellSec - 0.02f) / 0.20f, 0.0f, 1.0f);
+        // UADx 실측(48k/512, 12 kHz, 0.25-4 s 홀드 6점) 기준으로 1 s 이후를
+        // 제곱근 램프로 맞춘다. 0.22-1 s 완만한 상승도 같은 실측에서 나온 값.
+        // 노브 0: 1159, 1214, 1288, 1355, 1376, 1389 ms
+        // 노브 1:  48.6,  57.4,  75.0, 103.9, 120.1,  127.0 ms
+        // shortcut: 1 s 미만의 빠른 노브(실측 48.6 ms)는 단일 배율 모델로 못 맞춘다,
+        //           UADx 근처까지 가려면 고정 고속 시정수를 따로 두는 2단 릴리스가 필요하다.
+        const float longArm = std::clamp((dwellSec - 0.22f) / 0.78f, 0.0f, 1.0f);
+        const float program = std::sqrt(std::clamp((dwellSec - 1.0f) / 3.0f, 0.0f, 1.0f));
         const float fastScale = ctrl.allButtonsIn ? 0.55f : 0.65f;
         const float slowScale = ctrl.allButtonsIn ? 1.20f : 1.00f;
-        mReleaseScale = fastScale + transition * (slowScale - fastScale);
+        mReleaseScale = (fastScale + transition * (slowScale - fastScale))
+                      * (1.0f + 0.07f * longArm + program * (0.10f + 0.75f * ctrl.releaseNorm));
         mWasAboveThreshold = false;
         mCompressionDwellSamples = 0;
       }
 
       const float releaseAlpha = timeConstantToAlpha(ctrl.releaseSec * mReleaseScale);
-      const float detAlpha = (peakDb > envelopeDb) ? attackAlpha : releaseAlpha;
-      envelopeDb += detAlpha * (peakDb - envelopeDb);
+      const float detAlpha = (heldDb > envelopeDb) ? attackAlpha : releaseAlpha;
+      envelopeDb += detAlpha * (heldDb - envelopeDb);
 
       // 정적 특성 곡선: 임계값 초과분만 ratio 비율로 압축 (하드 니).
       // 어택/릴리즈 시정수는 위의 envelopeDb 스무딩 한 단계에서 전부 반영되므로
@@ -691,6 +711,7 @@ private:
   std::atomic<float> targetOutputDb;
   std::atomic<float> targetAttackSec;
   std::atomic<float> targetReleaseSec;
+  std::atomic<float> targetReleaseNorm{0.5f};
   std::atomic<CompRatio> targetRatio;
   std::atomic<bool> targetAllButtonsIn;
   std::atomic<float> targetMix;
@@ -716,6 +737,7 @@ private:
   std::size_t mCompressionDwellSamples = 0;
   bool mWasAboveThreshold = false;
   float mReleaseScale = 1.0f;
+  float mEnvLin = 0.0f;
   float mSidechainLow = 0.0f;
 
   // 준비 단계에서만 크기가 바뀌는 버퍼들

@@ -51,7 +51,7 @@
 **상태: 1차 구현 + 오프라인 검증 완료 (2026-08-26)** — `plugin/Ee1176/`에 별도 iPlug2 프로젝트로 구현 (Phase 1의 `EonGain`은 검증용 레퍼런스로 그대로 유지)
 
 - [x] Envelope detector(`FET1176Processor::process()`): `α = 1-exp(-1/(fs·tr))` 1차 IIR, 레벨 상승 시 attack, 하강 시 release 계수로 전환
-  - Attack 20µs–800µs, Release 50ms–1.1s를 노브 노멀라이즈(0..1)에서 선형 보간. 0=가장 느림, 1=가장 빠름이 자연스럽게 "시계방향=빠름"과 일치해 별도 반전 로직 불필요(`Ee1176.cpp`의 `NormToAttackSec`/`NormToReleaseSec`)
+  - Attack은 800µs–20µs 선형 보간, Release는 τ=2.171s·exp(-2.862n²)(2171ms→124ms) 지수 제곱 법칙. 0=가장 느림, 1=가장 빠름이 "시계방향=빠름"과 일치해 별도 반전 로직 불필요(`Ee1176.cpp`의 `NormToAttackSec`/`NormToReleaseSec`). Release 법칙 근거는 `quality/reference-1176/timing-law-20261027.json`
 - [x] 정적 특성 곡선(threshold/ratio) 구현 — 하드 니, `overDb * (1 - 1/ratio)`
 - [x] Input 노브 = 임계값 대비 드라이브, Output 노브 = 메이크업 게인 (각각 atomic + 5ms 스무딩으로 지퍼 노이즈 방지)
 - [x] Ratio별 임계값 오프셋 테이블 반영 (4:1 기준 -24dBFS, 8/12/20:1로 갈수록 +3/+5/+7dB) — **단, 오프셋 수치 자체는 미검증 근사치**, 실측 보정 전까지는 정성적 경향만 반영

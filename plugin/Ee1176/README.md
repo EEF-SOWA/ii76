@@ -8,5 +8,6 @@
 - All-Buttons-In(Shift+클릭), Wet/Dry Mix, 새츄레이션 등급(1x/2x, 기본 2x), 팩토리 프리셋 8종
 - 새츄레이션 2x 등급은 35 샘플 지연을 만들며 호스트에 그대로 보고한다(PDC)
 
-검증: `./dsp-tests/run-all.sh`, `pluginval --strictness-level 10`, `auval -v aufx Ee11 EonA`
+검증: `python3 tools/gate_runner.py --out quality/gates/<날짜>` (dsp-tests + pluginval s10 + auval)
+Ableton Live 로드와 blind A/B는 이 스크립트가 닫지 않는다.
 계획과 남은 항목은 `ROADMAP.md` 참고.

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-27T07:57:11+0900",
+  "evidence_class": "decision-record",
+  "gate": "output-range-96k",
+  "decision": "measure-more",
+  "rationale": "96k·Input +9.30 dB에서 호스트 렌더 두 번이 1.0 초과 출력으로 거부됐다(프레임 292, +1.366 / +1.019). 그 뒤 매니페스트 gr_03을 -6 dBFS에서 -12 dBFS로 낮춰 통과시켰는데, 이는 원인을 고친 것이 아니라 재현 조건을 없앤 것이다. 292 프레임은 96k에서 3.04 ms로 -40 dBFS 리드인 구간이고 그 구간 입력 피크가 0.01이므로, 스텝 레벨과 무관한 시작 과도에서 +42 dB 이득이 났다는 뜻이다. 두 런의 값이 1.366과 1.019로 갈린 이유(상태 의존인지 비결정성인지)도 아직 모른다. 원인 확정 전에는 상수를 건드리지 않는다.",
+  "condition": {
+    "sample_rate": 96000,
+    "block_size": 512,
+    "channels": 2,
+    "rest_db": -40.0,
+    "freq_hz": 24000.0,
+    "input_knob_db": 9.3,
+    "params_normalized": {
+      "2": 0.4883,
+      "3": 0.6667,
+      "4": 0.0,
+      "5": 1.0,
+      "6": 0.0
+    }
+  },
+  "numbers": {
+    "rejected": [
+      {
+        "run_id": "ee-1176-grlevel96-20261027-053038-5dd3a910",
+        "execution_id": "5dd3a910b9da49dd9d41775cc06ceaba",
+        "step_high_db": -6.0,
+        "frame": 292,
+        "frame_ms": 3.042,
+        "value": 1.366398,
+        "exit_code": 2
+      },
+      {
+        "run_id": "ee-1176-grlevel96-20261027-053054-f293abea",
+        "execution_id": "f293abea51e441ddb964a419cbc3717f",
+        "step_high_db": -9.0,
+        "frame": 292,
+        "frame_ms": 3.042,
+        "value": 1.019035,
+        "exit_code": 2
+      }
+    ],
+    "passing": {
+      "run_id": "ee-1176-grlevel96-20261027-053111-80bcc51c",
+      "step_high_db": -12.0
+    },
+    "lead_in_input_peak": 0.01,
+    "manifest_gr_03_high_db_after": -12.0,
+    "unsupported": [
+      "원인(DSP 경로·초기 상태)",
+      "1.0 초과가 정상 동작인지"
+    ]
+  },
+  "rollback": "제안 단계 — 상수를 바꾸지 않았다. 매니페스트 gr_03의 -6 dBFS 재현 조건은 manifests/ee-1176-grlevel96.json에서 되돌릴 수 있다.",
+  "sources": [
+    {
+      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-grlevel96-20261027-053038-5dd3a910/eonqc-host-output.log",
+      "sha256": "60fe02fa2bab167f6bfbb9c47dc931619f51d54e5db66747ae9b62d4472e2b5d"
+    },
+    {
+      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-grlevel96-20261027-053038-5dd3a910/eonqc-run.json",
+      "sha256": "0203956f016f0a0d0aa1afa371230bd20006543dbd24219c988b52eecfa1941c"
+    },
+    {
+      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-grlevel96-20261027-053054-f293abea/eonqc-host-output.log",
+      "sha256": "cff6c42b444a0045f2b1f0b2cd3fcf9d70b3e7457f92de86189c275f7d4d33da"
+    },
+    {
+      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-grlevel96-20261027-053054-f293abea/eonqc-run.json",
+      "sha256": "54bc725b9d6812e3e9317238b89701bd0144bc72325d1350402bc8c596cbfd80"
+    }
+  ],
+  "supersedes": null,
+  "note": "수치는 sources에서 다시 셀 수 있다. 이 파일이 고정하는 것은 결정과 근거뿐이다."
+}

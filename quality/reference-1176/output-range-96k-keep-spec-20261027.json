@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-27T08:00:08+0900",
+  "evidence_class": "decision-record",
+  "gate": "output-range-96k",
+  "decision": "keep-spec",
+  "rationale": "96k·Input +9.30 dB에서 호스트가 거부한 출력은 시작 과도가 아니라 스텝 직후 0.375 ms의 피크다. 같은 조건을 세 번(같은 -6 dBFS 스텝 2회, -12 dBFS 1회) allow_out_of_range로 다시 렌더하니 두 번의 -6 렌더는 첫 512 프레임과 전체 피크가 바이트 단위로 같았고(1.3664, 프레임 96036), -12는 0.7404였다. 입력이 -6 dBFS(0.5)이고 Input 노브가 +9.3 dB이므로 어택이 붙기 전 통과 레벨은 1.46이며, 관측 피크는 그보다 0.58 dB 낮다. 즉 유한한 어택 시간과 +9.3 dB 드라이브가 만든 정상 과도이고, 플러그인이 스펙을 어긴 것이 아니다. 앞서 남긴 '시작 과도' 기록은 프레임 292를 파일 위치로 잘못 읽은 것이었다 — 187*512+292=96036으로, 호스트가 블록 안 오프셋을 보고한다. 상수는 그대로 둔다. 같은 입력으로 지연을 정렬해 순이득을 재면 1 ms에서 EE −1.88 dB, UADx +0.08 dB이고 정착값은 −6.64 대 −8.41 dB다. 원시 피크(0.740 대 0.540)를 그대로 견주면 지연 82샘플과 깊이 1.8 dB 차이가 섞이므로 피크 비교는 기록하지 않는다.",
+  "condition": {
+    "sample_rate": 96000,
+    "block_size": 512,
+    "channels": 2,
+    "rest_db": -40.0,
+    "freq_hz": 24000.0,
+    "input_knob_db": 9.3,
+    "params_normalized": {
+      "2": 0.4883,
+      "3": 0.6667,
+      "4": 0.0,
+      "5": 1.0,
+      "6": 0.0
+    }
+  },
+  "numbers": {
+    "rerun": {
+      "run_id": "ee-1176-ovcheck-20261027-075929-f75d97f6",
+      "execution_id": "f75d97f67392481f9f1c3b439305677a",
+      "scenarios": 3,
+      "allow_out_of_range": true
+    },
+    "peaks": [
+      {
+        "id": "ov_a",
+        "step_high_db": -6.0,
+        "peak": 1.3664,
+        "peak_frame": 96036,
+        "ms_after_step": 0.375
+      },
+      {
+        "id": "ov_b",
+        "step_high_db": -6.0,
+        "peak": 1.3664,
+        "peak_frame": 96036,
+        "ms_after_step": 0.375
+      },
+      {
+        "id": "ov_c",
+        "step_high_db": -12.0,
+        "peak": 0.7404,
+        "peak_frame": 96038,
+        "ms_after_step": 0.396
+      }
+    ],
+    "deterministic": {
+      "first512_sha_identical": true,
+      "peak_identical": true
+    },
+    "pass_through_level_at_-6_db": 1.46,
+    "observed_gap_db": -0.58,
+    "earlier_host_message": {
+      "reported_frame": 292,
+      "resolved_absolute_frame": 96036,
+      "rule": "block_local_offset: 187*512+292, 값 1.366398이 ov_a 피크와 일치"
+    },
+    "uadx_at_matched_condition": {
+      "run_id": "uadx-1176-grlevel96-20261027-053113-85b4e9f5",
+      "raw_peak": 0.5401,
+      "note": "지연 117 샘플·정착 GR 18.05 dB. 원시 피크끼리 비교는 무효"
+    },
+    "unsupported": [
+      "깊이를 맞춘 뒤의 과도 형태 비교(다음 게이트)",
+      "1.0 초과가 다른 플러그인에서도 정상인지"
+    ],
+    "latency_aligned_net_db": {
+      "rule": "0.5 ms 창 피크, out−in, 각 유닛의 step_latency_samples로 정렬",
+      "latency_samples": {
+        "ee": 35,
+        "uadx": 117
+      },
+      "ee": {
+        "0.25ms": 5.41,
+        "0.5ms": 2.21,
+        "1ms": -1.88,
+        "2ms": -5.24,
+        "5ms": -6.56,
+        "10ms": -6.61,
+        "100ms": -6.64
+      },
+      "uadx": {
+        "0.25ms": 6.16,
+        "0.5ms": 3.97,
+        "1ms": 0.08,
+        "2ms": -4.1,
+        "5ms": -7.39,
+        "10ms": -8.13,
+        "100ms": -8.41
+      },
+      "caveat": "0~1 ms에서 EE가 더 빨리 눌러 두지만 정착 깊이가 15.99 대 18.05 dB로 1.8 dB 얕다. 과 형태 비교에는 깊이 보정이 먼저다"
+    }
+  },
+  "rollback": "제안 단계 — 상수를 바꾸지 않았다. 렌더 조건은 manifests/ee-1176-grlevel96.json의 gr_03 high_db로 조정한다.",
+  "sources": [
+    {
+      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-ovcheck-20261027-075929-f75d97f6/eonqc-run.json",
+      "sha256": "97212c78c742eaeb6364aba919ee48e7fdd3d418143e730851f383779a5aa937"
+    },
+    {
+      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-ovcheck-20261027-075929-f75d97f6/eonqc-evidence.json",
+      "sha256": "89b02bf8ec00a7e4ea4f7165050383f07a7dc283de4a3e36b96791866d2ac918"
+    },
+    {
+      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-ovcheck-20261027-075929-f75d97f6/ov_a_output.wav",
+      "sha256": "05364c5d09ef345f0307421de8bc3829225c28a60cb68342800bcd8b6882dd42"
+    },
+    {
+      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-ovcheck-20261027-075929-f75d97f6/ov_b_output.wav",
+      "sha256": "05364c5d09ef345f0307421de8bc3829225c28a60cb68342800bcd8b6882dd42"
+    },
+    {
+      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-ovcheck-20261027-075929-f75d97f6/ov_c_output.wav",
+      "sha256": "4bd69574048bf154fa83584eb6673771396c824578fd871f2e9a2be546243b4c"
+    }
+  ],
+  "supersedes": {
+    "path": "quality/reference-1176/output-range-96k-measure-more-20261027.json",
+    "sha256": "5d7355b2b65c525699ce75bdfe6ce2265842b591fbece2dd989b72696c7f4a7d"
+  },
+  "note": "수치는 sources에서 다시 셀 수 있다. 이 파일이 고정하는 것은 결정과 근거뿐이다."
+}

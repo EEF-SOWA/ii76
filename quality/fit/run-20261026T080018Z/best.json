@@ -1,0 +1,11 @@
+{
+  "attack_us": 301.58730158730157,
+  "release_ms": 298.9417655617144,
+  "loss": 0.003429873405382941,
+  "evals": 41,
+  "sensed": [
+    "attack_63pct_ms",
+    "release_63pct_ms"
+  ],
+  "probe_sha256": "644cb795ba4999bd0dcacb96b4d19967a281aeeb503908e41ace4865c6be18bc"
+}

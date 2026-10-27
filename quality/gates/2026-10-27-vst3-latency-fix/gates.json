@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-27T12:59:51+0900",
+  "binary": {
+    "path": "plugin/Ee1176/build-cmake/out/Ee1176.vst3/Contents/MacOS/Ee1176",
+    "sha256": "dbddd1b0285439c60f4168985a80ba0fce7a5db048d7b547b8194eb325ec3254",
+    "built_at": "2026-10-27T12:59:15+0900"
+  },
+  "strictness": 10,
+  "gates": [
+    {
+      "gate": "dsp-tests",
+      "command": [
+        "/Users/sungha/Desktop/EON LLM wiki/EON Audio Plugin/ii76/dsp-tests/run-all.sh"
+      ],
+      "exit": 0,
+      "passed": true,
+      "seconds": 12.3,
+      "log": "1-dsp-tests.log"
+    },
+    {
+      "gate": "pluginval",
+      "command": [
+        "pluginval",
+        "--strictness-level",
+        "10",
+        "--validate-in-process",
+        "/Users/sungha/Desktop/EON LLM wiki/EON Audio Plugin/ii76/plugin/Ee1176/build-cmake/out/Ee1176.vst3"
+      ],
+      "exit": 0,
+      "passed": true,
+      "seconds": 16.2,
+      "log": "2-pluginval.log"
+    },
+    {
+      "gate": "auval",
+      "command": [
+        "auval",
+        "-v",
+        "aufx",
+        "Ee11",
+        "EEFL"
+      ],
+      "exit": 0,
+      "passed": true,
+      "seconds": 0.8,
+      "log": "3-auval.log"
+    }
+  ],
+  "manual_gates": [
+    "Ableton Live 실제 로드·자동화·리콜·렌더",
+    "레벨 매칭 UAD/ii76 blind A/B 청취"
+  ],
+  "note": "자동 게이트만 기록한다. manual_gates는 이 파일로 통과가 아니다."
+}

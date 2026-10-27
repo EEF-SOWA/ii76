@@ -9,7 +9,7 @@
 	<key>CFBundleGetInfoString</key>
 	<string>Ee1176 v1.0.0 Copyright 2026 Eon Audio</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.EonAudio.aax.Ee1176</string>
+	<string>com.eeflabs.aax.Ee1176</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>

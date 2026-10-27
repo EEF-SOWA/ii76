@@ -1,0 +1,55 @@
+{
+  "decision": "keep-spec",
+  "rationale": "피팅이 제안한 값이 인쇄 스펙 밖이다: attack_us 2344(허용 20~800). 스펙을 넘겨 맞추면 하드웨어 재현이라는 전제가 깨지므로 지금 상수를 유지한다.",
+  "condition": {
+    "sample_rate": 96000,
+    "rest_db": -40.0,
+    "step_db": -18.0,
+    "input_db": 9.3
+  },
+  "numbers": {
+    "target": {
+      "attack_63pct_ms": 3.1962,
+      "release_63pct_ms": 78.7128
+    },
+    "measured": {
+      "attack_63pct_ms": 3.188,
+      "release_63pct_ms": 78.396
+    },
+    "gap_pct": {
+      "attack_63pct_ms": -0.26,
+      "release_63pct_ms": -0.4
+    },
+    "per_metric": {
+      "attack_63pct_ms": "keep-spec",
+      "release_63pct_ms": "adopt-target"
+    },
+    "stability": 1.0,
+    "repeated_levels": 3,
+    "fittable": {
+      "attack_63pct_ms": true,
+      "release_63pct_ms": true
+    },
+    "fitted": {
+      "attack_us": 2344.38,
+      "release_ms": 128.61
+    },
+    "spec": {
+      "attack_us": {
+        "bounds": [
+          20,
+          800
+        ],
+        "binding": true
+      },
+      "release_ms": {
+        "bounds": [
+          50,
+          1100
+        ],
+        "binding": false
+      }
+    }
+  },
+  "rollback": "제안 단계 — 상수를 바꾸지 않았다. 적용할 때 별도 evidence에 롤백 명령을 남긴다."
+}

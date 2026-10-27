@@ -1,0 +1,1019 @@
+{
+  "schema_version": 1,
+  "generated_at": "20261027T023219Z",
+  "evidence_class": "dsp-core-offline",
+  "sample_rate": 48000,
+  "block_size": 512,
+  "probe_sha256": "c7fbda256592bfa68ec84b686bb061aec106eaf097a3572656ddebaf59122ffe",
+  "spec_sha256": "f442f6a21b6a99d4fc07103e866daaad9eb6282c371607e68cfc35bf88ff8f7f",
+  "git": {
+    "commit": "d711f93f526004322a1d5700f824d0035976fccf",
+    "dirty_files": 48
+  },
+  "verdict": "pass",
+  "failed": 0,
+  "checks": [
+    {
+      "gate": "ratio_slope",
+      "case": "4:1",
+      "target": "4:1 (+/-10%)",
+      "measured": 4.002,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "4:1 @ -30 dB",
+      "target": "<= 0.1 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "4:1 @ -30 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "4:1 @ -24 dB",
+      "target": "<= 0.1 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "4:1 @ -24 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "4:1 @ -18 dB",
+      "target": "<= 0.1 dB",
+      "measured": -4.488,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "4:1 @ -18 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.002,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "4:1 @ -12 dB",
+      "target": "<= 0.1 dB",
+      "measured": -8.988,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "4:1 @ -12 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.002,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "4:1 @ -6 dB",
+      "target": "<= 0.1 dB",
+      "measured": -13.489,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "4:1 @ -6 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.001,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "4:1 -30->-24 dB",
+      "target": ">= -0.2 dB",
+      "measured": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "4:1 -24->-18 dB",
+      "target": ">= -0.2 dB",
+      "measured": -4.49,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "4:1 -18->-12 dB",
+      "target": ">= -0.2 dB",
+      "measured": -4.501,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "4:1 -12->-6 dB",
+      "target": ">= -0.2 dB",
+      "measured": -4.5,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "4:1 -6->0 dB",
+      "target": ">= -0.2 dB",
+      "measured": -4.501,
+      "pass": true
+    },
+    {
+      "gate": "ratio_slope",
+      "case": "8:1",
+      "target": "8:1 (+/-10%)",
+      "measured": 8.003,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "8:1 @ -30 dB",
+      "target": "<= 0.1 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "8:1 @ -30 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "8:1 @ -24 dB",
+      "target": "<= 0.1 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "8:1 @ -24 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "8:1 @ -18 dB",
+      "target": "<= 0.1 dB",
+      "measured": -2.611,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "8:1 @ -18 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.002,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "8:1 @ -12 dB",
+      "target": "<= 0.1 dB",
+      "measured": -7.862,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "8:1 @ -12 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.002,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "8:1 @ -6 dB",
+      "target": "<= 0.1 dB",
+      "measured": -13.112,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "8:1 @ -6 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.001,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "8:1 -30->-24 dB",
+      "target": ">= -0.2 dB",
+      "measured": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "8:1 -24->-18 dB",
+      "target": ">= -0.2 dB",
+      "measured": -2.614,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "8:1 -18->-12 dB",
+      "target": ">= -0.2 dB",
+      "measured": -5.251,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "8:1 -12->-6 dB",
+      "target": ">= -0.2 dB",
+      "measured": -5.25,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "8:1 -6->0 dB",
+      "target": ">= -0.2 dB",
+      "measured": -5.25,
+      "pass": true
+    },
+    {
+      "gate": "ratio_slope",
+      "case": "12:1",
+      "target": "12:1 (+/-10%)",
+      "measured": 12.007,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "12:1 @ -30 dB",
+      "target": "<= 0.1 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "12:1 @ -30 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "12:1 @ -24 dB",
+      "target": "<= 0.1 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "12:1 @ -24 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "12:1 @ -18 dB",
+      "target": "<= 0.1 dB",
+      "measured": -0.896,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "12:1 @ -18 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "12:1 @ -12 dB",
+      "target": "<= 0.1 dB",
+      "measured": -6.404,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "12:1 @ -12 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.001,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "12:1 @ -6 dB",
+      "target": "<= 0.1 dB",
+      "measured": -11.904,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "12:1 @ -6 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.001,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "12:1 -30->-24 dB",
+      "target": ">= -0.2 dB",
+      "measured": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "12:1 -24->-18 dB",
+      "target": ">= -0.2 dB",
+      "measured": -0.898,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "12:1 -18->-12 dB",
+      "target": ">= -0.2 dB",
+      "measured": -5.508,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "12:1 -12->-6 dB",
+      "target": ">= -0.2 dB",
+      "measured": -5.5,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "12:1 -6->0 dB",
+      "target": ">= -0.2 dB",
+      "measured": -5.5,
+      "pass": true
+    },
+    {
+      "gate": "ratio_slope",
+      "case": "20:1",
+      "target": "20:1 (+/-10%)",
+      "measured": 20.02,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "20:1 @ -30 dB",
+      "target": "<= 0.1 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "20:1 @ -30 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "20:1 @ -24 dB",
+      "target": "<= 0.1 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "20:1 @ -24 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "20:1 @ -18 dB",
+      "target": "<= 0.1 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "20:1 @ -18 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.003,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "20:1 @ -12 dB",
+      "target": "<= 0.1 dB",
+      "measured": -4.737,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "20:1 @ -12 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "20:1 @ -6 dB",
+      "target": "<= 0.1 dB",
+      "measured": -10.438,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "20:1 @ -6 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "20:1 -30->-24 dB",
+      "target": ">= -0.2 dB",
+      "measured": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "20:1 -24->-18 dB",
+      "target": ">= -0.2 dB",
+      "measured": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "20:1 -18->-12 dB",
+      "target": ">= -0.2 dB",
+      "measured": -4.74,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "20:1 -12->-6 dB",
+      "target": ">= -0.2 dB",
+      "measured": -5.7,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "20:1 -6->0 dB",
+      "target": ">= -0.2 dB",
+      "measured": -5.7,
+      "pass": true
+    },
+    {
+      "gate": "ratio_slope",
+      "case": "all-buttons (all)",
+      "target": "12-20:1",
+      "measured": 16.038,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "all-buttons (all) @ -30 dB",
+      "target": "<= 0.1 dB",
+      "measured": -0.0,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "all-buttons (all) @ -30 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "all-buttons (all) @ -24 dB",
+      "target": "<= 0.1 dB",
+      "measured": -5.608,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "all-buttons (all) @ -24 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.005,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "all-buttons (all) @ -18 dB",
+      "target": "<= 0.1 dB",
+      "measured": -11.243,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "all-buttons (all) @ -18 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.006,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "all-buttons (all) @ -12 dB",
+      "target": "<= 0.1 dB",
+      "measured": -16.869,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "all-buttons (all) @ -12 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.006,
+      "pass": true
+    },
+    {
+      "gate": "no_boost_near_threshold",
+      "case": "all-buttons (all) @ -6 dB",
+      "target": "<= 0.1 dB",
+      "measured": -22.495,
+      "pass": true
+    },
+    {
+      "gate": "meter_matches_audio",
+      "case": "all-buttons (all) @ -6 dB",
+      "target": "<= 0.25 dB",
+      "measured": 0.007,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "all-buttons (all) -30->-24 dB",
+      "target": ">= -0.2 dB",
+      "measured": -5.607,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "all-buttons (all) -24->-18 dB",
+      "target": ">= -0.2 dB",
+      "measured": -5.635,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "all-buttons (all) -18->-12 dB",
+      "target": ">= -0.2 dB",
+      "measured": -5.626,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "all-buttons (all) -12->-6 dB",
+      "target": ">= -0.2 dB",
+      "measured": -5.626,
+      "pass": true
+    },
+    {
+      "gate": "gr_monotonic",
+      "case": "all-buttons (all) -6->0 dB",
+      "target": ">= -0.2 dB",
+      "measured": -5.626,
+      "pass": true
+    },
+    {
+      "gate": "frequency_response",
+      "case": "20 Hz",
+      "target": "+/-1 dB vs 1 kHz",
+      "measured": -0.263,
+      "pass": true
+    },
+    {
+      "gate": "frequency_response",
+      "case": "30 Hz",
+      "target": "+/-1 dB vs 1 kHz",
+      "measured": -0.119,
+      "pass": true
+    },
+    {
+      "gate": "frequency_response",
+      "case": "50 Hz",
+      "target": "+/-1 dB vs 1 kHz",
+      "measured": -0.043,
+      "pass": true
+    },
+    {
+      "gate": "frequency_response",
+      "case": "100 Hz",
+      "target": "+/-1 dB vs 1 kHz",
+      "measured": -0.011,
+      "pass": true
+    },
+    {
+      "gate": "frequency_response",
+      "case": "1000 Hz",
+      "target": "+/-1 dB vs 1 kHz",
+      "measured": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "frequency_response",
+      "case": "5000 Hz",
+      "target": "+/-1 dB vs 1 kHz",
+      "measured": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "frequency_response",
+      "case": "10000 Hz",
+      "target": "+/-1 dB vs 1 kHz",
+      "measured": 0.0,
+      "pass": true
+    },
+    {
+      "gate": "frequency_response",
+      "case": "20000 Hz",
+      "target": "+/-1 dB vs 1 kHz",
+      "measured": -0.017,
+      "pass": true
+    }
+  ],
+  "frequency_response": [
+    {
+      "hz": 20,
+      "db_rel_1k": -0.26
+    },
+    {
+      "hz": 30,
+      "db_rel_1k": -0.12
+    },
+    {
+      "hz": 50,
+      "db_rel_1k": -0.04
+    },
+    {
+      "hz": 100,
+      "db_rel_1k": -0.01
+    },
+    {
+      "hz": 1000,
+      "db_rel_1k": 0.0
+    },
+    {
+      "hz": 5000,
+      "db_rel_1k": 0.0
+    },
+    {
+      "hz": 10000,
+      "db_rel_1k": 0.0
+    },
+    {
+      "hz": 20000,
+      "db_rel_1k": -0.02
+    }
+  ],
+  "measurements": {
+    "probe": "ii76-reference-1176",
+    "sample_rate": 48000,
+    "block_size": 512,
+    "attack_sec": 0.0003,
+    "release_sec": 0.3,
+    "input_db": 0.0,
+    "latency_samples": 35,
+    "transient": {
+      "step_from_db": -30.0,
+      "step_to_db": -12.0,
+      "attack_63pct_ms": 0.417,
+      "release_63pct_ms": 211.958,
+      "peak_gr_db": 9.0
+    },
+    "static_curve": [
+      {
+        "ratio": "4:1",
+        "all_buttons": false,
+        "points": [
+          {
+            "in_peak_db": -30.0,
+            "in_db": -33.0103,
+            "out_db": -33.0076,
+            "out_rms_db": -33.0076,
+            "dc_dbfs": -240.0,
+            "gr_db": -0.0027,
+            "gr_meter_db": 0.0
+          },
+          {
+            "in_peak_db": -24.0,
+            "in_db": -27.0103,
+            "out_db": -27.0076,
+            "out_rms_db": -27.0076,
+            "dc_dbfs": -240.0,
+            "gr_db": -0.0027,
+            "gr_meter_db": 0.0
+          },
+          {
+            "in_peak_db": -18.0,
+            "in_db": -21.0103,
+            "out_db": -25.4981,
+            "out_rms_db": -25.4981,
+            "dc_dbfs": -240.0,
+            "gr_db": 4.4878,
+            "gr_meter_db": 4.4901
+          },
+          {
+            "in_peak_db": -12.0,
+            "in_db": -15.0103,
+            "out_db": -23.9986,
+            "out_rms_db": -23.9986,
+            "dc_dbfs": -240.0,
+            "gr_db": 8.9883,
+            "gr_meter_db": 8.9901
+          },
+          {
+            "in_peak_db": -6.0,
+            "in_db": -9.0103,
+            "out_db": -22.499,
+            "out_rms_db": -22.499,
+            "dc_dbfs": -240.0,
+            "gr_db": 13.4887,
+            "gr_meter_db": 13.4901
+          },
+          {
+            "in_peak_db": 0.0,
+            "in_db": -3.0103,
+            "out_db": -20.9997,
+            "out_rms_db": -20.9997,
+            "dc_dbfs": -240.0,
+            "gr_db": 17.9894,
+            "gr_meter_db": 17.9901
+          }
+        ]
+      },
+      {
+        "ratio": "8:1",
+        "all_buttons": false,
+        "points": [
+          {
+            "in_peak_db": -30.0,
+            "in_db": -33.0103,
+            "out_db": -33.0076,
+            "out_rms_db": -33.0076,
+            "dc_dbfs": -240.0,
+            "gr_db": -0.0027,
+            "gr_meter_db": 0.0
+          },
+          {
+            "in_peak_db": -24.0,
+            "in_db": -27.0103,
+            "out_db": -27.0076,
+            "out_rms_db": -27.0076,
+            "dc_dbfs": -240.0,
+            "gr_db": -0.0027,
+            "gr_meter_db": 0.0
+          },
+          {
+            "in_peak_db": -18.0,
+            "in_db": -21.0103,
+            "out_db": -23.6216,
+            "out_rms_db": -23.6216,
+            "dc_dbfs": -240.0,
+            "gr_db": 2.6113,
+            "gr_meter_db": 2.6136
+          },
+          {
+            "in_peak_db": -12.0,
+            "in_db": -15.0103,
+            "out_db": -22.8724,
+            "out_rms_db": -22.8724,
+            "dc_dbfs": -240.0,
+            "gr_db": 7.8621,
+            "gr_meter_db": 7.8636
+          },
+          {
+            "in_peak_db": -6.0,
+            "in_db": -9.0103,
+            "out_db": -22.1227,
+            "out_rms_db": -22.1227,
+            "dc_dbfs": -240.0,
+            "gr_db": 13.1124,
+            "gr_meter_db": 13.1136
+          },
+          {
+            "in_peak_db": 0.0,
+            "in_db": -3.0103,
+            "out_db": -21.373,
+            "out_rms_db": -21.373,
+            "dc_dbfs": -240.0,
+            "gr_db": 18.3627,
+            "gr_meter_db": 18.3636
+          }
+        ]
+      },
+      {
+        "ratio": "12:1",
+        "all_buttons": false,
+        "points": [
+          {
+            "in_peak_db": -30.0,
+            "in_db": -33.0103,
+            "out_db": -33.0076,
+            "out_rms_db": -33.0076,
+            "dc_dbfs": -240.0,
+            "gr_db": -0.0027,
+            "gr_meter_db": 0.0
+          },
+          {
+            "in_peak_db": -24.0,
+            "in_db": -27.0103,
+            "out_db": -27.0076,
+            "out_rms_db": -27.0076,
+            "dc_dbfs": -240.0,
+            "gr_db": -0.0027,
+            "gr_meter_db": 0.0
+          },
+          {
+            "in_peak_db": -18.0,
+            "in_db": -21.0103,
+            "out_db": -21.9059,
+            "out_rms_db": -21.9059,
+            "dc_dbfs": -240.0,
+            "gr_db": 0.8956,
+            "gr_meter_db": 0.8984
+          },
+          {
+            "in_peak_db": -12.0,
+            "in_db": -15.0103,
+            "out_db": -21.4141,
+            "out_rms_db": -21.4141,
+            "dc_dbfs": -240.0,
+            "gr_db": 6.4038,
+            "gr_meter_db": 6.4047
+          },
+          {
+            "in_peak_db": -6.0,
+            "in_db": -9.0103,
+            "out_db": -20.9143,
+            "out_rms_db": -20.9143,
+            "dc_dbfs": -240.0,
+            "gr_db": 11.904,
+            "gr_meter_db": 11.9047
+          },
+          {
+            "in_peak_db": 0.0,
+            "in_db": -3.0103,
+            "out_db": -20.4146,
+            "out_rms_db": -20.4146,
+            "dc_dbfs": -240.0,
+            "gr_db": 17.4043,
+            "gr_meter_db": 17.4047
+          }
+        ]
+      },
+      {
+        "ratio": "20:1",
+        "all_buttons": false,
+        "points": [
+          {
+            "in_peak_db": -30.0,
+            "in_db": -33.0103,
+            "out_db": -33.0076,
+            "out_rms_db": -33.0076,
+            "dc_dbfs": -240.0,
+            "gr_db": -0.0027,
+            "gr_meter_db": 0.0
+          },
+          {
+            "in_peak_db": -24.0,
+            "in_db": -27.0103,
+            "out_db": -27.0076,
+            "out_rms_db": -27.0076,
+            "dc_dbfs": -240.0,
+            "gr_db": -0.0027,
+            "gr_meter_db": 0.0
+          },
+          {
+            "in_peak_db": -18.0,
+            "in_db": -21.0103,
+            "out_db": -21.0076,
+            "out_rms_db": -21.0076,
+            "dc_dbfs": -240.0,
+            "gr_db": -0.0027,
+            "gr_meter_db": 0.0
+          },
+          {
+            "in_peak_db": -12.0,
+            "in_db": -15.0103,
+            "out_db": -19.7477,
+            "out_rms_db": -19.7477,
+            "dc_dbfs": -240.0,
+            "gr_db": 4.7374,
+            "gr_meter_db": 4.7376
+          },
+          {
+            "in_peak_db": -6.0,
+            "in_db": -9.0103,
+            "out_db": -19.4481,
+            "out_rms_db": -19.4481,
+            "dc_dbfs": -240.0,
+            "gr_db": 10.4378,
+            "gr_meter_db": 10.4376
+          },
+          {
+            "in_peak_db": 0.0,
+            "in_db": -3.0103,
+            "out_db": -19.1484,
+            "out_rms_db": -19.1484,
+            "dc_dbfs": -240.0,
+            "gr_db": 16.1381,
+            "gr_meter_db": 16.1376
+          }
+        ]
+      },
+      {
+        "ratio": "all-buttons",
+        "all_buttons": true,
+        "points": [
+          {
+            "in_peak_db": -30.0,
+            "in_db": -33.0103,
+            "out_db": -33.0107,
+            "out_rms_db": -33.0107,
+            "dc_dbfs": -201.49,
+            "gr_db": 0.0004,
+            "gr_meter_db": 0.0
+          },
+          {
+            "in_peak_db": -24.0,
+            "in_db": -27.0103,
+            "out_db": -32.6179,
+            "out_rms_db": -32.6178,
+            "dc_dbfs": -217.4,
+            "gr_db": 5.6076,
+            "gr_meter_db": 5.6028
+          },
+          {
+            "in_peak_db": -18.0,
+            "in_db": -21.0103,
+            "out_db": -32.2533,
+            "out_rms_db": -32.2533,
+            "dc_dbfs": -189.2,
+            "gr_db": 11.243,
+            "gr_meter_db": 11.2374
+          },
+          {
+            "in_peak_db": -12.0,
+            "in_db": -15.0103,
+            "out_db": -31.8791,
+            "out_rms_db": -31.879,
+            "dc_dbfs": -184.38,
+            "gr_db": 16.8688,
+            "gr_meter_db": 16.8624
+          },
+          {
+            "in_peak_db": -6.0,
+            "in_db": -9.0103,
+            "out_db": -31.505,
+            "out_rms_db": -31.5049,
+            "dc_dbfs": -177.13,
+            "gr_db": 22.4947,
+            "gr_meter_db": 22.4874
+          },
+          {
+            "in_peak_db": 0.0,
+            "in_db": -3.0103,
+            "out_db": -31.1309,
+            "out_rms_db": -31.1309,
+            "dc_dbfs": -202.1,
+            "gr_db": 28.1206,
+            "gr_meter_db": 28.1124
+          }
+        ]
+      }
+    ],
+    "frequency_response": [
+      {
+        "hz": 20,
+        "out_db": -33.2707
+      },
+      {
+        "hz": 30,
+        "out_db": -33.1264
+      },
+      {
+        "hz": 50,
+        "out_db": -33.0507
+      },
+      {
+        "hz": 100,
+        "out_db": -33.0183
+      },
+      {
+        "hz": 1000,
+        "out_db": -33.0076
+      },
+      {
+        "hz": 5000,
+        "out_db": -33.0075
+      },
+      {
+        "hz": 10000,
+        "out_db": -33.0075
+      },
+      {
+        "hz": 20000,
+        "out_db": -33.0247
+      }
+    ]
+  }
+}

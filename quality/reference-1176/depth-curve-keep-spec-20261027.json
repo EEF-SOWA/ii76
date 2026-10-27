@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-27T07:55:07+0900",
+  "evidence_class": "decision-record",
+  "gate": "depth-curve",
+  "decision": "keep-spec",
+  "rationale": "피팅이 제안한 값이 인쇄 스펙 밖이다: attack_us 2344(허용 20~800). 스펙을 넘겨 맞추면 하드웨어 재현이라는 전제가 깨지므로 지금 상수를 유지한다.",
+  "condition": {
+    "sample_rate": 96000,
+    "rest_db": -40.0,
+    "step_db": -18.0,
+    "input_db": 9.3
+  },
+  "numbers": {
+    "target": {
+      "attack_63pct_ms": 3.1962,
+      "release_63pct_ms": 78.7128
+    },
+    "measured": {
+      "attack_63pct_ms": 3.188,
+      "release_63pct_ms": 78.396
+    },
+    "gap_pct": {
+      "attack_63pct_ms": -0.26,
+      "release_63pct_ms": -0.4
+    },
+    "per_metric": {
+      "attack_63pct_ms": "keep-spec",
+      "release_63pct_ms": "adopt-target"
+    },
+    "stability": 1.0,
+    "repeated_levels": 3,
+    "fittable": {
+      "attack_63pct_ms": true,
+      "release_63pct_ms": true
+    },
+    "fitted": {
+      "attack_us": 2344.38,
+      "release_ms": 128.61
+    },
+    "spec": {
+      "attack_us": {
+        "bounds": [
+          20,
+          800
+        ],
+        "binding": true
+      },
+      "release_ms": {
+        "bounds": [
+          50,
+          1100
+        ],
+        "binding": false
+      }
+    }
+  },
+  "rollback": "제안 단계 — 상수를 바꾸지 않았다. 적용할 때 별도 evidence에 롤백 명령을 남긴다.",
+  "sources": [
+    {
+      "path": "quality/reference-1176/target-grlevel96-20261027.json",
+      "sha256": "15a50b972fc969bf2b21cd93d90682faf773e1316430fd2f938a456612a4e29d"
+    },
+    {
+      "path": "quality/fit/grlevel96-depth-20261027/best.json",
+      "sha256": "65ebc5f1229b2db2edaeeb5b6ccaf92fc046fc491a121d9c68b1ddeca6bd5ba7"
+    },
+    {
+      "path": "quality/fit/grlevel96-depth-20261027/metrics.csv",
+      "sha256": "0d6d257b67560cdcdcb6c0e161162a4a55716d8b958d391f8b3002bc858b903a"
+    },
+    {
+      "path": "quality/fit/grlevel96-depth-20261027/report.md",
+      "sha256": "7de234463b853375e810eab3bebfe4c771635bac5d135ae0c79959462ee6a29d"
+    }
+  ],
+  "supersedes": null,
+  "note": "수치는 sources에서 다시 셀 수 있다. 이 파일이 고정하는 것은 결정과 근거뿐이다."
+}

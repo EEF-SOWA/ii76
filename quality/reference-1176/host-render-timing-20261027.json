@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "generated_at": "20261027T041243Z",
+  "evidence_class": "installed-vst3-offline-render",
+  "gate": "step-timing",
+  "host": {
+    "binary": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+    "sha256": "b33ce69262f7337344b9e92e2022681a3f03c0273d310ce2b3b8d5958ce5bf1b",
+    "version": "eonqc-host 0.5.0; JUCE v9.0.2"
+  },
+  "sample_rate": 48000,
+  "block_size": 512,
+  "channels": 2,
+  "signal": {
+    "type": "level_step",
+    "low_db": -32.0,
+    "high_db": -12.0,
+    "step_s": 1.0,
+    "hold_s": 1.0,
+    "seconds": 8.0,
+    "attack_carrier_hz": 12000.0,
+    "release_carrier_hz": 1000.0
+  },
+  "resolution_ms": {
+    "attack": 0.083,
+    "release": 1.0
+  },
+  "measurement_algorithm": {
+    "version": "0.3.0+settle10ms",
+    "note": "eonqc.metrics.level_step_timing: pre/post median window widened from 4 carrier periods to max(4 periods, 10 ms). At 12 kHz a 4-period window is 12 samples and straddled the step transient."
+  },
+  "dut": {
+    "uadx": {
+      "plugin": "uadx-1176-sweep",
+      "binary_sha256": "3554ae3ebe602a83afcc7e66d8a1691f5b1e611fb221edaa35af22b208730f03",
+      "manifest": {
+        "path": "Documents/Codex/soundcraft/manifests/uadx-1176-sweep.json",
+        "sha256": "e02c3b65db14d672d64c7a25814b53ad9981e66cd12ffd9e1f17a0af8349c0bb",
+        "run_id": "413842d210961371e978ea714bc7e1cfcb88ec324fd6e2b0a28fe9cc46a7a12d",
+        "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/uadx-1176-sweep-20261027-041236-6d6ad4bd"
+      },
+      "passed": true,
+      "positions": {
+        "attack_000": {
+          "attack_63pct_ms": 1.667,
+          "release_63pct_ms": 77.1,
+          "peak_gr_db": 15.62,
+          "step_latency_samples": 86
+        },
+        "release_000": {
+          "attack_63pct_ms": 1.0,
+          "release_63pct_ms": 1336.4,
+          "peak_gr_db": 15.55,
+          "step_latency_samples": 68
+        },
+        "attack_025": {
+          "attack_63pct_ms": 1.292,
+          "release_63pct_ms": 76.0,
+          "peak_gr_db": 15.6,
+          "step_latency_samples": 86
+        },
+        "release_025": {
+          "attack_63pct_ms": 1.0,
+          "release_63pct_ms": 1124.8,
+          "peak_gr_db": 15.55,
+          "step_latency_samples": 68
+        },
+        "attack_050": {
+          "attack_63pct_ms": 0.917,
+          "release_63pct_ms": 76.4,
+          "peak_gr_db": 15.62,
+          "step_latency_samples": 86
+        },
+        "release_050": {
+          "attack_63pct_ms": 1.0,
+          "release_63pct_ms": 692.3,
+          "peak_gr_db": 15.63,
+          "step_latency_samples": 68
+        },
+        "attack_075": {
+          "attack_63pct_ms": 0.5,
+          "release_63pct_ms": 78.0,
+          "peak_gr_db": 15.73,
+          "step_latency_samples": 86
+        },
+        "release_075": {
+          "attack_63pct_ms": 1.0,
+          "release_63pct_ms": 253.9,
+          "peak_gr_db": 15.69,
+          "step_latency_samples": 68
+        },
+        "attack_100": {
+          "attack_63pct_ms": 0.083,
+          "release_63pct_ms": 80.3,
+          "peak_gr_db": 15.78,
+          "step_latency_samples": 86
+        },
+        "release_100": {
+          "attack_63pct_ms": 1.0,
+          "release_63pct_ms": 79.9,
+          "peak_gr_db": 15.65,
+          "step_latency_samples": 68
+        }
+      }
+    },
+    "ee": {
+      "plugin": "ee-1176-sweep2",
+      "binary_sha256": "18b9b6e6956828a5c61a5bcb22f04e3fe37367b4f05ee77d36632e80b7ec2d28",
+      "manifest": {
+        "path": "Documents/Codex/soundcraft/manifests/ee-1176-sweep2.json",
+        "sha256": "3ebe364480a615732e2eb862d9777523e33f03f2e8116fbcb8e67529271cf233",
+        "run_id": "2c19ebaa3293667fc29b121a5bea7898fd611e7caa6d356f80eb46d7b56756e0",
+        "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-sweep2-20261027-041243-6aeca493"
+      },
+      "passed": true,
+      "positions": {
+        "attack_000": {
+          "attack_63pct_ms": 0.458,
+          "release_63pct_ms": 165.0,
+          "peak_gr_db": 15.0,
+          "step_latency_samples": 35
+        },
+        "attack_025": {
+          "attack_63pct_ms": 0.25,
+          "release_63pct_ms": 165.0,
+          "peak_gr_db": 15.0,
+          "step_latency_samples": 35
+        },
+        "attack_050": {
+          "attack_63pct_ms": 0.083,
+          "release_63pct_ms": 165.0,
+          "peak_gr_db": 15.0,
+          "step_latency_samples": 35
+        },
+        "attack_075": {
+          "attack_63pct_ms": 0.083,
+          "release_63pct_ms": 165.0,
+          "peak_gr_db": 15.0,
+          "step_latency_samples": 35
+        },
+        "attack_100": {
+          "attack_63pct_ms": 0.083,
+          "release_63pct_ms": 165.0,
+          "peak_gr_db": 15.0,
+          "step_latency_samples": 35
+        },
+        "release_000": {
+          "attack_63pct_ms": 1.0,
+          "release_63pct_ms": 1643.0,
+          "peak_gr_db": 15.0,
+          "step_latency_samples": 47
+        },
+        "release_025": {
+          "attack_63pct_ms": 1.0,
+          "release_63pct_ms": 1273.8,
+          "peak_gr_db": 15.0,
+          "step_latency_samples": 47
+        },
+        "release_050": {
+          "attack_63pct_ms": 1.0,
+          "release_63pct_ms": 900.3,
+          "peak_gr_db": 15.0,
+          "step_latency_samples": 47
+        },
+        "release_075": {
+          "attack_63pct_ms": 1.0,
+          "release_63pct_ms": 528.8,
+          "peak_gr_db": 15.0,
+          "step_latency_samples": 47
+        },
+        "release_100": {
+          "attack_63pct_ms": 1.0,
+          "release_63pct_ms": 157.4,
+          "peak_gr_db": 15.0,
+          "step_latency_samples": 47
+        }
+      }
+    }
+  },
+  "verdict": {
+    "direction_confirmed_on_both": {
+      "attack": "knob 감소 = 느림",
+      "release": "knob 감소 = 느림"
+    },
+    "attack_floor_note": "12 kHz 캐리어 한 주기 0.083 ms가 해상도 하한이다. Ee1176은 0.5 이상에서 하한에 붙어 실제 값을 분해하지 못한다.",
+    "open_gap": "attack/release 모두 레퍼런스와 수치가 다르다(표 참조). 피팅 대상은 이 표다.",
+    "landmine": "매니페스트 계약: params_normalized의 키는 계약 인덱스이고 parameter_ids가 계약 인덱스->DUT 파라미터 ID를 매핑한다. Ee1176에서 계약 4=ID 2=Attack, 계약 5=ID 3=Release, 계약 2=ID 0=Input. ee-1176-step/timing-matched/release-law/release-matrix/knob-direction/input-law의 Attack/Release 스윕은 계약 4/5를 쓰므로 라벨이 맞다. 틀린 것은 계약 2(Input 게인)를 스윕한 ee-1176-sweep.json, ee-probe-a000.json, ee-probe-a025.json 세 개뿐이며, 셋 다 ee-1176-sweep2.json이 대체했다. 이 세 파일의 attack 라벨을 근거로 쓰지 말 것.",
+    "hermes_job_002": "공개된 detent별 표는 없다(11개 출처 확인, endpoints만). 따라서 표는 실측으로 만든다."
+    ,
+    "multi_rate_followup": "같은 스윕을 44.1k/96k에서 반복한 결과와 knob->시간 법칙 피팅은 timing-law-20261027.json에 있다. 요지: 릴리즈는 fs 무관(1% 이내), Ee1176 어택은 fs 의존(48k 0.458 ms -> 96k 0.625 ms), Ee1176 어택은 전 구간에서 UADx보다 2.7-12배 빠르고 knob 0.75 이상은 해상도 하한에 붙어 분해되지 않는다."
+  }
+}

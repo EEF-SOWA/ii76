@@ -11,7 +11,7 @@
 	<key>CFBundleIconFile</key>
 	<string>Ee1176.icns</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.EonAudio.app.Ee1176</string>
+	<string>com.eeflabs.app.Ee1176</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>

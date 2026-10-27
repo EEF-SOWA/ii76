@@ -75,7 +75,7 @@ Bundle 이름만으로 Rev A/Rev E/AE 중 어떤 모델이 선택되었는지 �
 UAD 매뉴얼이 명시하는 범위는 다음과 같다.
 
 1. Input은 컴프레션 양과 내부 입력 레벨을 동시에 바꾸며, Output은 최종 레벨을 바꾼다. Limiter Collection 계열에서는 Input과 Output 증가가 각각 왜곡을 늘릴 수 있다.
-2. 20 µs–800 µs attack, 50 ms–1.1 s release 범위를 사용한다. 실제 시간은 ratio와 모델에 따라 달라진다.
+2. 20 µs–800 µs attack, 124 ms–2.171 s release(tau) 범위를 사용한다. 실제 시간은 ratio와 모델에 따라 달라진다.
 3. release는 빠른 회복, 느린 회복, 두 동작 사이의 transition을 갖는 프로그램 의존 구조다.
 4. Rev A는 더 높은 왜곡과 다른 증폭기 특성을, Rev E는 더 선형적인 압축 응답과 다른 프로그램 의존성을 갖는다.
 5. All Button은 단순히 `16:1`로 고정되는 모드가 아니다. 대략 `12:1–20:1` 범위의 ratio와 회로 전체 바이어스 변화, 초기 트랜지언트의 지연성, attack/release 변화가 함께 나타난다.

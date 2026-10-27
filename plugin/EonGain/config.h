@@ -1,16 +1,16 @@
 #define PLUG_NAME "EonGain"
-#define PLUG_MFR "EonAudio"
+#define PLUG_MFR "EEF LABs"
 #define PLUG_VERSION_HEX 0x00010000
 #define PLUG_VERSION_STR "1.0.0"
 #define PLUG_UNIQUE_ID 'Ee76'
-#define PLUG_MFR_ID 'EonA'
+#define PLUG_MFR_ID 'EEFL'
 #define PLUG_URL_STR "https://example.com"
 #define PLUG_EMAIL_STR "contact@example.com"
-#define PLUG_COPYRIGHT_STR "Copyright 2026 Eon Audio"
+#define PLUG_COPYRIGHT_STR "Copyright 2026 EEF LABs"
 #define PLUG_CLASS_NAME EonGain
 
 #define BUNDLE_NAME "EonGain"
-#define BUNDLE_MFR "EonAudio"
+#define BUNDLE_MFR "eeflabs"
 #define BUNDLE_DOMAIN "com"
 
 #define SHARED_RESOURCES_SUBPATH "EonGain"
@@ -38,7 +38,7 @@
 
 #define AAX_TYPE_IDS 'IEF1', 'IEF2'
 #define AAX_TYPE_IDS_AUDIOSUITE 'IEA1', 'IEA2'
-#define AAX_PLUG_MFR_STR "Acme"
+#define AAX_PLUG_MFR_STR "EEF LABs"
 #define AAX_PLUG_NAME_STR "EonGain\nIPEF"
 #define AAX_PLUG_CATEGORY_STR "Effect"
 #define AAX_DOES_AUDIOSUITE 1
