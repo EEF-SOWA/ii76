@@ -25,3 +25,6 @@ __pycache__/
 
 # Rust 크레이트 빌드 산출물
 plugin/*/target/
+
+# 에이전트 로컬 상태(메모리·세션). 저장소에 넣지 않는다.
+.workbuddy-ai/
