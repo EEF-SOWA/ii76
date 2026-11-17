@@ -1,0 +1,33 @@
+[package]
+name = "ee1176-ui"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "EE-1176 hardware faceplate editor (egui). Host-agnostic: the host plugs in through the ParamBridge trait."
+
+[lib]
+name = "ee1176_ui"
+path = "src/lib.rs"
+
+[dependencies]
+egui = { version = "0.37", default-features = false, features = ["default_fonts"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+image = { version = "0.24", default-features = false, features = ["png"] }
+
+# Only needed by the standalone preview binary. A plugin host supplies its own
+# egui context, so none of this is pulled into a host build.
+eframe = { version = "0.37", optional = true, default-features = false, features = ["glow", "default_fonts"] }
+
+[features]
+default = []
+preview = ["dep:eframe"]
+
+[[bin]]
+name = "preview"
+path = "src/bin/preview.rs"
+required-features = ["preview"]
+
+[profile.release]
+lto = "thin"
+strip = "symbols"

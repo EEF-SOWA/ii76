@@ -1,0 +1,869 @@
+{
+  "schema_version": 1,
+  "canvas": {
+    "width": 1400.0,
+    "height": 344.0
+  },
+  "bake_scale": 2.0,
+  "panel": [
+    40.0,
+    0.0,
+    1360.0,
+    279.0
+  ],
+  "modern_strip": [
+    40.0,
+    279.0,
+    1360.0,
+    344.0
+  ],
+  "stripe": [
+    40.0,
+    0.0,
+    1360.0,
+    279.0
+  ],
+  "colors": {
+    "face_top": [
+      46,
+      46,
+      49
+    ],
+    "face_mid": [
+      33,
+      33,
+      36
+    ],
+    "face_bot": [
+      22,
+      22,
+      24
+    ],
+    "stripe_hi": [
+      46,
+      46,
+      49
+    ],
+    "stripe_lo": [
+      33,
+      33,
+      36
+    ],
+    "stripe_edge": [
+      22,
+      22,
+      24
+    ],
+    "ear_hi": [
+      216,
+      212,
+      202
+    ],
+    "ear_mid": [
+      183,
+      179,
+      170
+    ],
+    "ear_lo": [
+      150,
+      146,
+      138
+    ],
+    "skirt_hi": [
+      34,
+      34,
+      37
+    ],
+    "skirt_lo": [
+      18,
+      18,
+      20
+    ],
+    "cap_hi": [
+      214,
+      214,
+      210
+    ],
+    "cap_lo": [
+      52,
+      52,
+      56
+    ],
+    "dome": [
+      235,
+      232,
+      224
+    ],
+    "rocker": [
+      20,
+      20,
+      22
+    ],
+    "rocker_hi": [
+      58,
+      58,
+      62
+    ],
+    "lamp": [
+      255,
+      179,
+      92
+    ],
+    "lamp_dim": [
+      126,
+      82,
+      40
+    ],
+    "meter_face": [
+      217,
+      161,
+      94
+    ],
+    "meter_ink": [
+      74,
+      44,
+      24
+    ],
+    "overload": [
+      192,
+      57,
+      43
+    ],
+    "silkscreen": [
+      236,
+      232,
+      220
+    ],
+    "silkscreen_dim": [
+      154,
+      152,
+      144
+    ],
+    "silkscreen_faint": [
+      102,
+      100,
+      94
+    ],
+    "modern_top": [
+      15,
+      16,
+      19
+    ],
+    "modern_bot": [
+      8,
+      9,
+      12
+    ],
+    "modern_divider": [
+      50,
+      50,
+      50
+    ],
+    "needle": [
+      26,
+      24,
+      22
+    ],
+    "needle_shadow": [
+      90,
+      52,
+      20
+    ],
+    "glass_highlight": [
+      255,
+      252,
+      238
+    ]
+  },
+  "plates": {
+    "reve": {
+      "face_top": [
+        46,
+        46,
+        49
+      ],
+      "face_mid": [
+        33,
+        33,
+        36
+      ],
+      "face_bot": [
+        22,
+        22,
+        24
+      ],
+      "stripe_hi": [
+        46,
+        46,
+        49
+      ],
+      "stripe_lo": [
+        33,
+        33,
+        36
+      ],
+      "stripe_edge": [
+        22,
+        22,
+        24
+      ],
+      "revision_text": "REV E  BLACKFACE"
+    },
+    "reva": {
+      "face_top": [
+        62,
+        64,
+        72
+      ],
+      "face_mid": [
+        44,
+        46,
+        53
+      ],
+      "face_bot": [
+        26,
+        27,
+        32
+      ],
+      "stripe_hi": [
+        34,
+        62,
+        138
+      ],
+      "stripe_lo": [
+        11,
+        25,
+        72
+      ],
+      "stripe_edge": [
+        6,
+        13,
+        38
+      ],
+      "revision_text": "REV A  BLUESTRIPE"
+    }
+  },
+  "meter_scale": {
+    "sweep_min_deg": -32.0,
+    "sweep_max_deg": 32.0,
+    "vu_labels": [
+      "-20",
+      "-10",
+      "-7",
+      "-5",
+      "-3",
+      "0",
+      "+1",
+      "+2",
+      "+3"
+    ],
+    "vu_slots": 9,
+    "gr_labels": [
+      "100",
+      "80",
+      "60",
+      "40",
+      "20",
+      "0"
+    ],
+    "gr_slots": 6,
+    "red_zone_t": 0.845,
+    "gr_max_db": 20.0,
+    "output_reference_db": {
+      "plus8": -14.0,
+      "plus4": -18.0
+    },
+    "vu_span_db": 23.0
+  },
+  "meter_needle": {
+    "omega_rad_s": 13.13,
+    "zeta": 0.8,
+    "rise_99_ms": 300.0,
+    "fall_99_ms": 300.0,
+    "max_overshoot": 0.02,
+    "frame_dt_clamp": {
+      "min": 0.008333333,
+      "max": 0.033333333
+    }
+  },
+  "interaction": {
+    "drag_full_range_px": 200.0,
+    "shift_scale": 0.1,
+    "wheel_step": 0.02,
+    "arrow_step": 0.02,
+    "page_step": 0.2,
+    "min_hit_size": 24.0,
+    "tooltip_delay_ms": 350.0,
+    "value_readout_ms": 800.0,
+    "value_readout_height": 13.0,
+    "focus_ring_offset": 2.0,
+    "focus_ring_width": 1.0,
+    "hover_brighten": 0.04,
+    "hover_fade_ms": 120.0,
+    "lamp_fade_ms": 80.0,
+    "button_return_ms": 80.0,
+    "scale_min": 0.75,
+    "scale_max": 1.0
+  },
+  "branding": {
+    "manufacturer": "EEF LABs",
+    "model_line": "1176 FET LIMITING AMPLIFIER",
+    "model_wordmark": "EE-1176",
+    "revision_reve": "REV E  BLACKFACE",
+    "revision_reva": "REV A  BLUESTRIPE"
+  },
+  "textures": {
+    "big_skirt": {
+      "file": "part-big-skirt.png",
+      "w": 105.0,
+      "h": 105.0,
+      "scale": 2.0
+    },
+    "big_cap": {
+      "file": "part-big-cap.png",
+      "w": 105.0,
+      "h": 105.0,
+      "scale": 2.0
+    },
+    "small_dome": {
+      "file": "part-small-dome.png",
+      "w": 47.0,
+      "h": 47.0,
+      "scale": 2.0
+    },
+    "rocker_up": {
+      "file": "part-rocker-up.png",
+      "w": 30.0,
+      "h": 40.0,
+      "scale": 2.0
+    },
+    "rocker_down": {
+      "file": "part-rocker-down.png",
+      "w": 30.0,
+      "h": 40.0,
+      "scale": 2.0
+    },
+    "lamp": {
+      "file": "part-lamp.png",
+      "w": 14.0,
+      "h": 14.0,
+      "scale": 2.0
+    },
+    "meter_housing": {
+      "file": "part-meter-housing.png",
+      "w": 200.0,
+      "h": 110.0,
+      "scale": 2.0
+    },
+    "meter_face": {
+      "file": "part-meter-face.png",
+      "w": 185.0,
+      "h": 95.0,
+      "scale": 2.0
+    },
+    "meter_glass": {
+      "file": "part-meter-glass.png",
+      "w": 185.0,
+      "h": 95.0,
+      "scale": 2.0
+    }
+  },
+  "meter_face": {
+    "rect": [
+      920.34,
+      86.0,
+      1105.34,
+      181.0
+    ],
+    "pivot": [
+      1012.84,
+      165.8
+    ],
+    "pivot_local": [
+      92.5,
+      79.8
+    ],
+    "arc_radius": 59.052,
+    "needle_radius": 54.918,
+    "vu_outer_radius": 58.461,
+    "vu_label_radius": 67.91,
+    "gr_inner_radius": 25.983,
+    "gr_label_radius": 42.517,
+    "overload_outer_radius": 64.957
+  },
+  "parts": {
+    "input_knob": {
+      "rect": [
+        90.6,
+        49.5,
+        266.6,
+        225.5
+      ],
+      "control": [
+        90.6,
+        49.5,
+        266.6,
+        225.5
+      ],
+      "centre": [
+        178.6,
+        137.5
+      ],
+      "skirt": {
+        "tex": "big_skirt",
+        "rect": [
+          126.1,
+          85.0,
+          231.1,
+          190.0
+        ]
+      },
+      "cap": {
+        "tex": "big_cap",
+        "pivot": [
+          178.6,
+          137.5
+        ],
+        "cap_centre": [
+          178.6,
+          137.5
+        ],
+        "cap_radius": 52.5
+      }
+    },
+    "output_knob": {
+      "rect": [
+        387.6,
+        49.5,
+        563.6,
+        225.5
+      ],
+      "control": [
+        387.6,
+        49.5,
+        563.6,
+        225.5
+      ],
+      "centre": [
+        475.6,
+        137.5
+      ],
+      "skirt": {
+        "tex": "big_skirt",
+        "rect": [
+          423.1,
+          85.0,
+          528.1,
+          190.0
+        ]
+      },
+      "cap": {
+        "tex": "big_cap",
+        "pivot": [
+          475.6,
+          137.5
+        ],
+        "cap_centre": [
+          475.6,
+          137.5
+        ],
+        "cap_radius": 52.5
+      }
+    },
+    "attack_knob": {
+      "rect": [
+        628.0,
+        36.33,
+        706.0,
+        114.33
+      ],
+      "control": [
+        628.0,
+        36.33,
+        706.0,
+        114.33
+      ],
+      "centre": [
+        667.0,
+        75.33
+      ],
+      "skirt": null,
+      "cap": {
+        "tex": "small_dome",
+        "pivot": [
+          667.0,
+          75.33
+        ],
+        "cap_centre": [
+          667.0,
+          75.33
+        ],
+        "cap_radius": 23.5
+      }
+    },
+    "release_knob": {
+      "rect": [
+        628.0,
+        161.88,
+        706.0,
+        239.88
+      ],
+      "control": [
+        628.0,
+        161.88,
+        706.0,
+        239.88
+      ],
+      "centre": [
+        667.0,
+        200.88
+      ],
+      "skirt": null,
+      "cap": {
+        "tex": "small_dome",
+        "pivot": [
+          667.0,
+          200.88
+        ],
+        "cap_centre": [
+          667.0,
+          200.88
+        ],
+        "cap_radius": 23.5
+      }
+    },
+    "mix_knob": {
+      "rect": [
+        188.0,
+        298.0,
+        222.0,
+        332.0
+      ],
+      "control": [
+        166.0,
+        276.0,
+        244.0,
+        354.0
+      ],
+      "centre": [
+        205.0,
+        315.0
+      ],
+      "skirt": null,
+      "cap": {
+        "tex": "small_dome",
+        "pivot": [
+          205.0,
+          315.0
+        ],
+        "cap_centre": [
+          205.0,
+          315.0
+        ],
+        "cap_radius": 23.5
+      }
+    },
+    "headroom_knob": {
+      "rect": [
+        329.0,
+        298.0,
+        363.0,
+        332.0
+      ],
+      "control": [
+        307.0,
+        276.0,
+        385.0,
+        354.0
+      ],
+      "centre": [
+        346.0,
+        315.0
+      ],
+      "skirt": null,
+      "cap": {
+        "tex": "small_dome",
+        "pivot": [
+          346.0,
+          315.0
+        ],
+        "cap_centre": [
+          346.0,
+          315.0
+        ],
+        "cap_radius": 23.5
+      }
+    },
+    "tilt_knob": {
+      "rect": [
+        470.0,
+        298.0,
+        504.0,
+        332.0
+      ],
+      "control": [
+        448.0,
+        276.0,
+        526.0,
+        354.0
+      ],
+      "centre": [
+        487.0,
+        315.0
+      ],
+      "skirt": null,
+      "cap": {
+        "tex": "small_dome",
+        "pivot": [
+          487.0,
+          315.0
+        ],
+        "cap_centre": [
+          487.0,
+          315.0
+        ],
+        "cap_radius": 23.5
+      }
+    },
+    "ratio_slot": {
+      "rect": [
+        838.4,
+        36.27,
+        891.2,
+        242.73
+      ],
+      "rockers": [
+        [
+          853.4,
+          39.916,
+          889.2,
+          73.916
+        ],
+        [
+          853.4,
+          81.208,
+          889.2,
+          115.208
+        ],
+        [
+          853.4,
+          122.5,
+          889.2,
+          156.5
+        ],
+        [
+          853.4,
+          163.792,
+          889.2,
+          197.792
+        ],
+        [
+          853.4,
+          205.084,
+          889.2,
+          239.084
+        ]
+      ],
+      "lamps": [
+        [
+          840.4,
+          51.416,
+          851.4,
+          62.416
+        ],
+        [
+          840.4,
+          92.708,
+          851.4,
+          103.708
+        ],
+        [
+          840.4,
+          134.0,
+          851.4,
+          145.0
+        ],
+        [
+          840.4,
+          175.292,
+          851.4,
+          186.292
+        ],
+        [
+          840.4,
+          216.584,
+          851.4,
+          227.584
+        ]
+      ],
+      "labels": [
+        "20",
+        "12",
+        "8",
+        "4",
+        "ALL"
+      ],
+      "label_rect": [
+        812.4,
+        36.27,
+        838.4,
+        242.73
+      ]
+    },
+    "meter_mode_slot": {
+      "rect": [
+        1162.0,
+        44.64,
+        1201.6,
+        234.36
+      ],
+      "levers": [
+        [
+          1164.0,
+          46.64,
+          1199.6,
+          90.07
+        ],
+        [
+          1164.0,
+          94.07,
+          1199.6,
+          137.5
+        ],
+        [
+          1164.0,
+          141.5,
+          1199.6,
+          184.93
+        ],
+        [
+          1164.0,
+          188.93,
+          1199.6,
+          232.36
+        ]
+      ],
+      "labels": [
+        "GR",
+        "+8",
+        "+4",
+        "OFF"
+      ],
+      "label_rect": [
+        1207.6,
+        44.64,
+        1247.6,
+        234.36
+      ]
+    },
+    "meter": {
+      "housing_rect": [
+        912.84,
+        78.5,
+        1112.84,
+        188.5
+      ],
+      "face_rect": [
+        920.34,
+        86.0,
+        1105.34,
+        181.0
+      ]
+    },
+    "badge": {
+      "rect": [
+        991.84,
+        16.0,
+        1033.84,
+        44.0
+      ]
+    },
+    "color_rocker": {
+      "rect": [
+        600.0,
+        291.0,
+        690.0,
+        321.0
+      ]
+    },
+    "quality_rocker": {
+      "rect": [
+        730.0,
+        291.0,
+        820.0,
+        321.0
+      ]
+    },
+    "revision_rocker": {
+      "rect": [
+        860.0,
+        291.0,
+        950.0,
+        321.0
+      ]
+    },
+    "preset_button": {
+      "rect": [
+        1020.0,
+        291.0,
+        1110.0,
+        321.0
+      ]
+    }
+  },
+  "plate_tiles": {
+    "reve": [
+      {
+        "tex": "plate_reve_0",
+        "rect": [
+          0.0,
+          0.0,
+          700.0,
+          344.0
+        ]
+      },
+      {
+        "tex": "plate_reve_1",
+        "rect": [
+          700.0,
+          0.0,
+          1400.0,
+          344.0
+        ]
+      }
+    ],
+    "reva": [
+      {
+        "tex": "plate_reva_0",
+        "rect": [
+          0.0,
+          0.0,
+          700.0,
+          344.0
+        ]
+      },
+      {
+        "tex": "plate_reva_1",
+        "rect": [
+          700.0,
+          0.0,
+          1400.0,
+          344.0
+        ]
+      }
+    ]
+  },
+  "z_order": [
+    "plate",
+    "skirt",
+    "cap",
+    "pointer",
+    "rocker",
+    "lamp",
+    "meter_housing",
+    "meter_face",
+    "needle",
+    "glass",
+    "focus_ring"
+  ]
+}

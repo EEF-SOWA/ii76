@@ -22,3 +22,6 @@ xcuserdata/
 dsp-tests/fet1176_*
 !dsp-tests/fet1176_*.cpp
 __pycache__/
+
+# Rust 크레이트 빌드 산출물
+plugin/*/target/
