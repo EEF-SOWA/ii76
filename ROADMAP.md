@@ -1,7 +1,7 @@
 # 1176-style FET Compressor VST3 — 구현 로드맵
 
 > 근거 문서: `Engineering the 1176_ A Blueprint for a Circuit-Accurate VST3 Emulator on macOS.pdf`
-> 현재 상태: 코드 없음 (문서/기획 단계). 이 파일은 실행 가능한 단계별 계획이다.
+> 현재 상태: Phase 1–7 핵심 DSP·UI·pluginval/auval 검증 구현 완료(`plugin/Ee1176/`, `dsp-tests/`). 실측 보정과 DAW 청취 검증만 남음.
 
 ## 0. 전제 결정 사항 (착수 전 확정 필요)
 
