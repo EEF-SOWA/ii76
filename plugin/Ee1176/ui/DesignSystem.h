@@ -374,53 +374,6 @@ inline void FillGradient(IGraphics& g, const IPattern& pattern, const IRECT& r, 
 }
 
 // ---------------------------------------------------------------------------
-// Offscreen capture (debug aid). While the sentinel file /tmp/EE1176_DUMP_UI
-// exists, every instrumented control renders its content into a layer, saves
-// the raw RGBA plus its rect, and the last one removes the sentinel. A small
-// Python compositor reassembles the exact panel image offscreen — useful when
-// the plug-in window is buried under other full-screen apps.
-// ---------------------------------------------------------------------------
-#include "IGraphicsPrivate.h"
-
-inline bool DebugDumpActive()
-{
-  std::FILE* f = std::fopen("/tmp/EE1176_DUMP_UI", "rb");
-  if (!f)
-    return false;
-  std::fclose(f);
-  return true;
-}
-
-inline void DebugDumpLayer(IGraphics& g, const ILayerPtr& layer, const char* path)
-{
-  if (!layer)
-    return;
-  RawBitmapData data;
-  g.GetLayerBitmapData(layer, data);
-  const APIBitmap* bmp = layer->GetAPIBitmap();
-  if (!bmp)
-    return;
-  int w = bmp->GetWidth();
-  int h = bmp->GetHeight();
-  float scale = bmp->GetScale();
-  std::FILE* f = std::fopen(path, "wb");
-  if (!f)
-    return;
-  std::fwrite("EEL1", 1, 4, f);
-  std::fwrite(&w, sizeof(int), 1, f);
-  std::fwrite(&h, sizeof(int), 1, f);
-  std::fwrite(&scale, sizeof(float), 1, f);
-  if (data.GetSize() > 0)
-    std::fwrite(data.Get(), 1, data.GetSize(), f);
-  std::fclose(f);
-}
-
-inline void DebugDumpClearSentinel()
-{
-  std::remove("/tmp/EE1176_DUMP_UI");
-}
-
-// ---------------------------------------------------------------------------
 // ds::time — knob travel constants shared by the DSP mapping and the printed
 // scales so the panel and the parameters can never drift apart.
 // ---------------------------------------------------------------------------

@@ -6,33 +6,8 @@
 #include "ui/HardwareParts.h"
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
-#include <cstdlib>
 #include <string>
 #include <vector>
-
-#ifdef OS_MAC
-#include <objc/message.h>
-#include <objc/runtime.h>
-// Debug aid: EE1176_FLOAT_UI=1 floats the editor above every other window so
-// the faceplate can be inspected while other kiosk-style apps hold the screen.
-// Purely opt-in through the environment; normal launches are unaffected.
-static void FloatEditorWindow(void* pView)
-{
-  if (!pView)
-    return;
-  // IGraphicsMac::GetWindow() hands back the platform NSView; the window lives
-  // one `-window` hop above it.
-  using WindowFn = id (*)(id, SEL);
-  id win = reinterpret_cast<WindowFn>(objc_msgSend)(static_cast<id>(pView), sel_registerName("window"));
-  if (!win)
-    return;
-  using SetLevelFn = void (*)(id, SEL, long);
-  reinterpret_cast<SetLevelFn>(objc_msgSend)(win, sel_registerName("setLevel:"), 3); // NSFloatingWindowLevel
-  using OrderFrontFn = void (*)(id, SEL, id);
-  reinterpret_cast<OrderFrontFn>(objc_msgSend)(win, sel_registerName("makeKeyAndOrderFront:"), nil);
-}
-#endif
 
 Ee1176::Ee1176(const InstanceInfo& info)
 : iplug::Plugin(info, MakeConfig(kNumParams, kNumPresets))
@@ -207,14 +182,6 @@ void Ee1176::OnUIOpen()
 {
   Plugin::OnUIOpen();
 
-#ifdef OS_MAC
-  // TEMPORARY visual-verification aid — NOT for commit. Floats the editor above
-  // other windows when /tmp/EE1176_FLOAT_UI exists, so the faceplate can be
-  // screen-captured while the IDE holds the screen.
-  if (std::fopen("/tmp/EE1176_FLOAT_UI", "rb") != nullptr)
-    FloatEditorWindow(GetUI() ? GetUI()->GetWindow() : nullptr);
-#endif
-
   if (auto* pUI = GetUI())
   {
     if (auto* pControl = pUI->GetControlWithTag(kCtrlTagRatioSwitch))
@@ -237,6 +204,11 @@ void Ee1176::OnReset()
   mCircuitIO[0].assign(GetBlockSize(), 0.0f);
   mCircuitIO[1].assign(GetBlockSize(), 0.0f);
 #endif
+
+  // 호스트가 초기 파라미터 값을 보내지 않아도 DSP가 패널 기본값과 같은
+  // 상태로 시작하도록 전체 파라미터를 한 번 동기화한다.
+  for (int i = 0; i < kNumParams; ++i)
+    OnParamChange(i);
 
   // 새츄레이션 등급이 지연을 만든다(2x = half-band FIR 왕복 35 샘플). 실제 값은
   // 코어가 계산해 주므로 그대로 호스트에 보고한다 — PDC가 이 값에 맞춰진다.
@@ -365,34 +337,6 @@ void Ee1176::OnParamChangeUI(int paramIdx, EParamSource /*source*/)
 
 void Ee1176::OnIdle()
 {
-#ifdef OS_MAC
-  // Debug aid, off by default: touching /tmp/EE1176_FLOAT_UI (or setting
-  // EE1176_FLOAT_UI=1) floats the editor above every other window so the
-  // faceplate can be inspected while other apps hold the screen. Attempted
-  // from OnIdle because the platform view is not attached to its window yet
-  // when OnUIOpen fires.
-  if (!mFloatedUI)
-  {
-    bool wantFloat = std::getenv("EE1176_FLOAT_UI") != nullptr;
-    if (!wantFloat)
-    {
-      std::FILE* f = std::fopen("/tmp/EE1176_FLOAT_UI", "rb");
-      if (f) { wantFloat = true; std::fclose(f); }
-    }
-    if (wantFloat)
-    {
-      if (auto* pUI = GetUI())
-      {
-        if (pUI->GetWindow())
-        {
-          FloatEditorWindow(pUI->GetWindow());
-          mFloatedUI = true;
-        }
-      }
-    }
-  }
-#endif
-
   mMeterSender.TransmitData(*this);
 }
 

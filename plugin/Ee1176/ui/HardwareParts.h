@@ -53,9 +53,7 @@ class DomeKnobControl : public KnobDragBase
 public:
   DomeKnobControl(const IRECT& bounds, int paramIdx, bool attenuationMap, bool small)
   : KnobDragBase(bounds, paramIdx), mAttenuationMap(attenuationMap), mSmall(small)
-  {
-    std::snprintf(mDumpName, sizeof(mDumpName), "/tmp/ee1176_ui/knob_%d.raw", paramIdx);
-  }
+  {}
 
   float PointerAngle() const override
   {
@@ -73,17 +71,6 @@ public:
 
   void Draw(IGraphics& g) override
   {
-    if (DebugDumpActive())
-    {
-      g.StartLayer(this, mRECT);
-      DrawDomeKnobBody(g, mRECT, mSmall);
-      DrawDomeKnobPointer(g, mRECT, PointerAngle());
-      ILayerPtr dump = g.EndLayer();
-      DebugDumpLayer(g, dump, mDumpName);
-      g.DrawLayer(dump);
-      return;
-    }
-
     // The dome body never changes with the value, so it is cached into a
     // layer and only the engraved pointer is drawn live while dragging.
     if (!g.CheckLayer(mBody))
@@ -100,7 +87,6 @@ private:
   bool mAttenuationMap;
   bool mSmall;
   ILayerPtr mBody;
-  char mDumpName[64];
 };
 
 // ---------------------------------------------------------------------------
@@ -242,15 +228,6 @@ public:
 
   void Draw(IGraphics& g) override
   {
-    if (DebugDumpActive())
-    {
-      g.StartLayer(this, mRECT);
-      DrawRatio(g);
-      ILayerPtr dump = g.EndLayer();
-      DebugDumpLayer(g, dump, "/tmp/ee1176_ui/ratio.raw");
-      g.DrawLayer(dump);
-      return;
-    }
     DrawRatio(g);
   }
 
@@ -368,15 +345,6 @@ public:
 
   void Draw(IGraphics& g) override
   {
-    if (DebugDumpActive())
-    {
-      g.StartLayer(this, mRECT);
-      DrawMeter(g);
-      ILayerPtr dump = g.EndLayer();
-      DebugDumpLayer(g, dump, "/tmp/ee1176_ui/meter.raw");
-      g.DrawLayer(dump);
-      return;
-    }
     DrawMeter(g);
   }
 
@@ -611,15 +579,6 @@ public:
 
   void Draw(IGraphics& g) override
   {
-    if (DebugDumpActive())
-    {
-      g.StartLayer(this, mRECT);
-      DrawSlot(g);
-      ILayerPtr dump = g.EndLayer();
-      DebugDumpLayer(g, dump, "/tmp/ee1176_ui/meterswitch.raw");
-      g.DrawLayer(dump);
-      return;
-    }
     DrawSlot(g);
   }
 
@@ -691,16 +650,6 @@ public:
 
   void Draw(IGraphics& g) override
   {
-    if (DebugDumpActive())
-    {
-      g.StartLayer(this, mRECT);
-      DrawPreset(g);
-      ILayerPtr dump = g.EndLayer();
-      DebugDumpLayer(g, dump, "/tmp/ee1176_ui/preset.raw");
-      g.DrawLayer(dump);
-      DebugDumpClearSentinel(); // attached last — every control has dumped
-      return;
-    }
     DrawPreset(g);
   }
 

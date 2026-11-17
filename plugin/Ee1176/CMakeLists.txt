@@ -1,10 +1,8 @@
 cmake_minimum_required(VERSION 3.14)
 
-# Universal Binary 기본값. project() 이전에 설정해야 컴파일러 감지 단계부터 반영된다.
-# 커맨드라인에서 -DCMAKE_OSX_ARCHITECTURES=... 로 넘기면 그 값이 우선한다.
-if(APPLE AND NOT DEFINED CMAKE_OSX_ARCHITECTURES)
-  set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "Build architectures for macOS" FORCE)
-endif()
+# 로컬 빌드는 네이티브 아키텍처로만 빌드한다. 배포용 Universal Binary는
+# 릴리스 빌드에서만 명시한다:
+#   cmake -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" ...
 
 project(Ee1176 VERSION 1.0.0)
 

@@ -8,7 +8,7 @@
 - **모델링 전략**: MNA 기반 WDF(최고 정확도, 고난도) 대신 **비헤이비어럴 모델**(Erick Tarr 'Hack Audio' 방식 + saturation curve)로 1차 착수. WDF는 Phase 5 이후 선택적 고도화 항목으로 분리.
 - **프레임워크**: ~~JUCE~~ → **iPlug2**로 전환 확정. VST3 SDK는 iPlug2가 서드파티로 벤더링하는 버전을 그대로 사용.
 - **타깃 포맷**: VST3 단독 우선 (AU/AAX는 iPlug2 프로젝트 템플릿 설정만 열어두고 뒤로 미룸).
-- **타깃 아키텍처**: Universal Binary (x86_64 + arm64) — Phase 1부터 Xcode/CMake 설정에 반영.
+- **타깃 아키텍처**: 릴리스 빌드는 Universal Binary (x86_64 + arm64), 로컬 빌드는 네이티브(arm64). 릴리스 빌드에서만 `-DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"`를 넘긴다 (2026-11-18 변경).
 - **하드웨어 리비전**: 1차 릴리스는 단일 리비전(Blackface/Rev E 특성, 상대적으로 선형)만 구현. Rev A(Bluestripe) 및 All-Buttons-In 왜곡 프로파일은 Phase 3에서 스위처블 옵션으로 추가.
 
 ### 0.1 실시간 오디오 스레드 안전 원칙 (모든 Phase에 공통 적용)
@@ -36,7 +36,7 @@
   - `OnReset()`→`prepare()`, `OnParamChange()`→`setGainDb()`, `ProcessBlock()`→`process()` 위임
 - [x] CMake(Ninja) 빌드 성공, `EonGain.vst3`가 `~/Library/Audio/Plug-Ins/VST3/`에 자동 설치됨
 - [x] **iPlug2 자체 버그 발견/패치**: `Scripts/cmake/{FindiPlug2,APP,AUv3iOS}.cmake`의 `-include ${IPLUG_DIR}/IPlugOBJCPrefix.pch` 플래그가 `SHELL:`/`COMPILE_FLAGS` 컨텍스트에서 따옴표 없이 넘어가, 경로에 공백이 있으면(`.../EON LLM wiki/...`) 토큰이 깨져 컴파일 실패 → 경로를 큰따옴표로 감싸도록 로컬 패치
-- [x] **Universal Binary 적용 완료** — `CMakeLists.txt`에 `project()` 이전 `CMAKE_OSX_ARCHITECTURES "x86_64;arm64"` 기본값 추가, 별도 플래그 없이도 `lipo -info`로 x86_64+arm64 fat binary 확인됨
+- [x] **Universal Binary 릴리스 빌드** — 릴리스 빌드에서 `-DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"`를 넘겨 생성하고 `lipo -info`로 확인한다. 2026-11-18부터 로컬 기본값은 네이티브(arm64)라 빌드 시간이 절반이다.
 - [x] **Git 저장소 분리 완료** — `ii76/` 하위에 별도 `git init` (홈 디렉토리 저장소와 무관), `iPlug2/`는 `.gitignore`로 제외하고 `scripts/setup-iplug2.sh` + `patches/iplug2-space-in-path-fix.patch`로 재현 가능하게 구성
 - [x] **로드 테스트 완료 (pluginval)** — `EonGain.vst3`, `Ee1176.vst3` 둘 다 strictness-level 5(오디오 처리/자동화/스테이트/버스 구성, 샘플레이트 44.1k·48k·96k × 블록 64~1024 전 조합) 및 `Ee1176`은 level 10(파라미터 퍼징 포함)까지 SUCCESS. 실제 DAW 청취 검증(Logic 등)은 여전히 미실시 — 자동화 도구로는 크래시/스레드 안전성/버스 협상까지만 확인 가능
   - Steinberg VST3 SDK의 공식 `validator` 툴은 시도했으나 `Dependencies/IPlug/VST3_SDK/public.sdk/samples/vst-hosting`가 서브모듈 체크아웃에 존재하지 않아 빌드 불가(업스트림 구조 확인 필요) — pluginval로 대체
@@ -170,14 +170,14 @@
 - [x] **템플릿 식별자 잔재 버그 발견·수정 (배포 블로커였음)** — `duplicate.py`가 `config.h`만 갱신하고 `resources/*.plist`는 손대지 않아, AU가 템플릿 기본값 `aufx Ipef Acme`로 등록되고 있었다. VST3는 `config.h`의 `PLUG_UNIQUE_ID`를 런타임에 쓰지만 **AU는 plist를 읽기 때문에** VST3 검증만으로는 드러나지 않았던 문제. 그대로 배포했다면 이름을 바꾸지 않은 다른 IPlugEffect 파생 플러그인과 AU 등록이 충돌했을 것
   - 전체 plist의 `Ipef`→`Ee11`, `Acme`→`EonA`, 저작권 문자열 `Copyright 2025 Acme Inc`→`Copyright 2026 Eon Audio` 수정
   - `config.h`의 AAX 식별자(`IEF1`/`IEA1`)와 `AAX_PLUG_MFR_STR "Acme"`, 그리고 게인 플러그인 시절 그대로였던 `CLAP_DESCRIPTION`도 함께 정리
-  - 수정 후 `aufx Ee11 EonA`로 정상 등록 확인
+  - 수정 후 `aufx Ee11 EonA`로 정상 등록 확인 (2026-10-27 이후 manufacturer는 `EEFL`)
 - [x] **다중 인스턴스 동시 부하 테스트** — pluginval level 10(퍼징 포함)을 6개 프로세스 동시 + 랜덤 순서 2회 반복으로 실행, 전부 SUCCESS. 전역/정적 상태 없음(Phase 5)이 실제로도 확인됨
 - [x] `~/Library/Audio/Plug-Ins/VST3/` 및 `~/Library/Audio/Plug-Ins/Components/` 설치 검증 — 빌드 시 자동 배포되고 호스트가 정상 인식
 - [x] 서명/공증 스크립트 작성(`scripts/sign-and-notarize.sh`) — Developer ID 서명 + Hardened Runtime + timestamp → `ditto` zip → `notarytool submit --wait` → `stapler staple` → `spctl` 확인까지 자동화. 인증서가 없으면 제출 단계까지 가지 않고 즉시 명확한 오류를 내도록 사전 검사 포함(검증 완료)
 - [ ] **Developer ID 서명 + 공증 실행 — 사용자 조치 필요(블로커)**. 현재 이 Mac에는 `Apple Development` 인증서만 있고 배포에 필요한 **`Developer ID Application` 인증서가 없다**. 이건 Apple Developer Program 유료 멤버십으로 발급받아야 하는 것이라 대신 처리할 수 없다. 발급 후 `SIGN_IDENTITY`/`NOTARY_PROFILE`을 설정하고 위 스크립트를 실행하면 된다
   - 현재 빌드는 ad-hoc(linker-signed) 상태 — 이 Mac에서는 동작하지만 다른 사람에게 배포하면 Gatekeeper에 막힌다
 - [ ] UAD 1176 등 상용 레퍼런스와의 레벨 매칭 A/B 청취 테스트 — 미실시(청취/모니터링 증거 필요)
-- [x] Ableton Live VST3 로드 확인 — 실제 호스트 장치·파라미터·레이턴시 표시 확인. DAW 청취 품질은 별도 게이트. 2026-09-22에 REAPER에서도 동일 형태의 로드 확인을 실행했으나 그 기록은 당시 증거로만 보존한다
+- [x] Ableton Live VST3 로드 확인 — 실제 호스트 장치·파라미터·레이턴시 표시 확인. DAW 청취 품질은 별도 게이트.
 - [x] 사용자 매뉴얼 작성 — `docs/USER-MANUAL.md` (컨트롤·프리셋·확장 기능·
   알려진 제한 정리)
 - [x] **팩토리 프리셋 8종 + UI 메뉴 구현** — `Init`, `Vocal Smooth`, `Vocal British Mode`, `Drum Bus Punch`, `Bass Tighten`, `Master Bus Glue`, `Parallel NY Drums`, `Fast Limiter`. VST3 `VST3_PRESET_LIST`를 활성화해 호스트 프로그램 목록에도 노출하고, UI의 `PRESETS` 메뉴에서 `RestorePreset()`으로 호출한다. All-Buttons-In은 정식 파라미터로 저장·복원되며 Shift+클릭 시각 상태도 함께 동기화된다.
@@ -224,7 +224,7 @@
   - `fet1176_paramjump_test` — 파라미터 전환 시 클릭 없음
   - `fet1176_alias_test` (신규) — 등급별 alias 개선 + 음색 보존 게이트
 - pluginval **strictness 10 SUCCESS**
-- `auval -v aufx Ee11 EonA` → **AU VALIDATION SUCCEEDED**
+- `auval -v aufx Ee11 EEFL` → **AU VALIDATION SUCCEEDED** (2026-10-27 이후 manufacturer)
 - Standalone 앱 실행 + 실제 창 캡처로 UI 시각 확인
 
 ### 7.5 함께 수정한 배포 블로커 (rename 커밋 회귀)
@@ -238,7 +238,7 @@
 
 ## Phase 8 — UAD 1176 레퍼런스 기반 음질 업그레이드 (2026-09-22)
 
-**상태**: 구현·자동 검증·최종 바이너리의 Ableton Live 로드 확인 완료. level-matched blind listening만 남아 있다. (2026-09-22 REAPER 로드 기록은 당시 결과로 보존, 이후 호스트 게이트는 Live 단독)
+**상태**: 구현·자동 검증·최종 바이너리의 Ableton Live 로드 확인 완료. level-matched blind listening만 남아 있다.
 
 **목표**: UADx 1176을 같은 조건에서 캡처해 ii76의 색채·revision·시간응답을 단계적으로 확장한다.
 
@@ -248,9 +248,13 @@
 - [x] U3 program-dependent release와 All Button fast/slow transition 추가
 - [x] U4 ColorBox, Headroom, SidechainTilt modern extension 추가
 - [x] U5 odd/even harmonic calibration과 All Buttons GR-dependent color pass 완료
-- [x] DSP regression ./dsp-tests/run-all.sh 10/10 통과
+- [x] DSP regression ./dsp-tests/run-all.sh 13/13 통과 (2026-11-18)
 - [x] 최종 pluginval strictness 10, AU auval, Ableton Live 로드 확인
 - [x] ii76 final VST3 SHA256 17727c8a0bc4c1a8e2d882a3930444ceceab59acec3aa06f15b78145a184d912 기록
+- [x] 2026-11-18 서명된 VST3로 Live 재확인 — 14 controls(Device On + 13 파라미터), cid `{F2AEE70D-00DE-4F4E-4545-464C45653131}`, VST3 SHA256 `6b16fe44…c05ed7`
+- [x] Ninja 빌드의 링커 서명은 Live 스캐너가 거부("code has no resources") — `scripts/sign-adhoc.sh`를 `gate_runner.py`가 검증 전에 실행하도록 수정 (2026-11-18)
+- [!] manufacturer ID가 EonA에서 EEFL로 바뀌어 VST3/AU class ID가 달라졌다. 이전 바이너리로 저장한 세션은 현재 빌드를 찾지 못한다.
+- [ ] Live 자동화·세션 리콜·오프라인 렌더·레벨 매칭 청취는 미실시
 - [ ] 설치된 UADx generic에서 분리된 Rev A/Rev E reference capture 확보
 - [ ] 레벨 매칭 후 UAD/ii76 blind A/B 청취와 실제 DAW 렌더 비교
 

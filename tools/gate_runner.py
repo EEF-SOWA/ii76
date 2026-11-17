@@ -80,6 +80,10 @@ def main() -> int:
                          f"{time.strftime('%m-%d %H:%M', time.localtime(newest))} 에 바뀌었고 "
                          f"바이너리는 {time.strftime('%m-%d %H:%M', time.localtime(built))} 것이다. 먼저 빌드하라.")
 
+    # Ninja 빌드의 링커 서명은 Live 스캐너가 거부한다. 해시와 검증 전에 서명한다.
+    subprocess.run([str(ROOT / "scripts" / "sign-adhoc.sh")], check=True, cwd=ROOT)
+    built = binary.stat().st_mtime
+
     auval_cmd, auval_reason = auval_command(bundle)
     steps = [
         ("dsp-tests", [str(ROOT / "dsp-tests" / "run-all.sh")], ""),

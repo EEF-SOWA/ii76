@@ -4,7 +4,7 @@
 This mirrors ui/DesignSystem.h + ui/PanelFace.h token-for-token and
 geometry-for-geometry so the intended faceplate can be reviewed without a
 live host window. It is a specification artefact: the authoritative render is
-always the plug-in itself (see tools/compose_ui_dump.py).
+always the plug-in itself.
 
 Usage:
     python3 tools/render_design_preview.py out.png [scale]

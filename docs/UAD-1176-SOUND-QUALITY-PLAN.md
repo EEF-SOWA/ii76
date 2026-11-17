@@ -183,9 +183,9 @@ All Button은 GR 숫자만 바꾸는 분기문으로 끝내지 않는다. 다만
 4. Ableton Live 실제 로드·자동화·리콜·렌더
 5. 레벨 매칭된 UAD/ii76 blind A/B 청취
 
-호스트 로드 게이트는 Ableton Live 하나다. 2026-09-22에 REAPER에서 실행한
-기존 로드 기록은 `quality/uad-1176/DAW-HOST-RESULTS.md`에 당시 결과로
-보존돼 있으며, 이후의 Live 로드 증거로 대체하거나 재사용하지 않는다.
+호스트 로드 게이트는 Ableton Live 하나다. 다른 호스트의 과거 로드 기록은
+`quality/uad-1176/DAW-HOST-RESULTS.md`에 당시 결과로 보존돼 있으며,
+이후의 Live 로드 증거로 대체하거나 재사용하지 않는다.
 
 앞 단계의 통과를 뒤 단계의 증거로 사용하지 않는다. UAD와의 수치 차이가 줄어도 DAW 로드와 청취가 자동으로 통과한 것으로 기록하지 않는다.
 

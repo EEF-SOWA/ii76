@@ -134,7 +134,8 @@ public:
       mDriven[c].assign(cap, 0.0f);
       mDryIn[c].assign(cap, 0.0f);
       mSaturated[c].assign(cap, 0.0f);
-      mUpScratch[c].assign(cap * 4u, 0.0f);   // 4x 등급 기준 최대 배수
+      // Oversampler는 최대 3스테이지(8x)까지 허용하므로 그 배수로 잡는다.
+      mUpScratch[c].assign(cap * 8u, 0.0f);
     }
     mGrLinear.assign(cap, 1.0f);
     mOutLinear.assign(cap, 1.0f);
@@ -375,13 +376,7 @@ private:
     return t * t;
   }
 
-  static float inputAmpShape(float x, float drive) noexcept
-  {
-    const float norm = std::tanh(drive);
-    return norm > 1.0e-6f ? std::tanh(drive * x) / norm : x;
-  }
-
-  static float outputAmpShape(float x, float drive) noexcept
+  static float ampShape(float x, float drive) noexcept
   {
     const float norm = std::tanh(drive);
     return norm > 1.0e-6f ? std::tanh(drive * x) / norm : x;
@@ -390,6 +385,36 @@ private:
   static float controlColorMix(float driveDb, float startDb, float fullDb) noexcept
   {
     return std::clamp((driveDb - startDb) / (fullDb - startDb), 0.0f, 1.0f);
+  }
+
+  // FET/even/input-amp colour for one sample. Both grades run this same path so
+  // a calibration change cannot land in only one of them.
+  float colorSample(float x, size_t idx) const noexcept
+  {
+    const RevisionTuning tuning = blendRevisionTuning(mRevisionMix[idx]);
+    const float inputColored = x + mInputAmpMix[idx] * (ampShape(x, tuning.inputAmpDrive) - x);
+    const float grForColor = std::max(0.0f, -linearToDb(mGrLinear[idx]));
+    const float allEvenTarget = std::clamp(
+      kAllButtonsEvenMaxMix
+        - kAllButtonsEvenGrSlope * std::max(0.0f, grForColor - kAllButtonsEvenGrReferenceDb),
+      0.09f, kAllButtonsEvenMaxMix);
+    const float baseEvenMix = mEvenMix[idx] * dbToLinear(
+      -kEvenGrSlopeDbPerDb * std::max(0.0f, kEvenGrFullDb - grForColor));
+    const float evenMix = baseEvenMix
+      + currentAllButtons * (allEvenTarget - baseEvenMix);
+    const float fetDrive = tuning.fetDrive + currentAllButtons * kAllButtonsExtraFetDrive;
+    const float evenDrive = tuning.evenDrive
+      + currentAllButtons * kAllButtonsExtraEvenDrive
+          * dbToLinear(-kAllButtonsEvenDriveGrDbPerDb
+                       * std::max(0.0f, grForColor - kAllButtonsEvenDriveGrRefDb));
+    // The reference keeps the odd FET component comparatively stable as
+    // compression increases, while the asymmetric even component follows the
+    // driven input level. Apply those paths at their respective circuit
+    // positions so a hot input does not inflate the 3rd harmonic before GR.
+    const float compressed = inputColored * mGrLinear[idx];
+    const float oddColored = compressed
+      + mSatMix[idx] * (fetShape(compressed, fetDrive) - compressed);
+    return oddColored + evenMix * evenShape(inputColored, evenDrive) * mGrLinear[idx];
   }
 
   void resetDspState() noexcept
@@ -463,7 +488,7 @@ private:
         mDryIn[c][i] = dry;
         mDriven[c][i] = dry * currentInputLinear;
         const float detectorSample = mDriven[c][i]
-          + mInputAmpMix[i] * (inputAmpShape(mDriven[c][i], tuning.inputAmpDrive) - mDriven[c][i]);
+          + mInputAmpMix[i] * (ampShape(mDriven[c][i], tuning.inputAmpDrive) - mDriven[c][i]);
         peak = std::max(peak, std::fabs(detectorSample));
       }
       for (size_t c = numChannels; c < kMaxChannels; ++c)
@@ -543,70 +568,16 @@ private:
         mOversampler[c].up(mDriven[c].data(), static_cast<int>(n), mUpScratch[c].data());
         const int hi = static_cast<int>(n) * factor;
         for (int i = 0; i < hi; ++i)
-        {
-          const float x = mUpScratch[c][i];
-          const size_t baseIndex = static_cast<size_t>(i) / static_cast<size_t>(factor);
-          const float inputMix = mInputAmpMix[baseIndex];
-          const RevisionTuning tuning = blendRevisionTuning(mRevisionMix[baseIndex]);
-          const float inputColored = x + inputMix * (inputAmpShape(x, tuning.inputAmpDrive) - x);
-          const float fetMix = mSatMix[baseIndex];
-          const float grForColor = std::max(0.0f, -linearToDb(mGrLinear[baseIndex]));
-          const float allEvenTarget = std::clamp(
-            kAllButtonsEvenMaxMix
-              - kAllButtonsEvenGrSlope * std::max(0.0f, grForColor - kAllButtonsEvenGrReferenceDb),
-            0.09f, kAllButtonsEvenMaxMix);
-          const float baseEvenMix = mEvenMix[baseIndex] * dbToLinear(
-            -kEvenGrSlopeDbPerDb * std::max(0.0f, kEvenGrFullDb - grForColor));
-          const float evenMix = baseEvenMix
-            + currentAllButtons * (allEvenTarget - baseEvenMix);
-          const float fetDrive = tuning.fetDrive + currentAllButtons * kAllButtonsExtraFetDrive;
-          const float evenDrive = tuning.evenDrive
-            + currentAllButtons * kAllButtonsExtraEvenDrive
-                * dbToLinear(-kAllButtonsEvenDriveGrDbPerDb
-                             * std::max(0.0f, grForColor - kAllButtonsEvenDriveGrRefDb));
-          // The reference keeps the odd FET component comparatively stable as
-          // compression increases, while the asymmetric even component follows
-          // the driven input level. Apply those paths at their respective circuit
-          // positions so a hot input does not inflate the 3rd harmonic before GR.
-          const float compressed = inputColored * mGrLinear[baseIndex];
-          const float oddColored = compressed
-            + fetMix * (fetShape(compressed, fetDrive) - compressed);
-          mUpScratch[c][i] = oddColored
-            + evenMix * evenShape(inputColored, evenDrive) * mGrLinear[baseIndex];
-        }
+          mUpScratch[c][i] = colorSample(
+            mUpScratch[c][i], static_cast<size_t>(i) / static_cast<size_t>(factor));
         mOversampler[c].down(mUpScratch[c].data(), mSaturated[c].data(), static_cast<int>(n));
       }
     }
     else
     {
       for (size_t c = 0; c < numChannels; ++c)
-      {
         for (size_t i = 0; i < n; ++i)
-        {
-          const float x = mDriven[c][i];
-          const RevisionTuning tuning = blendRevisionTuning(mRevisionMix[i]);
-          const float inputColored = x + mInputAmpMix[i] * (inputAmpShape(x, tuning.inputAmpDrive) - x);
-          const float grForColor = std::max(0.0f, -linearToDb(mGrLinear[i]));
-          const float allEvenTarget = std::clamp(
-            kAllButtonsEvenMaxMix
-              - kAllButtonsEvenGrSlope * std::max(0.0f, grForColor - kAllButtonsEvenGrReferenceDb),
-            0.09f, kAllButtonsEvenMaxMix);
-          const float baseEvenMix = mEvenMix[i] * dbToLinear(
-            -kEvenGrSlopeDbPerDb * std::max(0.0f, kEvenGrFullDb - grForColor));
-          const float evenMix = baseEvenMix
-            + currentAllButtons * (allEvenTarget - baseEvenMix);
-          const float fetDrive = tuning.fetDrive + currentAllButtons * kAllButtonsExtraFetDrive;
-          const float evenDrive = tuning.evenDrive
-            + currentAllButtons * kAllButtonsExtraEvenDrive
-                * dbToLinear(-kAllButtonsEvenDriveGrDbPerDb
-                             * std::max(0.0f, grForColor - kAllButtonsEvenDriveGrRefDb));
-          const float compressed = inputColored * mGrLinear[i];
-          const float oddColored = compressed
-            + mSatMix[i] * (fetShape(compressed, fetDrive) - compressed);
-          mSaturated[c][i] = oddColored
-            + evenMix * evenShape(inputColored, evenDrive) * mGrLinear[i];
-        }
-      }
+          mSaturated[c][i] = colorSample(mDriven[c][i], i);
     }
 
     // --- 3단계: 게인 + DC 블로킹 + dry/wet 결합 ---
@@ -626,7 +597,7 @@ private:
         const float wetAfterGain = mSaturated[c][i] * mOutLinear[i];
         const RevisionTuning tuning = blendRevisionTuning(mRevisionMix[i]);
         const float wetRaw = wetAfterGain
-          + mOutputAmpMix[i] * (outputAmpShape(wetAfterGain, tuning.outputAmpDrive) - wetAfterGain);
+          + mOutputAmpMix[i] * (ampShape(wetAfterGain, tuning.outputAmpDrive) - wetAfterGain);
         // wet 경로에만 DC 블로커를 둔다 — Mix=0일 때 dry가 비트 단위로 그대로
         // 나가야 하는 Phase 4 계약을 깨지 않기 위함(eon_dsp double DCBlocker).
         float wet = mDcBlocker[c].process(wetRaw);

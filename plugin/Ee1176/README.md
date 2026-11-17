@@ -10,4 +10,6 @@
 
 검증: `python3 tools/gate_runner.py --out quality/gates/<날짜>` (dsp-tests + pluginval s10 + auval)
 Ableton Live 로드와 blind A/B는 이 스크립트가 닫지 않는다.
+Live는 링커 서명만 있는 번들을 거부하므로 `scripts/sign-adhoc.sh`가 필요하다.
+게이트 러너는 이 스크립트를 검증 전에 자동 실행한다.
 계획과 남은 항목은 `ROADMAP.md` 참고.

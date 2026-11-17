@@ -4,8 +4,8 @@
 #define PLUG_VERSION_STR "1.0.0"
 #define PLUG_UNIQUE_ID 'Ee11'
 #define PLUG_MFR_ID 'EEFL'
-#define PLUG_URL_STR "https://example.com"
-#define PLUG_EMAIL_STR "contact@example.com"
+#define PLUG_URL_STR ""
+#define PLUG_EMAIL_STR ""
 #define PLUG_COPYRIGHT_STR "Copyright 2026 EEF LABs"
 #define PLUG_CLASS_NAME Ee1176
 
@@ -45,7 +45,7 @@
 
 #define VST3_SUBCATEGORY "Fx"
 
-#define CLAP_MANUAL_URL "https://example.com/manuals/example_manual.pdf"
+#define CLAP_MANUAL_URL ""
 #define CLAP_SUPPORT_URL "https://github.com/iPlug2/iPlug2/wiki"
 #define CLAP_DESCRIPTION "FET-style limiting amplifier modelled on the 1176"
 #define CLAP_FEATURES "audio-effect"//, "utility"

@@ -76,7 +76,5 @@ private:
   std::vector<float> mCircuitIO[2];
 #endif
   ISender<2> mMeterSender;
-  // Debug aid state: the floating-editor request (ui/DesignSystem.h docs).
-  bool mFloatedUI = false;
 #endif
 };

@@ -89,3 +89,28 @@ Host: Ableton Live 12.4.5, AbletonMCP socket 127.0.0.1:9877.
 - Same-day gates for this binary: dsp-tests 12/12, pluginval strictness 10
   SUCCESS, auval SUCCEEDED (component SHA256 e33b0adc…f42f3 differs from VST3
   because it is a separate Mach-O).
+
+## 2026-11-18 — signed build, 13-parameter check (current)
+
+- Host: Ableton Live 12.4.6, launched fresh at 03:00 (Asia/Seoul)
+- Method: AbletonMCP remote script on 127.0.0.1:9877
+- Binary: `~/Library/Audio/Plug-Ins/VST3/Ee1176.vst3`
+- SHA256: `6b16fe443ec8597e49f609b4d8f2514b3ee210446f577a3b4340a92c24c05ed7`
+- VST3 cid: `{F2AEE70D-00DE-4F4E-4545-464C45653131}`, vendor EEF LABs
+- Load: created track `5-MIDI`, loaded
+  `query:Plugins#VST3:EEF%20LABs:EE-1176%20mkii` -> loaded true
+- Log: "VST3: plugin processor successfully loaded: EEF LABs
+  'EE-1176 mkii' v1.0.0"
+- Controls: 14 = Device On + 13 parameters. Input, Output, Attack, Release,
+  Ratio(4:1), Mix(100%), AllButtonsIn(off), Oversampling(2x), Revision(Rev E),
+  Headroom(0.500), SidechainTilt(0.000), ColorBox(off), Meter(GR)
+- Signing: the first scan rejected the Ninja-built bundle with "Failed to load
+  plugin: code has no resources but signature indicates they must be present".
+  Ad-hoc deep signing fixed it. `scripts/sign-adhoc.sh` now runs before every
+  gate.
+- Class-ID note: this cid differs from the 2026-10-10 record
+  (`...456F-6E4145653131`) because the manufacturer ID changed from EonA to
+  EEFL in `fcf9e8d`. Live sets saved with the older binary do not resolve to
+  this one.
+- Not covered: automation, session recall, offline render, listening. The set
+  was left unsaved and the device exists only in the running session.

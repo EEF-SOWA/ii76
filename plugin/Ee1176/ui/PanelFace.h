@@ -436,34 +436,12 @@ public:
       mLayer = g.EndLayer();
     }
     g.DrawLayer(mLayer);
-
-    if (DebugDumpActive() && !mDumped)
-    {
-      mDumped = true;
-      DebugDumpLayer(g, mLayer, "/tmp/ee1176_ui/face.raw");
-      std::FILE* f = std::fopen("/tmp/ee1176_ui/rects.txt", "wb");
-      if (f)
-      {
-        auto w = [f](const char* name, const IRECT& r) {
-          std::fprintf(f, "%s %.1f %.1f %.1f %.1f\n", name, r.L, r.T, r.R, r.B);
-        };
-        w("inputKnob", mLayout.inputKnob);     w("outputKnob", mLayout.outputKnob);
-        w("attackKnob", mLayout.attackKnob);   w("releaseKnob", mLayout.releaseKnob);
-        w("meter", mLayout.meter);             w("ratioSwitch", mLayout.ratioSwitch);
-        w("meterSwitch", mLayout.meterSwitch); w("presetBtn", mLayout.presetBtn);
-        w("mixKnob", mLayout.mixKnob);         w("headroomKnob", mLayout.headroomKnob);
-        w("tiltKnob", mLayout.tiltKnob);       w("osSwitch", mLayout.osSwitch);
-        w("colorSwitch", mLayout.colorSwitch); w("revisionSwitch", mLayout.revisionSwitch);
-        std::fclose(f);
-      }
-    }
   }
 
 private:
   PanelLayout mLayout;
   ILayerPtr mLayer;
   double mCachedRev = -1.0;
-  bool mDumped = false;
 };
 
 } // namespace ds
