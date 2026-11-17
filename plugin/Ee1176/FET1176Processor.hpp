@@ -304,6 +304,8 @@ private:
   // already carries its own GR law and stays untouched.
   static constexpr float kEvenGrFullDb = 7.2f;
   static constexpr float kEvenGrSlopeDbPerDb = 0.7f;
+  // All-Buttons 짝수 성분의 최소 블렌드. GR이 기준점을 넘어도 0으로 꺼지지 않는다.
+  static constexpr float kEvenMinMix = 0.09f;
 
   // UAD 1176 계열은 FET gain reduction만이 아니라 input/output amplifier
   // 경로도 색채를 만든다. 기존 FET stage보다 낮은 drive의 독립 stage로 두고,
@@ -335,6 +337,25 @@ private:
   static constexpr int kMaxBlockCapacity = 16384;
   // dry 경로 지연 보상용 링 버퍼. 4x(46.5)까지 감안해 넉넉히 잡는다.
   static constexpr int kDryLineSize = 64;
+
+  // 디텍터와 릴리스 스케줄러의 시정수. 값은 UADx 대비 보정 결과라 바꾸지 않는다.
+  static constexpr float kParamSmoothSec = 0.005f;
+  static constexpr float kSidechainSmoothSec = 0.010f;
+  static constexpr float kCrestHoldSec = 0.003f;
+  static constexpr float kTransitionStartSec = 0.02f;
+  static constexpr float kTransitionSpanSec = 0.20f;
+  static constexpr float kLongArmStartSec = 0.22f;
+  static constexpr float kLongArmSpanSec = 0.78f;
+  static constexpr float kProgramStartSec = 1.0f;
+  static constexpr float kProgramSpanSec = 3.0f;
+  static constexpr float kDwellCapSec = 5.0f;
+  static constexpr float kReleaseFastScale = 0.65f;
+  static constexpr float kReleaseFastScaleAbi = 0.55f;
+  static constexpr float kReleaseSlowScale = 1.0f;
+  static constexpr float kReleaseSlowScaleAbi = 1.2f;
+  static constexpr float kLongArmGain = 0.07f;
+  static constexpr float kProgramGainMin = 0.10f;
+  static constexpr float kProgramGainSpan = 0.75f;
 
   struct Controls
   {
@@ -397,7 +418,7 @@ private:
     const float allEvenTarget = std::clamp(
       kAllButtonsEvenMaxMix
         - kAllButtonsEvenGrSlope * std::max(0.0f, grForColor - kAllButtonsEvenGrReferenceDb),
-      0.09f, kAllButtonsEvenMaxMix);
+      kEvenMinMix, kAllButtonsEvenMaxMix);
     const float baseEvenMix = mEvenMix[idx] * dbToLinear(
       -kEvenGrSlopeDbPerDb * std::max(0.0f, kEvenGrFullDb - grForColor));
     const float evenMix = baseEvenMix
@@ -442,13 +463,21 @@ private:
   void processChunk(SampleType** buffer, size_t numChannels, size_t offset, size_t n,
                     const Controls& ctrl, SatQuality quality) noexcept
   {
-    // Input/Output 노브 자체의 지퍼 노이즈 방지용 스무딩 (5ms)
-    const float gainAlpha = timeConstantToAlpha(0.005f);
-    const float attackAlpha = timeConstantToAlpha(ctrl.attackSec);
-    const float sidechainAlpha = timeConstantToAlpha(0.010f);
-    const float holdDecay = std::exp(-1.0f / (static_cast<float>(sampleRate) * 0.003f));
+    updateDetector(buffer, numChannels, offset, n, ctrl);
+    colorStage(numChannels, n, quality);
+    mixOutput(buffer, numChannels, offset, n, ctrl, quality);
+  }
 
-    // --- 1단계: 디텍터 + 게인/새츄레이션 계수 (베이스레이트) ---
+  // 1단계: 디텍터, 프로그램-디펜던트 엔벨로프, GR과 새츄레이션 계수.
+  template <typename SampleType>
+  void updateDetector(SampleType** buffer, size_t numChannels, size_t offset, size_t n,
+                      const Controls& ctrl) noexcept
+  {
+    const float gainAlpha = timeConstantToAlpha(kParamSmoothSec);
+    const float attackAlpha = timeConstantToAlpha(ctrl.attackSec);
+    const float sidechainAlpha = timeConstantToAlpha(kSidechainSmoothSec);
+    const float holdDecay = std::exp(-1.0f / (static_cast<float>(sampleRate) * kCrestHoldSec));
+
     for (size_t i = 0; i < n; ++i)
     {
       smoothTowards(currentInputLinear, ctrl.inLin, gainAlpha);
@@ -512,25 +541,29 @@ private:
       {
         mCompressionDwellSamples = std::min<std::size_t>(
           mCompressionDwellSamples + 1,
-          static_cast<std::size_t>(sampleRate * 5.0));
+          static_cast<std::size_t>(sampleRate * kDwellCapSec));
         mWasAboveThreshold = true;
       }
       else if (mWasAboveThreshold)
       {
         const float dwellSec = static_cast<float>(mCompressionDwellSamples) / static_cast<float>(sampleRate);
-        const float transition = std::clamp((dwellSec - 0.02f) / 0.20f, 0.0f, 1.0f);
+        const float transition = std::clamp(
+          (dwellSec - kTransitionStartSec) / kTransitionSpanSec, 0.0f, 1.0f);
         // UADx 실측(48k/512, 12 kHz, 0.25-4 s 홀드 6점) 기준으로 1 s 이후를
         // 제곱근 램프로 맞춘다. 0.22-1 s 완만한 상승도 같은 실측에서 나온 값.
         // 노브 0: 1159, 1214, 1288, 1355, 1376, 1389 ms
         // 노브 1:  48.6,  57.4,  75.0, 103.9, 120.1,  127.0 ms
         // shortcut: 1 s 미만의 빠른 노브(실측 48.6 ms)는 단일 배율 모델로 못 맞춘다,
         //           UADx 근처까지 가려면 고정 고속 시정수를 따로 두는 2단 릴리스가 필요하다.
-        const float longArm = std::clamp((dwellSec - 0.22f) / 0.78f, 0.0f, 1.0f);
-        const float program = std::sqrt(std::clamp((dwellSec - 1.0f) / 3.0f, 0.0f, 1.0f));
-        const float fastScale = ctrl.allButtonsIn ? 0.55f : 0.65f;
-        const float slowScale = ctrl.allButtonsIn ? 1.20f : 1.00f;
+        const float longArm = std::clamp(
+          (dwellSec - kLongArmStartSec) / kLongArmSpanSec, 0.0f, 1.0f);
+        const float program = std::sqrt(
+          std::clamp((dwellSec - kProgramStartSec) / kProgramSpanSec, 0.0f, 1.0f));
+        const float fastScale = ctrl.allButtonsIn ? kReleaseFastScaleAbi : kReleaseFastScale;
+        const float slowScale = ctrl.allButtonsIn ? kReleaseSlowScaleAbi : kReleaseSlowScale;
         mReleaseScale = (fastScale + transition * (slowScale - fastScale))
-                      * (1.0f + 0.07f * longArm + program * (0.10f + 0.75f * ctrl.releaseNorm));
+                      * (1.0f + kLongArmGain * longArm
+                         + program * (kProgramGainMin + kProgramGainSpan * ctrl.releaseNorm));
         mWasAboveThreshold = false;
         mCompressionDwellSamples = 0;
       }
@@ -558,8 +591,11 @@ private:
       saturationMix = std::max(saturationMix, kColorBoxSaturationMix * currentColorBoxMix);
       mSatMix[i] = saturationMix;
     }
+  }
 
-    // --- 2단계: 새츄레이션 (등급에 따라 베이스레이트 또는 오버샘플드) ---
+  // 2단계: FET와 앰프 색채. 등급에 따라 베이스레이트 또는 오버샘플드로 처리한다.
+  void colorStage(size_t numChannels, size_t n, SatQuality quality) noexcept
+  {
     if (quality != SatQuality::BaseRate)
     {
       const int factor = mOversampler[0].factor();
@@ -579,8 +615,13 @@ private:
         for (size_t i = 0; i < n; ++i)
           mSaturated[c][i] = colorSample(mDriven[c][i], i);
     }
+  }
 
-    // --- 3단계: 게인 + DC 블로킹 + dry/wet 결합 ---
+  // 3단계: 출력 게인, DC 블로킹, 지연 보상, dry/wet 결합.
+  template <typename SampleType>
+  void mixOutput(SampleType** buffer, size_t numChannels, size_t offset, size_t n,
+                 const Controls& ctrl, SatQuality quality) noexcept
+  {
     for (size_t i = 0; i < n; ++i)
     {
       for (size_t c = 0; c < numChannels; ++c)

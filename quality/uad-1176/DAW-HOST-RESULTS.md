@@ -114,3 +114,16 @@ Host: Ableton Live 12.4.5, AbletonMCP socket 127.0.0.1:9877.
   this one.
 - Not covered: automation, session recall, offline render, listening. The set
   was left unsaved and the device exists only in the running session.
+
+## 2026-11-18 — DSP refactor build re-check
+
+- Host: Ableton Live 12.4.6, AbletonMCP on 127.0.0.1:9877
+- Binary: `~/Library/Audio/Plug-Ins/VST3/Ee1176.vst3`,
+  SHA256 `e47e5de03d624655ce9b154fa9c34660026aa0ad090abc3994dcd7f9e279c8b6`
+- Load: created a temporary MIDI track and loaded
+  `query:Plugins#VST3:EEF%20LABs:EE-1176%20mkii` -> loaded true
+- Controls: 14 = Device On + 13 parameters, Oversampling 2x
+- The device was removed and the temporary track deleted. The set was left
+  unsaved and Live was closed.
+- Gates for this binary: dsp-tests 13/13, pluginval strictness 10, auval
+  (`quality/gates/2026-11-18-refactor/gates.json`)
