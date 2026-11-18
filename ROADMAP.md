@@ -253,6 +253,7 @@
 - [x] ii76 final VST3 SHA256 17727c8a0bc4c1a8e2d882a3930444ceceab59acec3aa06f15b78145a184d912 기록
 - [x] 2026-11-18 서명된 VST3로 Live 재확인 — 14 controls(Device On + 13 파라미터), cid `{F2AEE70D-00DE-4F4E-4545-464C45653131}`, VST3 SHA256 `6b16fe44…c05ed7`
 - [x] Ninja 빌드의 링커 서명은 Live 스캐너가 거부("code has no resources") — `scripts/sign-adhoc.sh`를 `gate_runner.py`가 검증 전에 실행하도록 수정 (2026-11-18)
+- [x] FCE 기본 채택 평가 (2026-11-18) — 기각. 동일 노브에서 GR이 1.8–2.0배 깊고, FCE는 UADx PanelCal 입력/출력 법칙을 전제해 플러그인의 dB 직결과 맞지 않는다. Headroom/SidechainTilt도 대응이 없다. 근거: `quality/uad-1176/FCE-VS-CURRENT-2026-11-18.md`
 - [!] manufacturer ID가 EonA에서 EEFL로 바뀌어 VST3/AU class ID가 달라졌다. 이전 바이너리로 저장한 세션은 현재 빌드를 찾지 못한다.
 - [ ] Live 자동화·세션 리콜·오프라인 렌더·레벨 매칭 청취는 미실시
 - [ ] 설치된 UADx generic에서 분리된 Rev A/Rev E reference capture 확보
@@ -278,6 +279,7 @@ quality/uad-1176/ 아래 결과 문서와 LEVEL-MATCHED-FINAL-COMPARISON.json
 
 **코드로 더 진행할 수 있는 것**
 1. UAD revision별 reference capture와 50Hz 사인파 스펙트럴 분석 기반 왜곡 패턴 보정
+   (설치된 UADx는 generic `uaudio_ua_1176.vst3`라 revision 선택이 없다 — 외부 캡처 전까지 차단)
 2. 프리셋 세트 + 사용자 매뉴얼 작성
 3. (선택) 실제 sidechain 입력, `os_workgroup_join_self` 워크그룹 조인 프로토타입
 4. (Phase 7 후속) 새츄레이션 등급 확장 — ~~4x(소수 지연 보상 필요)~~ **4x 완료

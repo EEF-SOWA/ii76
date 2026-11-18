@@ -1,0 +1,84 @@
+{
+ "schema_version": 1,
+ "generated_at": "2026-11-18T10:30:00+0900",
+ "evidence_class": "dsp-core-ab",
+ "sample_rate": 48000,
+ "block_size": 512,
+ "seconds": 2,
+ "oversampling": "2x",
+ "harness": {
+  "path": "/tmp/ab/engine_ab.cpp",
+  "sha256": "7da7bec7fe28fe854774f5904eef19b8bf902bd1ab477b9de5cb7dfb2aa2379d"
+ },
+ "same_knob_gr_db": {
+  "r4_nom": [
+   4.496,
+   8.288
+  ],
+  "r8_nom": [
+   2.621,
+   7.206
+  ],
+  "r12_nom": [
+   0.91,
+   6.467
+  ],
+  "r20_nom": [
+   0,
+   5.43
+  ],
+  "r4_hot": [
+   22.435,
+   28.228
+  ],
+  "r20_hot": [
+   21.768,
+   28.475
+  ],
+  "all_hot": [
+   33.669,
+   29.586
+  ],
+  "r4_50": [
+   13.485,
+   18.318
+  ],
+  "all_50": [
+   22.482,
+   17.263
+  ],
+  "r4_7k": [
+   17.998,
+   23.299
+  ],
+  "r4_burst": [
+   14.175,
+   25.795
+  ],
+  "r4_mix50": [
+   22.435,
+   28.228
+  ]
+ },
+ "fce_input_db_to_match_gr": {
+  "r4_nom": -4.3,
+  "r8_nom": -4.88,
+  "r12_nom": -6.21,
+  "r20_nom": -40,
+  "r4_hot": 4.91,
+  "r20_hot": 5.03,
+  "all_hot": 16.36,
+  "r4_50": 6.17,
+  "all_50": 17.81,
+  "r4_7k": 5.53,
+  "r4_burst": -3.41,
+  "r4_mix50": 4.91
+ },
+ "decision": "keep FET1176Processor as default; FCE stays behind the build flag",
+ "reasons": [
+  "FCE uses the UADx PanelCal input/output law; the plugin passes dB directly",
+  "FCE has no Headroom or SidechainTilt mapping",
+  "All-buttons 50 Hz THD 7.9% vs 0.39% at matched GR",
+  "Current engine is within 1.05 dB h2 and 0.018% THD of UADx on the canonical fixture"
+ ]
+}
