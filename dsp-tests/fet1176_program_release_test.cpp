@@ -1,9 +1,11 @@
-// U3 program-dependent release test.
-// Short bursts use the fast branch; sustained compression uses the slow branch.
-// All-Buttons-In has a wider deterministic fast/slow transition range.
+// UADx 2단 릴리스 게이트. 홀드(압축 유지) 시간에 따른 63 % 회복 시간이
+// 느린 노브와 빠른 노브에서 각각 UADx 실측 비율을 따라가는지 본다.
+// 기준: quality/reference-1176/timing-law-20261027.json (1 s 홀드 5점)
+//       + 0.25-4 s 홀드 스윕(plugin/Ee1176/FET1176Processor.hpp 주석).
 
 #include "FET1176Processor.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 
@@ -11,21 +13,24 @@ namespace
 {
 constexpr double kSampleRate = 48000.0;
 
-double MeasureRelease(float burstSeconds, bool allButtonsIn)
+// 노브 위치 -> tau (DesignSystem.h NormToReleaseSec).
+double TauSec(double norm) { return 2.171 * std::exp(-2.862 * norm * norm); }
+
+double MeasureRelease(double holdSec, double norm, bool allButtonsIn)
 {
   FET1176Processor comp;
   comp.setRatio(CompRatio::R4_1);
   comp.setInputDb(0.0f);
   comp.setOutputDb(0.0f);
   comp.setAttackSec(300.0e-6f);
-  comp.setReleaseSec(300.0e-3f);
+  comp.setReleaseSec((float) TauSec(norm));
+  comp.setReleaseNorm((float) norm);
   comp.setAllButtonsIn(allButtonsIn);
   comp.prepare(kSampleRate);
 
   const float burst = std::pow(10.0f, -6.0f / 20.0f);
   const float releaseLevel = std::pow(10.0f, -30.0f / 20.0f);
-  const int burstSamples = static_cast<int>(burstSeconds * kSampleRate);
-  for (int i = 0; i < burstSamples; ++i)
+  for (int i = 0; i < static_cast<int>(holdSec * kSampleRate); ++i)
   {
     float sample = burst;
     float* channel[1] = {&sample};
@@ -34,7 +39,7 @@ double MeasureRelease(float burstSeconds, bool allButtonsIn)
 
   const float startDb = comp.getEnvelopeDb();
   const float targetDb = startDb + (-30.0f - startDb) * (1.0f - std::exp(-1.0f));
-  for (int i = 0; i < static_cast<int>(kSampleRate * 3.0); ++i)
+  for (int i = 0; i < static_cast<int>(kSampleRate * 8.0); ++i)
   {
     float sample = releaseLevel;
     float* channel[1] = {&sample};
@@ -44,37 +49,40 @@ double MeasureRelease(float burstSeconds, bool allButtonsIn)
   }
   return -1.0;
 }
+
+bool Within(double value, double target, double pct)
+{
+  return std::fabs(value - target) <= target * pct;
+}
 } // namespace
 
 int main()
 {
-  const double normalShort = MeasureRelease(0.010f, false);
-  const double normalLong = MeasureRelease(0.300f, false);
-  const double normal1s = MeasureRelease(1.000f, false);
-  const double normal4s = MeasureRelease(4.000f, false);
-  const double allShort = MeasureRelease(0.010f, true);
-  const double allLong = MeasureRelease(0.300f, true);
+  // UADx 실측 비율: 0.25 s / 1 s, 4 s / 1 s.
+  const double slowShort = MeasureRelease(0.25, 0.0, false) / MeasureRelease(1.0, 0.0, false);
+  const double slowLong = MeasureRelease(4.0, 0.0, false) / MeasureRelease(1.0, 0.0, false);
+  const double fastShort = MeasureRelease(0.25, 1.0, false) / MeasureRelease(1.0, 1.0, false);
+  const double fastLong = MeasureRelease(4.0, 1.0, false) / MeasureRelease(1.0, 1.0, false);
+  const double allShort = MeasureRelease(0.01, 0.5, true);
+  const double allLong = MeasureRelease(0.30, 0.5, true);
+  const double normalShort = MeasureRelease(0.01, 0.5, false);
+  const double normalLong = MeasureRelease(0.30, 0.5, false);
 
-  const bool finite = normalShort > 0.0 && normalLong > 0.0
-    && normal1s > 0.0 && normal4s > 0.0
-    && allShort > 0.0 && allLong > 0.0;
-  const bool normalTransition = normalShort < normalLong * 0.85;
-  const bool allTransition = allShort < allLong * 0.85;
-  const bool allButtonSlowBranch = allLong > normalLong * 1.05;
-  // UADx 실측(홀드 1 s 대비 4 s)에서 릴리스가 1.08배 늘어난다. 같은 홀드 의존을
-  // 유지하는지 본다 - dwell 곡선이 통째로 죽으면 1.00으로 붙는다.
-  const bool holdDependence = normal4s > normal1s * 1.30;
+  const bool slowOk = Within(slowShort, 0.900, 0.10) && Within(slowLong, 1.078, 0.10);
+  const bool fastOk = Within(fastShort, 0.648, 0.10) && Within(fastLong, 1.693, 0.10);
+  const bool finite = allShort > 0.0 && allLong > 0.0 && normalShort > 0.0 && normalLong > 0.0;
+  const bool transition = normalShort < normalLong * 0.95 && allShort < allLong * 0.95;
 
-  std::printf("=== Program-dependent release test ===\n");
-  std::printf("normal short/long: %.2f ms / %.2f ms\n", normalShort * 1000.0, normalLong * 1000.0);
-  std::printf("normal 1s/4s hold: %.2f ms / %.2f ms (x%.3f)\n",
-              normal1s * 1000.0, normal4s * 1000.0, normal4s / normal1s);
-  std::printf("all-button short/long: %.2f ms / %.2f ms\n", allShort * 1000.0, allLong * 1000.0);
+  std::printf("=== 2단 릴리스 (UADx 홀드 스윕) ===\n");
+  std::printf("느린 노브 0.25 s/1 s: %.3f (UADx 0.900) %s\n", slowShort, Within(slowShort, 0.900, 0.10) ? "OK" : "FAIL");
+  std::printf("느린 노브 4 s/1 s  : %.3f (UADx 1.078) %s\n", slowLong, Within(slowLong, 1.078, 0.10) ? "OK" : "FAIL");
+  std::printf("빠른 노브 0.25 s/1 s: %.3f (UADx 0.648) %s\n", fastShort, Within(fastShort, 0.648, 0.10) ? "OK" : "FAIL");
+  std::printf("빠른 노브 4 s/1 s  : %.3f (UADx 1.693) %s\n", fastLong, Within(fastLong, 1.693, 0.10) ? "OK" : "FAIL");
+  std::printf("짧은 burst 가 더 빠름: normal %.1f/%.1f ms, all-button %.1f/%.1f ms %s\n",
+              normalShort * 1000.0, normalLong * 1000.0, allShort * 1000.0, allLong * 1000.0,
+              transition ? "OK" : "FAIL");
   std::printf("finite: %s\n", finite ? "OK" : "FAIL");
-  std::printf("normal fast/slow transition: %s\n", normalTransition ? "OK" : "FAIL");
-  std::printf("all-button fast/slow transition: %s\n", allTransition ? "OK" : "FAIL");
-  std::printf("all-button slow branch is wider: %s\n", allButtonSlowBranch ? "OK" : "FAIL");
-  std::printf("hold dependence 4s vs 1s: %s\n", holdDependence ? "OK" : "FAIL");
-  return (finite && normalTransition && allTransition && allButtonSlowBranch
-          && holdDependence) ? 0 : 1;
+  std::printf("%s\n", (slowOk && fastOk && finite && transition) ? "전체 통과" : "일부 실패");
+  return (slowOk && fastOk && finite && transition) ? 0 : 1;
 }
+

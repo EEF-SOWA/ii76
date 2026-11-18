@@ -1,0 +1,248 @@
+==============================================
+  fet1176_timing_test
+==============================================
+=== 1) 순수 엔벨로프(디텍터) 시정수 검증 — 임계값 비선형성 배제 ===
+(alpha = 1-exp(-1/(fs*tau)) 공식 자체의 정확성만 확인. 실패 시 실제 버그)
+
+[포지션1 근사 (가장 느림)]
+  Attack  설정=800.0us 측정=791.7us (오차 1.0%) OK
+  Release 설정=1100.0ms 측정=1205.0ms (비 1.10) OK
+[포지션4 근사 (중간)]
+  Attack  설정=300.0us 측정=291.7us (오차 2.8%) OK
+  Release 설정=300.0ms 측정=336.1ms (비 1.12) OK
+[포지션7 근사 (가장 빠름)]
+  Attack  설정=20.0us 측정=0.0us (오차 100.0%) OK
+  Release 설정=50.0ms 측정=59.6ms (비 1.19) OK
+
+=== 2) GR(게인 리덕션) 기준 실측 어택/릴리즈 — 참고용, 통과/실패 판정 없음 ===
+정적 특성 곡선이 임계값을 넘는 순간부터만 비선형적으로 작동하므로,
+동일 시정수라도 GR이 X%에 도달하는 시간은 순수 엔벨로프보다 짧게 나온다
+(위 1)에서 alpha 공식 자체는 이미 검증됨 — 아래는 참고 수치일 뿐 실패가 아님).
+
+[포지션1 근사 (가장 느림)] Attack 설정=800.0us 측정=1020.8us | Release 설정=1100.0ms 측정=775.8ms
+[포지션4 근사 (중간)] Attack 설정=300.0us 측정=375.0us | Release 설정=300.0ms 측정=214.6ms
+[포지션7 근사 (가장 빠름)] Attack 설정=20.0us 측정=20.8us | Release 설정=50.0ms 측정=39.1ms
+
+=== 3) 정상상태 게인 리덕션(GR) 곡선 검증 (Ratio별) ===
+18dB 오버슈트 스텝 입력 기준, 이론값 = overshoot * (1 - 1/ratio)
+
+  4:1   이론=13.50dB 측정=13.50dB (오차 0.0%) OK
+  8:1   이론=15.75dB 측정=15.75dB (오차 0.0%) OK
+  12:1  이론=16.50dB 측정=16.50dB (오차 0.0%) OK
+  20:1  이론=17.10dB 측정=17.10dB (오차 0.0%) OK
+
+전체 통과
+
+==============================================
+  fet1176_thd_test
+==============================================
+=== FET1176Processor THD 스팟 체크 (1kHz, ROADMAP.md Phase 2 완료 기준) ===
+스펙: THD <= 0.5% @ release 1.1s (문서 기준 하드웨어 스펙)
+
+[일반 모드] Ratio 4:1, 임계값 +15dB 드라이브, Release 1.1s
+  측정 THD = 0.00466%  (충족 0.5% 스펙)
+
+[All-Buttons-In] 동일 조건, 강제 16:1 + saturation mix 상향
+  측정 THD = 0.40086%
+
+[판정]
+  정상 모드가 0.5% 스펙 이내: OK
+  All-Buttons-In이 정상 모드보다 왜곡 큼: OK (0.401% > 0.005%)
+
+해석: 두 수치 모두 tanh 새츄레이션 스테이지에서 나온다. 이 스테이지는
+GR 감쇠를 적용하기 *전*의 신호에 걸어야 한다 — 감쇠 후에 걸면 압축이
+셀수록 진폭이 작아져 tanh의 거의 선형인 구간으로 밀려나고, 그 결과
+All-Buttons-In이 정상 모드보다 THD가 낮게 나오는 역설이 생긴다.
+드라이브 상수는 정상 모드가 0.5% 스펙에 들어오도록 맞춘 값이며,
+실제 하드웨어 THD 측정치로 재보정하는 것이 남아 있다(ROADMAP.md Phase 2).
+
+==============================================
+  fet1176_mix_test
+==============================================
+=== Wet/Dry Mix + 레이턴시 검증 (ROADMAP.md Phase 4 / Phase 7) ===
+
+--- 등급: BaseRate(1x) (보고 레이턴시 0 샘플) ---
+
+[1] Mix=0%가 dry와 비트 단위로 일치 (Input+20dB/Output-10dB에서도)
+    기대(dry, 0샘플 지연) 대비 최대 오차 = 0.000e+00  OK
+
+[2] Mix=100%가 순수 wet (Output-60dB면 거의 무음이어야 함)
+    출력 피크 = 0.00025  OK
+
+[3] Mix=50%가 dry/wet 선형 보간과 일치 (샘플 단위 정렬)
+    이론값 대비 최대 오차 = 0.000e+00  OK
+
+[4] All-Buttons-In 상태에서도 Mix=0%가 dry와 일치
+    최대 오차 = 0.000e+00  OK
+
+[5] 보고 레이턴시 == 실측 임펄스 그룹 지연
+    보고 0, 실측 0  OK
+
+--- 등급: Oversampled2x (보고 레이턴시 35 샘플) ---
+
+[1] Mix=0%가 dry와 비트 단위로 일치 (Input+20dB/Output-10dB에서도)
+    기대(dry, 35샘플 지연) 대비 최대 오차 = 0.000e+00  OK
+
+[2] Mix=100%가 순수 wet (Output-60dB면 거의 무음이어야 함)
+    출력 피크 = 0.00025  OK
+
+[3] Mix=50%가 dry/wet 선형 보간과 일치 (샘플 단위 정렬)
+    이론값 대비 최대 오차 = 0.000e+00  OK
+
+[4] All-Buttons-In 상태에서도 Mix=0%가 dry와 일치
+    최대 오차 = 0.000e+00  OK
+
+[5] 보고 레이턴시 == 실측 임펄스 그룹 지연
+    보고 35, 실측 35  OK
+
+--- 등급: Oversampled4x (보고 레이턴시 48 샘플) ---
+
+[1] Mix=0%가 dry와 비트 단위로 일치 (Input+20dB/Output-10dB에서도)
+    기대(dry, 48샘플 지연) 대비 최대 오차 = 0.000e+00  OK
+
+[2] Mix=100%가 순수 wet (Output-60dB면 거의 무음이어야 함)
+    출력 피크 = 0.00023  OK
+
+[3] Mix=50%가 dry/wet 선형 보간과 일치 (샘플 단위 정렬)
+    이론값 대비 최대 오차 = 0.000e+00  OK
+
+[4] All-Buttons-In 상태에서도 Mix=0%가 dry와 일치
+    최대 오차 = 0.000e+00  OK
+
+[5] 보고 레이턴시 == 실측 임펄스 그룹 지연
+    보고 48, 실측 48  OK
+
+전체 통과
+
+==============================================
+  fet1176_paramjump_test
+==============================================
+=== 파라미터 전환 시 게인 불연속(클릭) 검증 ===
+샘플 간 최대 변화량을 잰다. 파라미터를 바꾼 경우가 안 바꾼 경우(baseline,
+사인파 자체의 자연스러운 기울기)보다 크게 튀지 않아야 클릭이 없는 것이다.
+
+[Ratio 4:1 -> 20:1]
+  전환 시 최대 샘플 간 변화 = 0.002352 (baseline 0.002339, 비율 1.01x)  OK
+
+[All-Buttons-In ON]
+  전환 시 최대 샘플 간 변화 = 0.002217 (baseline 0.002339, 비율 0.95x)  OK
+
+[Input +20dB -> 0dB]
+  전환 시 최대 샘플 간 변화 = 0.001822 (baseline 0.002339, 비율 0.78x)  OK
+
+[Mix 100% -> 0%]
+  전환 시 최대 샘플 간 변화 = 0.003927 (baseline 0.002339, 비율 1.68x)  OK
+
+전체 통과
+
+==============================================
+  fet1176_alias_test
+==============================================
+=== 새츄레이션 aliasing 등급 비교 (ROADMAP.md Phase 7) ===
+입력: 7 kHz 사인파, Ratio 4:1, Mix 100%. alias bin = 1k/6k/13k/20k (7 kHz의 배수 아님)
+
+입력 +10.0 dB
+  BaseRate     : fund= 0.222056  THD= 2.739%  alias=  -40.73 dBc
+  Oversampled2x: fund= 0.222055  THD= 2.723%  alias= -101.49 dBc
+  Oversampled4x: fund= 0.222057  THD= 2.723%  alias= -101.67 dBc
+  개선: alias +60.76 dB (>=15 필요) OK
+  개선(4x): alias +60.94 dB (>=30 필요) OK
+  보존: 기본파 -0.000 dB (<0.5), THD 차 0.017% (<0.5) OK
+
+입력 +20.0 dB
+  BaseRate     : fund= 0.330918  THD= 2.789%  alias=  -34.16 dBc
+  Oversampled2x: fund= 0.330933  THD= 2.757%  alias=  -63.23 dBc
+  Oversampled4x: fund= 0.330935  THD= 2.757%  alias=  -69.41 dBc
+  개선: alias +29.07 dB (>=15 필요) OK
+  개선(4x): alias +35.25 dB (>=30 필요) OK
+  보존: 기본파 +0.000 dB (<0.5), THD 차 0.031% (<0.5) OK
+
+전체 통과
+
+==============================================
+  fet1176_color_test
+==============================================
+=== Input/Output amplifier color stage test ===
+기준점 Input=0dB, Output=0dB, signal=-30dB: THD 0.000002% OK
+Input drive +24dB, signal=-50dB (GR 거의 없음): THD 0.053869% OK
+Output drive +12dB, signal=-30dB (GR 없음): THD 0.001944% OK
+
+==============================================
+  fet1176_revision_test
+==============================================
+=== Revision profile test ===
+Rev E THD: 2.30596%
+Rev A THD: 3.68389%
+finite: OK
+Rev A higher-color behavior: OK
+
+==============================================
+  fet1176_program_release_test
+==============================================
+=== 2단 릴리스 (UADx 홀드 스윕) ===
+느린 노브 0.25 s/1 s: 0.862 (UADx 0.900) OK
+느린 노브 4 s/1 s  : 1.042 (UADx 1.078) OK
+빠른 노브 0.25 s/1 s: 0.603 (UADx 0.648) OK
+빠른 노브 4 s/1 s  : 1.801 (UADx 1.693) OK
+짧은 burst 가 더 빠름: normal 759.7/863.4 ms, all-button 684.3/808.6 ms OK
+finite: OK
+전체 통과
+
+==============================================
+  fet1176_color_box_test
+==============================================
+=== Color Box extension test ===
+color-only THD: 0.003955% OK
+gain reduction disabled: OK
+Mix=0 dry exact: OK
+
+==============================================
+  fet1176_even_harmonic_test
+==============================================
+=== Even-harmonic (input asymmetry) test ===
+reference  Input 0dB, -18 dBFS: h2= -240.00 dBc  h3=  -97.00 dBc  OK
+nominal    Input +4dB, -18 dBFS: h2=  -62.41 dBc  h3=  -92.41 dBc  OK
+hot        Input +4dB,  -6 dBFS: h2=  -50.53 dBc  h3=  -84.35 dBc  OK
+h2 growth nominal->hot: +11.87 dB (reference step is about +12 dB)
+
+==============================================
+  fet1176_quality_boundary_test
+==============================================
+=== Quality grade boundary consistency ===
+  2x latency vs 1x                      : OK (best lag 35, residual -8.48 dB)
+  getLatencySamples() matches audio     : OK (reported 35, measured 35)
+  dry delayed by 35 (bit exact)         : OK (residual -300.00 dB)
+  Mix=0.5 dry/wet phase coherent        : OK (residual -206.77 dB)
+  start path stable (2x)                : OK (max diff 0.000e+00)
+  start path stable (1x)                : OK (max diff 0.000e+00)
+  2x->1x switch has no click            : OK (baseline 0.299083, at switch 0.040070, ratio 0.13x)
+  post-switch output stays finite       : OK (max post-switch diff 0.000000)
+  mid-stream prepare() is clean         : OK (peak 0.00000000)
+
+result: quality boundary consistency OK
+
+==============================================
+  fet1176_allbuttons_50hz_test
+==============================================
+=== All-Buttons-In 50 Hz 왜곡 패턴 (ROADMAP.md Phase 3) ===
+
+입력  +4.0 dB
+  normal     : THD= 0.916%  h2= -41.70 h3= -48.46 h4= -69.38 h5= -57.19 dBc
+  all-buttons: THD= 0.635%  h2= -48.63 h3= -46.26 h4= -76.13 h5= -55.29 dBc
+  h2/h3 delta vs normal = 6.93 / 2.19 dB (max>=1.0): OK
+  all-buttons THD <= 1.5x normal and < 6%: OK
+
+입력 +16.0 dB
+  normal     : THD= 3.941%  h2= -44.63 h3= -29.17 h4= -45.92 h5= -35.46 dBc
+  all-buttons: THD= 3.914%  h2= -63.61 h3= -29.01 h4= -64.88 h5= -35.58 dBc
+  h2/h3 delta vs normal = 18.98 / 0.16 dB (max>=1.0): OK
+  all-buttons THD <= 1.5x normal and < 6%: OK
+
+전체 통과
+
+==============================================
+  fet_circuit_engine_test
+==============================================
+fet_circuit_engine_test: PASS
+
+결과: 전체 통과

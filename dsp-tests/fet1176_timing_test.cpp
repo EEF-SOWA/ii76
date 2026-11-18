@@ -10,22 +10,32 @@
 #include "FET1176Processor.hpp"
 #include <cstdio>
 #include <cmath>
+#include <algorithm>
 
 namespace
 {
 constexpr double kSampleRate = 48000.0;
+
+// 노브 위치 -> tau 법칙(DesignSystem.h NormToReleaseSec)의 역함수.
+double ReleaseNormForSec(double sec)
+{
+  const double n = std::sqrt(std::log(2.171 / sec) / 2.862);
+  return std::clamp(n, 0.0, 1.0);
+}
 } // namespace
 
 // 임계값 비선형성과 완전히 분리된, 순수 엔벨로프(디텍터) 단일극 시정수 검증.
 // GR 기반 측정치에 남는 잔여 오차가 alpha 공식 자체의 버그가 아니라 정적
 // 특성 곡선의 문턱 비선형성 때문임을 확인하는 대조군 역할을 한다.
 double MeasureEnvelopeTimeConstantSec(float attackSec, float releaseSec,
+                                       float releaseNorm,
                                        float fromDb, float toDb, bool measuringAttack)
 {
   FET1176Processor comp;
   comp.prepare(kSampleRate);
   comp.setAttackSec(attackSec);
   comp.setReleaseSec(releaseSec);
+  comp.setReleaseNorm(releaseNorm);
 
   const float fromAmplitude = std::pow(10.0f, fromDb / 20.0f);
   const float toAmplitude = std::pow(10.0f, toDb / 20.0f);
@@ -34,7 +44,9 @@ double MeasureEnvelopeTimeConstantSec(float attackSec, float releaseSec,
   // 출력(압축된 값)으로 덮어쓰므로, 매 반복마다 입력을 새로 세팅해야 한다 —
   // 변수를 루프 밖에서 한 번만 초기화하면 GR이 걸리는 순간부터 감쇠된 출력이
   // 다음 반복의 입력으로 재사용되어 완전히 다른(더 낮은) 레벨로 오염된다.
-  for (int i = 0; i < static_cast<int>(kSampleRate * 0.2); ++i)
+  // 릴리스 계약은 "1 s 이상 유지된 압축은 노브 tau 그대로 회복한다"이다.
+  // 0.2 s 예비 구간은 dwell 램프 안쪽이라 2단 고속 단이 섞인다.
+  for (int i = 0; i < static_cast<int>(kSampleRate * 1.0); ++i)
   {
     float pre = fromAmplitude;
     float* ch[1] = { &pre };
@@ -191,22 +203,24 @@ int main()
   std::printf("(alpha = 1-exp(-1/(fs*tau)) 공식 자체의 정확성만 확인. 실패 시 실제 버그)\n\n");
   for (const auto& c : cases)
   {
-    const double measuredAttack = MeasureEnvelopeTimeConstantSec(c.attackSec, c.releaseSec, -30.0f, -6.0f, true);
-    const double measuredRelease = MeasureEnvelopeTimeConstantSec(c.attackSec, c.releaseSec, -6.0f, -30.0f, false);
+    const double norm = ReleaseNormForSec(c.releaseSec);
+    const double measuredAttack = MeasureEnvelopeTimeConstantSec(c.attackSec, c.releaseSec, norm, -30.0f, -6.0f, true);
+    const double measuredRelease = MeasureEnvelopeTimeConstantSec(c.attackSec, c.releaseSec, norm, -6.0f, -30.0f, false);
 
     const double attackErrPct = 100.0 * std::fabs(measuredAttack - c.attackSec) / c.attackSec;
-    const double releaseErrPct = 100.0 * std::fabs(measuredRelease - c.releaseSec) / c.releaseSec;
-
     // 1샘플 해상도 한계로 attackSec이 샘플 주기보다 훨씬 짧을 때는 오차가 커질 수 있음
     const bool attackOk = attackErrPct < 10.0 || measuredAttack < (1.0 / kSampleRate) * 3;
-    const bool releaseOk = releaseErrPct < 10.0;
+    // 1 s dwell 계약: 측정값 = 노브 tau x 1.07(프로그램 기준값) + 계측 오프셋
+    // (crest hold 등 약 6 ms). 오프셋이 tau와 무관하므로 비율 밴드로 판정한다.
+    const double ratio = measuredRelease / c.releaseSec;
+    const bool releaseOk = ratio < 1.20 && ratio > 0.95;
     allPass = allPass && attackOk && releaseOk;
 
     std::printf("[%s]\n", c.label);
     std::printf("  Attack  설정=%.1fus 측정=%.1fus (오차 %.1f%%) %s\n",
                 c.attackSec * 1e6, measuredAttack * 1e6, attackErrPct, attackOk ? "OK" : "FAIL");
-    std::printf("  Release 설정=%.1fms 측정=%.1fms (오차 %.1f%%) %s\n",
-                c.releaseSec * 1e3, measuredRelease * 1e3, releaseErrPct, releaseOk ? "OK" : "FAIL");
+    std::printf("  Release 설정=%.1fms 측정=%.1fms (비 %.2f) %s\n",
+                c.releaseSec * 1e3, measuredRelease * 1e3, ratio, releaseOk ? "OK" : "FAIL");
   }
 
   std::printf("\n=== 2) GR(게인 리덕션) 기준 실측 어택/릴리즈 — 참고용, 통과/실패 판정 없음 ===\n");

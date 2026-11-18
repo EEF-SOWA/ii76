@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-18T10:39:58+0900",
+  "evidence_class": "decision-record",
+  "gate": "release-dwell",
+  "decision": "adopt-target",
+  "rationale": "UADx hold 스윕(0.25-4 s)에서 릴리스는 노브가 빠를수록 hold 의존이 강하다: 느린 끝 1.20배, 빠른 끝 2.61배. 기존 단일 배율 모델은 모든 노브에 같은 hold 곡선을 걸어 느린 끝에서 1.42배(과대), 빠른 끝에서 1.39배(과소)로 반대로 어긋났다. 여기에 더해 dsp-tests가 '짧은 dwell 릴리스 tau = 노브 tau'를 강제해 고속 단을 넣을 수 없었다. 2단 구조로 바꿨다: dwell 0.05-1 s 램프가 고속 단 비중을 정하고, 1 s 이상에서는 노브 tau x 1.07(기존 1 s 스윕과 같은 값)로 고정, 1 s 이후는 프로그램 바이어스 램프가 늦춘다. 고속 단 비중과 바이어스 진폭은 노브 위치(releaseNorm)에 비례한다. 1 s 홀드 앵커는 timing-law-20261027.json의 5점 그대로라 이미 맞춰 둔 7% 이내 일치가 유지된다.",
+  "condition": {
+    "sample_rate": 48000,
+    "carrier_hz": 12000,
+    "input_db": 0,
+    "step_db": -16,
+    "ratio": 4,
+    "holds_s": [
+      0.25,
+      0.5,
+      1,
+      2,
+      3,
+      4
+    ],
+    "knob_norms": [
+      0,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ]
+  },
+  "numbers": {
+    "uadx_ratio_vs_1s": {
+      "slow_0p25": 0.9,
+      "slow_4s": 1.078,
+      "fast_0p25": 0.648,
+      "fast_4s": 1.693
+    },
+    "measured_ratio_vs_1s": {
+      "slow_0p25": 0.862,
+      "slow_4s": 1.042,
+      "fast_0p25": 0.603,
+      "fast_4s": 1.801
+    },
+    "worst_ratio_err_pct": 6.4,
+    "before_ratio_vs_1s": {
+      "slow_0p25": 0.92,
+      "slow_4s": 1.421,
+      "fast_0p25": 0.934,
+      "fast_4s": 1.386
+    },
+    "one_s_anchor_unchanged": "norm0 681 vs 690 ms, norm1 43.1 vs 42.5 ms (기존 설계값, 게이트 재측정 아님)",
+    "constants": {
+      "kDwellStartSec": 0.05,
+      "kDwellEndSec": 1,
+      "kShortDipSlow": 0.17,
+      "kShortDipFast": 0.5,
+      "kHoldGainBase": 0.07,
+      "kHoldGainSlow": 0.05,
+      "kHoldGainFast": 0.98,
+      "kAllButtonsDwellWiden": 1.2
+    },
+    "gates": "quality/gates/2026-11-18-release (dsp-tests, pluginval, auval PASS)"
+  },
+  "rollback": "git revert 이 커밋. 코드만 되돌리면 되고 상태·프리셋·파라미터 id는 바뀌지 않는다.",
+  "sources": [
+    {
+      "path": "quality/reference-1176/timing-law-20261027.json",
+      "sha256": "349df4c398bd18372fbbdcbce2ccb17bd14196055f468d83ff53c51bc90318d1"
+    },
+    {
+      "path": "quality/reference-1176/depth-curve-keep-spec-20261027.json",
+      "sha256": "b102e2c8667b2ad33cb8132a51891f343d4373e49f725731d650e500b5d89914"
+    }
+  ],
+  "supersedes": null,
+  "note": "수치는 sources에서 다시 셀 수 있다. 이 파일이 고정하는 것은 결정과 근거뿐이다."
+}

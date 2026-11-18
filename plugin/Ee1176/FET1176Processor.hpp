@@ -345,20 +345,19 @@ private:
   static constexpr float kParamSmoothSec = 0.005f;
   static constexpr float kSidechainSmoothSec = 0.010f;
   static constexpr float kCrestHoldSec = 0.003f;
-  static constexpr float kTransitionStartSec = 0.02f;
-  static constexpr float kTransitionSpanSec = 0.20f;
-  static constexpr float kLongArmStartSec = 0.22f;
-  static constexpr float kLongArmSpanSec = 0.78f;
+  // 2단 릴리스: 짧은 압축은 고속 ���이로 빠져나가고, 1 s 이상 유지된 압축은
+  // 노브 tau 그대로 회복한다. 고속 단의 비중은 노브가 빠를수록 크다.
+  static constexpr float kDwellStartSec = 0.05f;
+  static constexpr float kDwellEndSec = 1.0f;
+  static constexpr float kShortDipSlow = 0.17f;
+  static constexpr float kShortDipFast = 0.50f;
+  static constexpr float kHoldGainBase = 0.07f;
+  static constexpr float kHoldGainSlow = 0.05f;
+  static constexpr float kHoldGainFast = 0.98f;
+  static constexpr float kAllButtonsDwellWiden = 1.2f;
   static constexpr float kProgramStartSec = 1.0f;
   static constexpr float kProgramSpanSec = 3.0f;
   static constexpr float kDwellCapSec = 5.0f;
-  static constexpr float kReleaseFastScale = 0.65f;
-  static constexpr float kReleaseFastScaleAbi = 0.55f;
-  static constexpr float kReleaseSlowScale = 1.0f;
-  static constexpr float kReleaseSlowScaleAbi = 1.2f;
-  static constexpr float kLongArmGain = 0.07f;
-  static constexpr float kProgramGainMin = 0.10f;
-  static constexpr float kProgramGainSpan = 0.75f;
 
   struct Controls
   {
@@ -549,23 +548,22 @@ private:
       else if (mWasAboveThreshold)
       {
         const float dwellSec = static_cast<float>(mCompressionDwellSamples) / static_cast<float>(sampleRate);
-        const float transition = std::clamp(
-          (dwellSec - kTransitionStartSec) / kTransitionSpanSec, 0.0f, 1.0f);
-        // UADx 실측(48k/512, 12 kHz, 0.25-4 s 홀드 6점) 기준으로 1 s 이후를
-        // 제곱근 램프로 맞춘다. 0.22-1 s 완만한 상승도 같은 실측에서 나온 값.
-        // 노브 0: 1159, 1214, 1288, 1355, 1376, 1389 ms
+        // UADx 실측(48k/512, 12 kHz, 0.25-4 s 홀드 6점) 기준.
+        // 노브 0: 1159, 1214, 1288, 1355, 1376, 1389 ms (0.25/0.5/1/2/4 s)
         // 노브 1:  48.6,  57.4,  75.0, 103.9, 120.1,  127.0 ms
-        // shortcut: 1 s 미만의 빠른 노브(실측 48.6 ms)는 단일 배율 모델로 못 맞춘다,
-        //           UADx 근처까지 가려면 고정 고속 시정수를 따로 두는 2단 릴리스가 필요하다.
-        const float longArm = std::clamp(
-          (dwellSec - kLongArmStartSec) / kLongArmSpanSec, 0.0f, 1.0f);
+        // 1 s 홀드 = 노브 tau (기존 1 s 스윕과 같은 값). 그보다 짧으면 고속
+        // 단이 앞당기고, 길면 프로그램 바이어스가 늦춘다. 두 효과 모두 노브가
+        // 빠를수록 커진다(느린 노브는 1.20배, 빠른 노브는 2.61배).
+        const float dwellNorm = std::clamp(
+          (dwellSec - kDwellStartSec) / (kDwellEndSec - kDwellStartSec), 0.0f, 1.0f);
         const float program = std::sqrt(
           std::clamp((dwellSec - kProgramStartSec) / kProgramSpanSec, 0.0f, 1.0f));
-        const float fastScale = ctrl.allButtonsIn ? kReleaseFastScaleAbi : kReleaseFastScale;
-        const float slowScale = ctrl.allButtonsIn ? kReleaseSlowScaleAbi : kReleaseSlowScale;
-        mReleaseScale = (fastScale + transition * (slowScale - fastScale))
-                      * (1.0f + kLongArmGain * longArm
-                         + program * (kProgramGainMin + kProgramGainSpan * ctrl.releaseNorm));
+        const float n = std::clamp(ctrl.releaseNorm, 0.0f, 1.0f);
+        const float widen = ctrl.allButtonsIn ? kAllButtonsDwellWiden : 1.0f;
+        const float dip = widen
+          * (kShortDipSlow + (kShortDipFast - kShortDipSlow) * n) * (1.0f - dwellNorm);
+        const float hold = kHoldGainSlow + (kHoldGainFast - kHoldGainSlow) * n;
+        mReleaseScale = (1.0f - dip) * (1.0f + kHoldGainBase + widen * hold * program);
         mWasAboveThreshold = false;
         mCompressionDwellSamples = 0;
       }
