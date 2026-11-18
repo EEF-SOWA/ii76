@@ -295,10 +295,10 @@ quality/uad-1176/ 아래 결과 문서와 LEVEL-MATCHED-FINAL-COMPARISON.json
    최악 -68.6 dBc(+20 dB 입력)인데, 이 플로어는 셰이퍼 aliasing이 아니라
    wet 전용 Lagrange 소수 지연 보간기 아티팩트+분석 창 한계다. ADAA는
    셰이퍼 도메인만 개선하므로 ~-90 dBc 근처의 셰이퍼 잔여분을 더 낮춰도
-   합성 플로어는 불변 — 실익 없음. 부수 발견: 4x는 Lagrange 고역 롤오프로
-   7 kHz에서 THD를 ~1% 낮추는 음색 편향이 있고, alias 테스트의
-   음색 보존 게이트는 현재 2x만 검사한다(4x 미검사 — 실제 음악 신호에서는
-   무시 가능한 수준, 필요시 Thiran allpass로 교체).
+   합성 플로어는 불변 — 실익 없음. 부수 발견이던 4x의 Lagrange 고역 롤오프는
+   2026-11-18에 2차 Thiran allpass(D=1.5)로 교체해 해결했다. 4x THD가 2x와
+   같아졌고(7 kHz +10 dB에서 2.723% vs 2.723%), alias는 +10 dB에서
+   -101.7 dBc, +20 dB에서 -69.4 dBc다. alias 테스트의 4x 음색 게이트도 통과한다.
    등급별 CPU 벤치마크 완료 (2026-10-09, dsp-tests/fet1176_cpu_bench.cpp,
    48 kHz 스테레오 512샘플 블록 20초 렌더×3회 최소값): 1x 211.5x,
    2x 79.5x, 4x 43.9x realtime — 상대 비용 2x=1x의 2.66배, 4x=4.82배로

@@ -337,6 +337,9 @@ private:
   static constexpr int kMaxBlockCapacity = 16384;
   // dry 경로 지연 보상용 링 버퍼. 4x(46.5)까지 감안해 넉넉히 잡는다.
   static constexpr int kDryLineSize = 64;
+  // 4x wet 경로의 Thiran 2차 allpass. D=1.5 샘플(46.5 + 1.5 = 48).
+  static constexpr float kThiranA1 = 0.4f;
+  static constexpr float kThiranA2 = -1.0f / 35.0f;
 
   // 디텍터와 릴리스 스케줄러의 시정수. 값은 UADx 대비 보정 결과라 바꾸지 않는다.
   static constexpr float kParamSmoothSec = 0.005f;
@@ -452,8 +455,7 @@ private:
     {
       mOversampler[c].reset();
       mDcBlocker[c].reset();
-      for (int i = 0; i < 4; ++i)
-        mFracHist[c][i] = 0.0f;
+      mApX1[c] = mApX2[c] = mApY1[c] = mApY2[c] = 0.0f;
       for (int i = 0; i < kDryLineSize; ++i)
         mDryLine[c][i] = 0.0f;
     }
@@ -644,15 +646,17 @@ private:
         float wet = mDcBlocker[c].process(wetRaw);
 
         // 4x 등급: 오버샘플러 왕복 지연이 46.5샘플이라 dry의 정수 지연과 맞추려면
-        // wet에 0.5샘플이 더 필요하다. 중심 대칭 4탭 Lagrange 보간기(+1.5샘플,
-        // 잉여 1샘플은 dry 지연에 포함)로 총 48샘플에 정확히 정렬한다.
-        // shortcut: Lagrange는 Nyquist 부근에서 수 dB 오차가 있으나 wet 고조파
-        // 경로에만 걸리므로 청감상 무시 가능. 더 필요하면 Thiran allpass로 교체.
+        // wet에 1.5샘플이 더 필요하다. 2차 Thiran allpass(D=1.5)는 크기가 1이라
+        // 7 kHz에서 THD를 깎지 않는다(구 4탭 Lagrange는 ~1% 낮췄다).
         if (quality == SatQuality::Oversampled4x)
         {
-          float* h = mFracHist[c];
-          h[3] = h[2]; h[2] = h[1]; h[1] = h[0]; h[0] = wet;
-          wet = 0.5625f * (h[1] + h[2]) - 0.0625f * (h[0] + h[3]);
+          const float y = kThiranA2 * wet + kThiranA1 * mApX1[c] + mApX2[c]
+                        - kThiranA1 * mApY1[c] - kThiranA2 * mApY2[c];
+          mApX2[c] = mApX1[c];
+          mApX1[c] = wet;
+          mApY2[c] = mApY1[c];
+          mApY1[c] = y;
+          wet = y;
         }
 
         // Wet/Dry 믹스(병렬 컴프레션). Input/Output 게인은 wet 경로에만 적용되고
@@ -771,7 +775,10 @@ private:
   eon::DCBlocker mDcBlocker[kMaxChannels];
   float mDryLine[kMaxChannels][kDryLineSize] = {};
   int mDryPos = 0;
-  float mFracHist[kMaxChannels][4] = {};   // 4x 등급 wet 전용 Lagrange 지연 이력
+  float mApX1[kMaxChannels] = {};
+  float mApX2[kMaxChannels] = {};
+  float mApY1[kMaxChannels] = {};
+  float mApY2[kMaxChannels] = {};
 
   SatQuality mActiveQuality = SatQuality::Oversampled2x;
 };
