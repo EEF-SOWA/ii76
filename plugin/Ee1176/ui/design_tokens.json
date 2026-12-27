@@ -34,7 +34,7 @@
     "hero": 104,
     "standard": 56,
     "utility": 36,
-    "cap_ratio": 0.70,
+    "cap_ratio": 0.7,
     "min_angle": -150,
     "max_angle": 150
   },
@@ -44,11 +44,43 @@
   },
   "hit_min": 32,
   "motion": {
-    "needle_zeta": 0.80,
+    "needle_zeta": 0.8,
     "needle_omega": 13.13,
     "readout_hold_s": 0.8
   },
   "assets": {
     "bake_scale": 2
+  },
+  "layout": {
+    "canvas": [960, 372],
+    "toolbar_h": 36,
+    "strip_top": 300,
+    "preset": [124, 6, 284, 30],
+    "scale_menu": [874, 6, 944, 30],
+    "revision": [368, 4, 438, 32],
+    "oversampling": [548, 4, 650, 32],
+    "well": [20, 48, 360, 288],
+    "input": [110, 152],
+    "output": [270, 152],
+    "attack": [414, 112],
+    "release": [414, 228],
+    "ratio_keys": [470, 76],
+    "ratio_all": [470, 244],
+    "meter_keys": [866, 76],
+    "key_pitch": 40,
+    "meter": [548, 56, 824, 216],
+    "wordmark": [686, 236],
+    "rev_badge": [892, 256],
+    "mix": [56, 336],
+    "headroom": [216, 336],
+    "tilt": [396, 336],
+    "color_box": [648, 322, 748, 350]
+  },
+  "meter": {
+    "inset": 9,
+    "sweep_deg": 36,
+    "pivot_drop": 0.3,
+    "arc_ratio": 0.98,
+    "needle_over": 9
   }
 }

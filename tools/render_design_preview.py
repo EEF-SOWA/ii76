@@ -1672,6 +1672,13 @@ if __name__ == "__main__":
     elif len(sys.argv) > 1 and sys.argv[1] == "mockup":
         import ee_render
         print("\n".join(ee_render.mockups(sys.argv[2] if len(sys.argv) > 2 else ".")))
+    elif len(sys.argv) > 1 and sys.argv[1] == "bake-plugin":
+        # 2026-12-27 redesign: plug-in PNGs and ui/GeneratedLayout.h
+        import ee_render
+        print("\n".join(ee_render.bake()))
+    elif len(sys.argv) > 1 and sys.argv[1] == "assembled":
+        import ee_render
+        print("%dx%d" % ee_render.assembled(sys.argv[2] if len(sys.argv) > 2 else "assembled.png"))
     elif len(sys.argv) > 1 and sys.argv[1] == "bake":
         bake_all(*sys.argv[2:])
     else:

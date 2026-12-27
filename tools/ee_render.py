@@ -177,9 +177,12 @@ class Canvas:
         self.paint(sl, color, msub * alpha)
         return tw / self.s
 
-    def save(self, path):
+    def save(self, path, opaque=False):
+        if opaque:
+            Image.fromarray((np.clip(self.rgb, 0, 1) * 255.0 + 0.5).astype(np.uint8), "RGB").save(path, optimize=True)
+            return
         out = np.dstack([np.clip(self.rgb, 0, 1), np.clip(self.a, 0, 1)])
-        Image.fromarray((out * 255.0 + 0.5).astype(np.uint8), "RGBA").save(path)
+        Image.fromarray((out * 255.0 + 0.5).astype(np.uint8), "RGBA").save(path, optimize=True)
 
 
 # ---------------------------------------------------------------------------
@@ -257,12 +260,24 @@ def knob(cv, cx, cy, dia, seed, angle_deg=0.0, pointer=True):
     cv.paint(sl, cap, cv.aa(r - Rc))
 
     if pointer:
-        ang = math.radians(angle_deg)
-        ux, uy = math.sin(ang), -math.cos(ang)
-        ax, ay, bx, by = cx + ux * Rc * 0.36, cy + uy * Rc * 0.36, cx + ux * Rc * 0.90, cy + uy * Rc * 0.90
-        wdt = max(R * 0.050, 1.1)
-        cv.paint(sl, WHITE, cv.aa(sd_segment(X, Y, ax + 0.7, ay + 0.8, bx + 0.7, by + 0.8) - wdt) * 0.55)
-        cv.paint(sl, np.array([0.05, 0.05, 0.06], np.float32), cv.aa(sd_segment(X, Y, ax, ay, bx, by) - wdt))
+        knob_pointer(cv, cx, cy, dia, angle_deg)
+
+
+POINTER_IN, POINTER_OUT, POINTER_HALF_W = 0.36, 0.90, 0.050  # fractions of cap radius / knob radius
+
+
+def knob_pointer(cv, cx, cy, dia, angle_deg):
+    """Engraved pointer. The plug-in draws the same two strokes in code."""
+    R = dia * 0.5
+    Rc = R * cv.T["knob"]["cap_ratio"]
+    sl, X, Y = cv.window(cx - R, cy - R, cx + R, cy + R)
+    ang = math.radians(angle_deg)
+    ux, uy = math.sin(ang), -math.cos(ang)
+    ax, ay = cx + ux * Rc * POINTER_IN, cy + uy * Rc * POINTER_IN
+    bx, by = cx + ux * Rc * POINTER_OUT, cy + uy * Rc * POINTER_OUT
+    wdt = max(R * POINTER_HALF_W, 1.1)
+    cv.paint(sl, WHITE, cv.aa(sd_segment(X, Y, ax + 0.7, ay + 0.8, bx + 0.7, by + 0.8) - wdt) * 0.55)
+    cv.paint(sl, np.array([0.05, 0.05, 0.06], np.float32), cv.aa(sd_segment(X, Y, ax, ay, bx, by) - wdt))
 
 
 def scale_ring(cv, cx, cy, dia, labels, size, dot_r=1.3):
@@ -308,23 +323,41 @@ def keycap(cv, x0, y0, x1, y1, label, state="default", size=None, rad=4.0):
         cv.text(mx, my, label, size, rgb(T, "text"), "cond_bold", alpha={"default": 0.78, "hover": 1.0, "disabled": 0.30}[state])
 
 
-def segmented(cv, x0, y0, x1, y1, labels, active_idx):
-    """Keys sharing one milled track."""
+def segment_rects(x0, y0, x1, y1, n):
+    w = (x1 - x0 - 6.0) / n
+    return [(x0 + 3 + i * w + 1, y0 + 3, x0 + 3 + (i + 1) * w - 1, y1 - 3) for i in range(n)]
+
+
+def segmented(cv, x0, y0, x1, y1, labels, active_idx, state=None):
+    """Keys sharing one milled track. `state` forces every key into one state."""
     T = cv.T
     well(cv, x0, y0, x1, y1, 6.0, rgb(T, "well"), depth=2.0)
-    n = len(labels)
-    w = (x1 - x0 - 6.0) / n
-    for i, lab in enumerate(labels):
-        keycap(cv, x0 + 3 + i * w + 1, y0 + 3, x0 + 3 + (i + 1) * w - 1, y1 - 3, lab, "active" if i == active_idx else "default", size=T["type"]["caption"], rad=3.0)
+    for i, (lab, r) in enumerate(zip(labels, segment_rects(x0, y0, x1, y1, len(labels)))):
+        keycap(cv, *r, lab, state or ("active" if i == active_idx else "default"), size=T["type"]["caption"], rad=3.0)
 
 
-def meter(cv, x0, y0, x1, y1, needle=0.56, mode="GR"):
-    """Backlit VU: raised bezel, cream dial, needle, domed glass."""
+def meter_geometry(T, rect):
+    """Dial geometry shared by the renderer and the generated C++ header."""
+    x0, y0, x1, y1 = rect
+    M = T["meter"]
+    ix0, iy0, ix1, iy1 = x0 + M["inset"], y0 + M["inset"], x1 - M["inset"], y1 - M["inset"]
+    hh = iy1 - iy0
+    return {
+        "face": (ix0, iy0, ix1, iy1),
+        "pivot": ((ix0 + ix1) * 0.5, iy1 + hh * M["pivot_drop"]),
+        "arc_r": hh * M["arc_ratio"],
+        "sweep": math.radians(M["sweep_deg"]),
+        "needle_len": hh * M["arc_ratio"] + M["needle_over"],
+    }
+
+
+def meter_base(cv, x0, y0, x1, y1):
+    """Static part: raised bezel, backlit cream dial, printed scale."""
     T = cv.T
+    G = meter_geometry(T, (x0, y0, x1, y1))
     sl, X, Y = cv.window(x0 - 10, y0 - 10, x1 + 16, y1 + 18)
     lx, ly, _ = cv.L
-    inset = 9.0
-    ix0, iy0, ix1, iy1 = x0 + inset, y0 + inset, x1 - inset, y1 - inset
+    ix0, iy0, ix1, iy1 = G["face"]
     do = sd_rrect(X, Y, x0, y0, x1, y1, 8.0)
     di = sd_rrect(X, Y, ix0, iy0, ix1, iy1, 3.0)
     cv.paint(sl, BLACK, soft(sd_rrect(X, Y, x0 - lx * 3, y0 - ly * 4, x1 - lx * 3, y1 - ly * 4, 8.0), 5.0) * 0.70)
@@ -341,10 +374,7 @@ def meter(cv, x0, y0, x1, y1, needle=0.56, mode="GR"):
     col = col + (noise(X.shape, 0x5EED) * 0.008)[..., None]
     cv.paint(sl, col, face)
 
-    # dial geometry: pivot sits below the window, like a real movement
-    px, py = mx, iy1 + hh * 0.30
-    Ra = hh * 0.98
-    sweep = math.radians(36.0)
+    (px, py), Ra, sweep = G["pivot"], G["arc_r"], G["sweep"]
     ink = rgb(T, "meter_ink")
     red = rgb(T, "danger") * 0.86
     rr = np.hypot(X - px, Y - py)
@@ -366,29 +396,52 @@ def meter(cv, x0, y0, x1, y1, needle=0.56, mode="GR"):
         ux, uy = math.sin(ang), -math.cos(ang)
         seg = sd_segment(X, Y, px + ux * Ra, py + uy * Ra, px + ux * (Ra + 3.5), py + uy * (Ra + 3.5))
         cv.paint(sl, red if i >= 5 else ink, cv.aa(seg - 0.45) * face * 0.8)
+
+
+def meter_needle(cv, x0, y0, x1, y1, frac, mode="GR"):
+    """Mock-up only: the plug-in draws the needle and the mode text in code."""
+    T = cv.T
+    G = meter_geometry(T, (x0, y0, x1, y1))
+    sl, X, Y = cv.window(x0, y0, x1, y1)
+    ix0, iy0, ix1, iy1 = G["face"]
+    face = cv.aa(sd_rrect(X, Y, ix0, iy0, ix1, iy1, 3.0))
+    ink = rgb(T, "meter_ink")
     cv.text(ix0 + 12, iy1 - 12, mode, T["type"]["label"], ink, "cond_bold", anchor="lm")
     cv.text(ix1 - 12, iy1 - 12, "dB", T["type"]["caption"], ink, "cond_bold", anchor="rm", alpha=0.75)
-
-    # needle with its shadow on the dial
-    ang = -sweep + 2 * sweep * needle
+    (px, py) = G["pivot"]
+    ang = -G["sweep"] + 2 * G["sweep"] * frac
     ux, uy = math.sin(ang), -math.cos(ang)
-    tipx, tipy = px + ux * (Ra + 9.0), py + uy * (Ra + 9.0)
+    tipx, tipy = px + ux * G["needle_len"], py + uy * G["needle_len"]
     cv.paint(sl, BLACK, soft(sd_segment(X, Y, px + 3, py + 4, tipx + 3, tipy + 4) - 0.6, 1.6) * face * 0.40)
     cv.paint(sl, np.array([0.10, 0.07, 0.05], np.float32), cv.aa(sd_segment(X, Y, px, py, tipx, tipy) - 0.75) * face)
 
-    # movement cover at the bottom of the window
+
+def meter_top(cv, x0, y0, x1, y1):
+    """Everything above the needle: movement cover, bezel shadow, glass."""
+    T = cv.T
+    G = meter_geometry(T, (x0, y0, x1, y1))
+    sl, X, Y = cv.window(x0, y0, x1, y1)
+    ix0, iy0, ix1, iy1 = G["face"]
+    face = cv.aa(sd_rrect(X, Y, ix0, iy0, ix1, iy1, 3.0))
+    w, hh = ix1 - ix0, iy1 - iy0
+    mx = (ix0 + ix1) * 0.5
     cover = sd_circle(X, Y, mx, iy1 + hh * 0.14, hh * 0.24)
     cv.paint(sl, BLACK, soft(sd_circle(X, Y, mx + 2, iy1 + hh * 0.14 + 3, hh * 0.24), 3.0) * face * 0.45)
     cv.paint(sl, np.array([0.055, 0.055, 0.062], np.float32), cv.aa(cover) * face)
     cv.paint(sl, WHITE, cv.aa(np.abs(cover) - 0.5) * face * np.clip(-(X - mx) * 0.02 + 0.3, 0, 1) * 0.25)
-
-    # glass: bezel shadow falling in from the top left, sheen, one soft streak
     dsh = sd_rrect(X, Y, ix0 + 3.5, iy0 + 4.5, ix1 + 60, iy1 + 60, 3.0)
     cv.paint(sl, BLACK, (1.0 - soft(dsh, 4.0)) * face * 0.42)
     cv.paint(sl, WHITE, (1.0 - smooth(iy0, iy0 + hh * 0.55, Y)) * face * 0.085)
     band = np.exp(-(((X - ix0) - (Y - iy0) * 0.55 - w * 0.20) / (w * 0.055)) ** 2)
     cv.paint(sl, WHITE, band * face * 0.050)
     cv.paint(sl, BLACK, smooth(hh * 0.25, hh * 0.95, np.hypot((X - mx) * hh / w, Y - (iy0 + hh * 0.4))) * face * 0.16)
+
+
+def meter(cv, x0, y0, x1, y1, needle=0.56, mode="GR"):
+    """Complete meter for the tile and the mock-ups."""
+    meter_base(cv, x0, y0, x1, y1)
+    meter_needle(cv, x0, y0, x1, y1, needle, mode)
+    meter_top(cv, x0, y0, x1, y1)
 
 
 def readout(cv, cx, cy, s):
@@ -405,10 +458,11 @@ def readout(cv, cx, cy, s):
     cv.text(cx, cy, s, size, rgb(T, "accent"), "sans")
 
 
-def dropdown(cv, x0, y0, x1, y1, label):
+def dropdown(cv, x0, y0, x1, y1, label, state="default"):
     T = cv.T
-    keycap(cv, x0, y0, x1, y1, "", "default", rad=4.0)
-    cv.text(x0 + 10, (y0 + y1) / 2, label, T["type"]["label"], rgb(T, "text"), "cond_bold", anchor="lm")
+    keycap(cv, x0, y0, x1, y1, "", state, rad=4.0)
+    if label:
+        cv.text(x0 + 10, (y0 + y1) / 2, label, T["type"]["label"], rgb(T, "text"), "cond_bold", anchor="lm")
     cx, cy = x1 - 12, (y0 + y1) / 2
     sl, X, Y = cv.window(cx - 6, cy - 5, cx + 6, cy + 5)
     tri = np.maximum(np.abs(X - cx) * 0.9 + (Y - cy) * 0.9 - 2.4, -(Y - cy) - 2.0)
@@ -687,3 +741,269 @@ def mockups(outdir, tokens_path=TOKENS):
             cv.save(os.path.join(outdir, name))
             done.append(name)
     return done
+
+
+# ---------------------------------------------------------------------------
+# Bake (phase 3): the approved layout A as plug-in assets plus a C++ header.
+# ---------------------------------------------------------------------------
+IMG_DIR = os.path.join(ROOT, "plugin", "Ee1176", "resources", "img")
+HEADER = os.path.join(ROOT, "plugin", "Ee1176", "ui", "GeneratedLayout.h")
+KEY_PAD = (2, 2, 4, 5)   # left, top, right, bottom: room for the key's own shadow
+SEG_PAD = (1, 1, 1, 3)
+RATIO_LABELS = ["20", "12", "8", "4"]
+METER_LABELS = ["GR", "+8", "+4", "OFF"]
+REV_LABELS = ["E", "A"]
+OS_LABELS = ["1x", "2x", "4x"]
+COLOR_LABELS = ["OFF", "ON"]
+
+
+def control_layout(T):
+    """Every rectangle the plug-in needs, derived from the layout tokens."""
+    L = T["layout"]
+    kw, kh = T["key"]["ratio"]
+    pitch = L["key_pitch"]
+    hit = T["hit_min"] / 2.0
+
+    def knob_entry(c, size):
+        cx, cy = c
+        dia = T["knob"][size]
+        r = max(dia / 2.0, hit)
+        if size == "hero":
+            bounds, ro = (cx - 56, cy - 56, cx + 56, cy + 96), (cx - 42, cy + 71, cx + 42, cy + 93)
+        elif size == "standard":
+            bounds, ro = (cx - 44, cy - 30, cx + 44, cy + 58), (cx - 40, cy + 33, cx + 40, cy + 55)
+        else:
+            bounds, ro = (cx - 18, cy - 18, cx + 112, cy + 18), (cx + 24, cy - 11, cx + 110, cy + 11)
+        return {"c": (cx, cy), "dia": dia, "bounds": bounds, "target": (cx - r, cy - r, cx + r, cy + r), "readout": ro}
+
+    def column(origin, n):
+        x, y = origin
+        return [(x, y + i * pitch, x + kw, y + i * pitch + kh) for i in range(n)]
+
+    ax, ay = L["ratio_all"]
+    return {
+        "knobs": {
+            "Input": knob_entry(L["input"], "hero"), "Output": knob_entry(L["output"], "hero"),
+            "Attack": knob_entry(L["attack"], "standard"), "Release": knob_entry(L["release"], "standard"),
+            "Mix": knob_entry(L["mix"], "utility"), "Headroom": knob_entry(L["headroom"], "utility"),
+            "Tilt": knob_entry(L["tilt"], "utility"),
+        },
+        "ratio": column(L["ratio_keys"], 4),
+        "ratio_all": (ax, ay, ax + kw, ay + kh),
+        "meter_keys": column(L["meter_keys"], 4),
+        "revision": segment_rects(*L["revision"], 2),
+        "oversampling": segment_rects(*L["oversampling"], 3),
+        "color_box": segment_rects(*L["color_box"], 2),
+        "preset": tuple(L["preset"]),
+        "scale_menu": tuple(L["scale_menu"]),
+    }
+
+
+def _padded(r, pad):
+    return (r[0] - pad[0], r[1] - pad[1], r[2] + pad[2], r[3] + pad[3])
+
+
+def key_regions(T):
+    """Padded rectangles that the on/hover plates keep; everything else is transparent."""
+    C = control_layout(T)
+    out = [_padded(r, KEY_PAD) for r in C["ratio"] + [C["ratio_all"]] + C["meter_keys"] + [C["preset"], C["scale_menu"]]]
+    out += [_padded(r, SEG_PAD) for r in C["revision"] + C["oversampling"] + C["color_box"]]
+    return out
+
+
+def plate(T, scale, state="default"):
+    """The whole static faceplate. `state` puts every key into one state."""
+    L = T["layout"]
+    C = control_layout(T)
+    w, h = L["canvas"]
+    ty = T["type"]
+    cv = _base(w, h, scale, T)
+    kstate = None if state == "default" else state
+
+    panel(cv, 0, 0, w, L["toolbar_h"], rgb(T, "toolbar"), rgb(T, "toolbar") * 0.86, 0x70, grain=0.4)
+    _rule(cv, float(L["toolbar_h"]), w)
+    cv.text(16, 18, "EE-1176", ty["body"], rgb(T, "text"), "cond_bold", anchor="lm", tracking=0.08)
+    cv.text(72, 18, "mkii", ty["caption"], rgb(T, "text_dim"), "cond", anchor="lm")
+    dropdown(cv, *L["preset"], "", state)
+    dropdown(cv, *L["scale_menu"], "", state)
+    for key, name, labels in (("revision", "REVISION", REV_LABELS), ("oversampling", "OVERSAMPLING", OS_LABELS)):
+        cv.text(L[key][0] - 6, 18, name, ty["caption"], rgb(T, "text_dim"), "cond_bold", anchor="rm", tracking=0.06)
+        segmented(cv, *L[key], labels, -1, state=kstate)
+
+    well(cv, *L["well"], 26.0, rgb(T, "well"), depth=3.5)
+    for name in ("Input", "Output"):
+        k = C["knobs"][name]
+        scale_ring(cv, *k["c"], k["dia"], GAIN_SCALE, ty["caption"])
+        knob(cv, *k["c"], k["dia"], 0xA1 + int(k["c"][0]), pointer=False)
+        cv.text(k["c"][0], k["c"][1] + 112, name.upper(), ty["body"], rgb(T, "text"), "cond_bold", tracking=0.10)
+    for name in ("Attack", "Release"):
+        k = C["knobs"][name]
+        _label(cv, k["c"][0], k["c"][1] - 54, name.upper())
+        scale_ring(cv, *k["c"], k["dia"], TIME_SCALE, ty["caption"], dot_r=1.1)
+        knob(cv, *k["c"], k["dia"], 0xB2 + int(k["c"][1]), pointer=False)
+
+    kw = T["key"]["ratio"][0]
+    _label(cv, L["ratio_keys"][0] + kw / 2, L["ratio_keys"][1] - 16, "RATIO")
+    for r, lab in zip(C["ratio"], RATIO_LABELS):
+        keycap(cv, *r, lab, state)
+    keycap(cv, *C["ratio_all"], "ALL", state)
+    _label(cv, L["meter_keys"][0] + kw / 2, L["meter_keys"][1] - 16, "METER")
+    for r, lab in zip(C["meter_keys"], METER_LABELS):
+        keycap(cv, *r, lab, state)
+
+    meter_base(cv, *L["meter"])
+    _wordmark(cv, L["wordmark"][0], L["wordmark"][1], ["1176 FET LIMITING AMPLIFIER"])
+
+    _strip(cv, w, L["strip_top"], h)
+    for name, lab in (("Mix", "MIX"), ("Headroom", "HEADROOM"), ("Tilt", "SC TILT")):
+        k = C["knobs"][name]
+        knob(cv, *k["c"], k["dia"], 0xC3 + int(k["c"][0]), pointer=False)
+        _label(cv, k["c"][0] + 28, k["c"][1], lab, "lm")
+    cb = L["color_box"]
+    _label(cv, cb[0] - 76, (cb[1] + cb[3]) / 2, "COLOR BOX", "lm")
+    segmented(cv, *cb, COLOR_LABELS, -1, state=kstate)
+    return cv
+
+
+def _keep_only(cv, rects):
+    m = np.zeros_like(cv.a)
+    s = cv.s
+    for x0, y0, x1, y1 in rects:
+        m[int(round(y0 * s)):int(round(y1 * s)), int(round(x0 * s)):int(round(x1 * s))] = 1.0
+    cv.a *= m
+    cv.rgb *= m[..., None]
+
+
+def _c(v):
+    return f"{float(v):g}f" if float(v) != int(v) else f"{int(v)}.f"
+
+
+def _rect(r):
+    return "{" + ", ".join(_c(v) for v in r) + "}"
+
+
+def write_header(T, path=HEADER):
+    L = T["layout"]
+    C = control_layout(T)
+    G = meter_geometry(T, L["meter"])
+    col = T["color"]
+    o = []
+    o.append("#pragma once")
+    o.append("")
+    o.append("// GENERATED by `tools/render_design_preview.py bake` from ui/design_tokens.json.")
+    o.append("// Do not edit: change the tokens and bake again. No iPlug2 types on purpose.")
+    o.append("")
+    o.append("namespace eon {\nnamespace ds {\nnamespace gen {")
+    o.append("")
+    o.append("struct Rect { float l, t, r, b; };")
+    o.append("struct Point { float x, y; };")
+    o.append("struct Rgb { int r, g, b; };")
+    o.append("")
+    o.append(f"constexpr int kCanvasW = {L['canvas'][0]};")
+    o.append(f"constexpr int kCanvasH = {L['canvas'][1]};")
+    o.append(f"constexpr float kHitMin = {_c(T['hit_min'])};")
+    o.append("")
+    for name in ("caption", "label", "body", "value"):
+        o.append(f"constexpr float kType{name.capitalize()} = {_c(T['type'][name])};")
+    o.append("")
+    for name, key in (("Text", "text"), ("TextDim", "text_dim"), ("Accent", "accent"), ("Danger", "danger"),
+                      ("RevA", "rev_a"), ("MeterInk", "meter_ink")):
+        o.append(f"constexpr Rgb k{name}{{{col[key][0]}, {col[key][1]}, {col[key][2]}}};")
+    o.append("")
+    o.append(f"constexpr float kKnobCapRatio = {_c(T['knob']['cap_ratio'])};")
+    o.append(f"constexpr float kKnobMinAngle = {_c(T['knob']['min_angle'])};")
+    o.append(f"constexpr float kKnobMaxAngle = {_c(T['knob']['max_angle'])};")
+    o.append(f"constexpr float kPointerIn = {_c(POINTER_IN)};    // fraction of the cap radius")
+    o.append(f"constexpr float kPointerOut = {_c(POINTER_OUT)};")
+    o.append(f"constexpr float kPointerHalfW = {_c(POINTER_HALF_W)}; // fraction of the knob radius")
+    o.append("")
+    o.append("struct Knob { Point c; float dia; Rect bounds, target, readout; };")
+    for name, k in C["knobs"].items():
+        o.append(f"constexpr Knob k{name}{{{{{_c(k['c'][0])}, {_c(k['c'][1])}}}, {_c(k['dia'])}, "
+                 f"{_rect(k['bounds'])}, {_rect(k['target'])}, {_rect(k['readout'])}}};")
+    o.append("")
+    o.append("// Key rectangles, in the order the keys are printed.")
+    for name, key, note in (("RatioKeys", "ratio", "top to bottom: 20, 12, 8, 4"), ("MeterKeys", "meter_keys", "GR, +8, +4, OFF"),
+                            ("RevisionKeys", "revision", "E, A"), ("OversamplingKeys", "oversampling", "1x, 2x, 4x"),
+                            ("ColorBoxKeys", "color_box", "OFF, ON")):
+        o.append(f"constexpr Rect k{name}[{len(C[key])}] = {{{', '.join(_rect(r) for r in C[key])}}}; // {note}")
+    o.append(f"constexpr Rect kRatioAll{_rect(C['ratio_all'])};")
+    o.append(f"constexpr Rect kPreset{_rect(C['preset'])};")
+    o.append(f"constexpr Rect kScaleMenu{_rect(C['scale_menu'])};")
+    o.append(f"constexpr Rect kKeyPad{_rect(KEY_PAD)}; // l, t, r, b grown around a key when blitting its state")
+    o.append(f"constexpr Rect kSegPad{_rect(SEG_PAD)};")
+    o.append("")
+    o.append(f"constexpr Rect kMeter{_rect(L['meter'])};")
+    o.append(f"constexpr Rect kMeterFace{_rect(G['face'])};")
+    o.append(f"constexpr Point kMeterPivot{{{_c(round(G['pivot'][0], 3))}, {_c(round(G['pivot'][1], 3))}}};")
+    o.append(f"constexpr float kMeterArcR = {_c(round(G['arc_r'], 3))};")
+    o.append(f"constexpr float kMeterSweepDeg = {_c(T['meter']['sweep_deg'])};")
+    o.append(f"constexpr float kMeterNeedleLen = {_c(round(G['needle_len'], 3))};")
+    o.append(f"constexpr Point kRevBadge{{{_c(L['rev_badge'][0])}, {_c(L['rev_badge'][1])}}};")
+    o.append("")
+    o.append(f"constexpr float kNeedleZeta = {_c(T['motion']['needle_zeta'])};")
+    o.append(f"constexpr float kNeedleOmega = {_c(T['motion']['needle_omega'])};")
+    o.append(f"constexpr float kReadoutHoldSec = {_c(T['motion']['readout_hold_s'])};")
+    o.append("")
+    o.append("} // namespace gen\n} // namespace ds\n} // namespace eon")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(o) + "\n")
+
+
+def bake(outdir=IMG_DIR, header=HEADER, tokens_path=TOKENS):
+    """Write the plug-in PNGs at 1x and 2x and regenerate the layout header."""
+    T = load_tokens(tokens_path)
+    os.makedirs(outdir, exist_ok=True)
+    L = T["layout"]
+    mx0, my0, mx1, my1 = L["meter"]
+    done = []
+    for scale, suffix in ((1.0, ""), (2.0, "@2x")):
+        plate(T, scale).save(os.path.join(outdir, f"ee-panel{suffix}.png"), opaque=True)
+        done.append(f"ee-panel{suffix}.png")
+        for state, name in (("active", "ee-keys-on"), ("hover", "ee-keys-hover")):
+            cv = plate(T, scale, state)
+            _keep_only(cv, key_regions(T))
+            cv.save(os.path.join(outdir, f"{name}{suffix}.png"))
+            done.append(f"{name}{suffix}.png")
+        top = Canvas(mx1 - mx0, my1 - my0, scale, T)
+        meter_top(top, 0, 0, mx1 - mx0, my1 - my0)
+        top.save(os.path.join(outdir, f"ee-meter-top{suffix}.png"))
+        done.append(f"ee-meter-top{suffix}.png")
+    write_header(T, header)
+    return done
+
+
+def assembled(out_path, scale=2.0, tokens_path=TOKENS, img_dir=IMG_DIR):
+    """Rebuild a frame from the baked files the way the plug-in does, as a check."""
+    T = load_tokens(tokens_path)
+    L = T["layout"]
+    C = control_layout(T)
+    suffix = "@2x" if scale == 2.0 else ""
+    cv = plate(T, scale)
+
+    def blit(name, r):
+        img = np.asarray(Image.open(os.path.join(img_dir, f"{name}{suffix}.png")).convert("RGBA"), np.float32) / 255.0
+        y0, y1, x0, x1 = (int(round(v * scale)) for v in (r[1], r[3], r[0], r[2]))
+        sl = (slice(y0, y1), slice(x0, x1))
+        cv.paint(sl, img[y0:y1, x0:x1, :3], img[y0:y1, x0:x1, 3])
+
+    for r in (C["ratio"][3], C["meter_keys"][0]):
+        blit("ee-keys-on", _padded(r, KEY_PAD))
+    blit("ee-keys-hover", _padded(C["ratio"][1], KEY_PAD))
+    for r in (C["revision"][0], C["oversampling"][1], C["color_box"][0]):
+        blit("ee-keys-on", _padded(r, SEG_PAD))
+    for name, ang in (("Input", -38.0), ("Output", 64.0), ("Attack", 20.0), ("Release", -70.0),
+                      ("Mix", 150.0), ("Headroom", 0.0), ("Tilt", -150.0)):
+        k = C["knobs"][name]
+        knob_pointer(cv, *k["c"], k["dia"], ang)
+    meter_needle(cv, *L["meter"], 0.56)
+    top = np.asarray(Image.open(os.path.join(img_dir, f"ee-meter-top{suffix}.png")).convert("RGBA"), np.float32) / 255.0
+    sl, _, _ = cv.window(*L["meter"])
+    cv.paint(sl, top[..., :3], top[..., 3])
+    ty = T["type"]
+    cv.text(L["preset"][0] + 10, 18, "Vocal Smooth", ty["label"], rgb(T, "text"), "cond_bold", anchor="lm")
+    cv.text(L["scale_menu"][0] + 10, 18, "100%", ty["label"], rgb(T, "text"), "cond_bold", anchor="lm")
+    readout(cv, (C["knobs"]["Input"]["readout"][0] + C["knobs"]["Input"]["readout"][2]) / 2,
+            (C["knobs"]["Input"]["readout"][1] + C["knobs"]["Input"]["readout"][3]) / 2, "+8.0 dB")
+    cv.save(out_path, opaque=True)
+    return cv.W, cv.H
