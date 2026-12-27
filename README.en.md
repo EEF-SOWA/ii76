@@ -129,7 +129,7 @@ Verified on the current build (`Ee1176.vst3` and `Ee1176.component`, ad-hoc sign
 - **Offline DSP test suite** (`./dsp-tests/run-all.sh`): 13/13 suites pass (timing, THD, wet/dry mix & PDC group delay, parameter-jump click regression, aliasing `1x`/`2x`/`4x`, amp color, revisions, two-stage program release, Color Box, even harmonics, quality-boundary switching, 50 Hz All-Buttons spectrum, and `FetCircuitEngine`).
 - **VST3 validation**: `pluginval --strictness-level 10 --validate-in-process` passes.
 - **Audio Unit validation**: `auval -v aufx Ee11 EEFL` passes (`AU VALIDATION SUCCEEDED`).
-- **Standalone Rust UI prototype** (`plugin/ee1176-ui`): 24/24 tests pass and `cargo clippy --all-targets --features preview -- -D warnings` passes with 0 warnings.
+- **Standalone Rust UI prototype** (`plugin/ee1176-ui`): 23/23 tests pass and `cargo clippy --all-targets --features preview -- -D warnings` passes with 0 warnings.
 
 Automated format checks do not replace live DAW host loading, automation recall,
 or blind A/B listening evaluation.

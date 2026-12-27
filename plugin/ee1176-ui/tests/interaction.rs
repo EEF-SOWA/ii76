@@ -4,19 +4,29 @@
 //! cover the wiring between hit regions, drag maths and the parameter bridge -
 //! the part a screenshot cannot check.
 
-use ee1176_ui::layout::Manifest;
+use ee1176_ui::generated as gen;
 use ee1176_ui::params::{ParamBridge, ParamId};
-use ee1176_ui::{EditorApp, EditorContext, Faceplate, MemoryBridge, MeterInput};
+use ee1176_ui::{EditorApp, EditorContext, Faceplate, MemoryBridge, MeterInput, WindowBridge, SIZE};
 
-const W: f32 = 1400.0;
-const H: f32 = 324.0;
 const DT: f32 = 1.0 / 60.0;
+
+struct Scale(f32);
+
+impl WindowBridge for Scale {
+    fn set_scale(&mut self, scale: f32) {
+        self.0 = scale;
+    }
+}
 
 struct Harness {
     ctx: egui::Context,
     faceplate: Faceplate,
     bridge: MemoryBridge,
-    manifest: Manifest,
+    scale: Scale,
+    /// The last frame asked to be followed at once by another.
+    repaint: bool,
+    /// Everything the last frame painted.
+    shapes: Vec<egui::epaint::ClippedShape>,
     time: f64,
     modifiers: egui::Modifiers,
     emitted_modifiers: egui::Modifiers,
@@ -26,12 +36,13 @@ impl Harness {
     fn new() -> Self {
         let ctx = egui::Context::default();
         let faceplate = Faceplate::new(&ctx);
-        let manifest = Manifest::load();
         Self {
             ctx,
             faceplate,
             bridge: MemoryBridge::default(),
-            manifest,
+            scale: Scale(1.0),
+            repaint: false,
+            shapes: Vec::new(),
             time: 0.0,
             modifiers: egui::Modifiers::default(),
             emitted_modifiers: egui::Modifiers::default(),
@@ -48,7 +59,7 @@ impl Harness {
         let input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
                 egui::Pos2::ZERO,
-                egui::vec2(W, H),
+                SIZE,
             )),
             time: Some(self.time),
             events,
@@ -58,18 +69,22 @@ impl Harness {
             ctx,
             faceplate,
             bridge,
+            scale,
             ..
         } = self;
         let mut output = ctx.run_ui(input, |ui| {
             let mut editor_ctx = EditorContext {
                 params: bridge,
                 presets: None,
+                window: Some(scale),
                 meter: MeterInput::default(),
                 dt: DT,
             };
             faceplate.ui(ui, &mut editor_ctx);
         });
         output.textures_delta.clear();
+        self.repaint = output.viewport_output[&egui::ViewportId::ROOT].repaint_delay.is_zero();
+        self.shapes = output.shapes;
         self.time += DT as f64;
     }
 
@@ -114,17 +129,12 @@ impl Harness {
     }
 }
 
-fn centre(r: ee1176_ui::layout::RectF) -> egui::Pos2 {
-    let (x, y) = r.centre();
-    egui::pos2(x, y)
-}
-
 #[test]
 fn dragging_a_knob_upwards_raises_its_value() {
     let mut h = Harness::new();
     h.idle();
     let start = h.value(ParamId::Input);
-    let pos = centre(h.manifest.parts.input_knob.control);
+    let pos = gen::INPUT.c;
 
     h.press(pos, egui::Modifiers::default());
     // egui needs the pointer to pass its drag threshold before `dragged()` is true
@@ -143,7 +153,7 @@ fn dragging_a_knob_upwards_raises_its_value() {
     );
     assert!(
         end < start + 20.0,
-        "20 px of a 200 px travel must not sweep the whole range: {start} -> {end}"
+        "20 px of a 416 px travel must not sweep the whole range: {start} -> {end}"
     );
 }
 
@@ -153,7 +163,7 @@ fn shift_drag_is_ten_times_finer() {
         let mut h = Harness::new();
         h.idle();
         let start = h.value(ParamId::Input);
-        let pos = centre(h.manifest.parts.input_knob.control);
+        let pos = gen::INPUT.c;
         h.press(pos, egui::Modifiers::default());
         for step in 1..=4 {
             h.frame(vec![egui::Event::PointerMoved(egui::pos2(
@@ -168,7 +178,7 @@ fn shift_drag_is_ten_times_finer() {
         let mut h = Harness::new();
         h.idle();
         let start = h.value(ParamId::Input);
-        let pos = centre(h.manifest.parts.input_knob.control);
+        let pos = gen::INPUT.c;
         let shift = egui::Modifiers {
             shift: true,
             ..Default::default()
@@ -196,7 +206,7 @@ fn shift_drag_is_ten_times_finer() {
 fn double_click_restores_the_default() {
     let mut h = Harness::new();
     h.idle();
-    let pos = centre(h.manifest.parts.input_knob.control);
+    let pos = gen::INPUT.c;
     h.bridge.set_value(ParamId::Input, 22.0);
     h.frame(vec![]);
 
@@ -215,88 +225,192 @@ fn double_click_restores_the_default() {
 }
 
 #[test]
-fn clicking_a_ratio_rocker_selects_that_ratio() {
+fn ratio_keys_select_the_ratio_printed_on_them() {
     let mut h = Harness::new();
     h.idle();
-    // third rocker from the top is 8:1 (index 2)
-    let pos = centre(h.manifest.parts.ratio_slot.rockers[2]);
-    h.click(pos, egui::Modifiers::default());
-
-    assert_eq!(h.value(ParamId::Ratio), 2.0, "8:1 should be selected");
+    // printed top to bottom: 20 12 8 4, parameter order: 4 8 12 20
+    for (key, value) in [(0, 3.0), (1, 2.0), (2, 1.0), (3, 0.0)] {
+        h.click(gen::RATIO_KEYS[key].center(), egui::Modifiers::default());
+        assert_eq!(h.value(ParamId::Ratio), value, "key {key}");
+    }
     assert_eq!(h.value(ParamId::AllButtonsIn), 0.0);
 }
 
 #[test]
-fn shift_click_on_a_rocker_toggles_all_buttons_in() {
+fn all_key_and_shift_click_toggle_all_buttons_in() {
     let mut h = Harness::new();
     h.idle();
-    let pos = centre(h.manifest.parts.ratio_slot.rockers[0]);
-    let shift = egui::Modifiers {
-        shift: true,
-        ..Default::default()
-    };
+    let all = gen::RATIO_KEYS[4].center();
+    let twenty = gen::RATIO_KEYS[0].center();
 
-    h.click(pos, shift);
-    assert_eq!(
-        h.value(ParamId::AllButtonsIn),
-        1.0,
-        "shift click must engage All Buttons In"
-    );
-    // the ratio itself must not change
-    assert_eq!(h.value(ParamId::Ratio), 0.0);
-
-    h.click(pos, shift);
-    assert_eq!(
-        h.value(ParamId::AllButtonsIn),
-        0.0,
-        "a second shift click must disengage it"
-    );
+    h.click(all, egui::Modifiers::default());
+    assert_eq!(h.value(ParamId::AllButtonsIn), 1.0);
+    h.click(twenty, egui::Modifiers::SHIFT);
+    assert_eq!(h.value(ParamId::AllButtonsIn), 0.0);
+    assert_eq!(h.value(ParamId::Ratio), 0.0, "the ratio itself must not change");
 }
 
 #[test]
-fn clicking_a_meter_mode_lever_changes_the_mode() {
+fn every_key_bank_writes_its_parameter() {
     let mut h = Harness::new();
     h.idle();
-    let pos = centre(h.manifest.parts.meter_mode_slot.levers[2]);
-    h.click(pos, egui::Modifiers::default());
-    assert_eq!(h.value(ParamId::MeterMode), 2.0, "+4 should be selected");
-}
-
-#[test]
-fn clicking_the_revision_rocker_switches_plate() {
-    let mut h = Harness::new();
-    h.idle();
-    let pos = centre(h.manifest.parts.revision_rocker.rect);
-    h.click(pos, egui::Modifiers::default());
-    assert_eq!(h.value(ParamId::Revision), 1.0, "Rev A should be selected");
-
-    // and the Rev A plate must actually render without panicking
-    h.idle();
-    h.click(pos, egui::Modifiers::default());
-    assert_eq!(h.value(ParamId::Revision), 0.0);
-}
-
-#[test]
-fn every_control_survives_a_click_without_panicking() {
-    let mut h = Harness::new();
-    h.idle();
-    let m = h.manifest.clone();
-    let targets = [
-        centre(m.parts.input_knob.control),
-        centre(m.parts.output_knob.control),
-        centre(m.parts.attack_knob.control),
-        centre(m.parts.release_knob.control),
-        centre(m.parts.mix_knob.control),
-        centre(m.parts.headroom_knob.control),
-        centre(m.parts.tilt_knob.control),
-        centre(m.parts.color_rocker.rect),
-        centre(m.parts.quality_rocker.rect),
-        centre(m.parts.revision_rocker.rect),
-        centre(m.parts.meter_mode_slot.levers[1]),
-        centre(m.parts.ratio_slot.rockers[1]),
-    ];
-    for pos in targets {
-        h.click(pos, egui::Modifiers::default());
+    for (keys, id) in [
+        (&gen::METER_KEYS[..], ParamId::MeterMode),
+        (&gen::REVISION_KEYS[..], ParamId::Revision),
+        (&gen::OVERSAMPLING_KEYS[..], ParamId::Oversampling),
+        (&gen::COLOR_BOX_KEYS[..], ParamId::ColorBox),
+    ] {
+        for (i, key) in keys.iter().enumerate().rev() {
+            h.click(key.center(), egui::Modifiers::default());
+            assert_eq!(h.value(id), i as f32, "{}", id.name());
+        }
     }
+}
+
+#[test]
+fn a_click_in_a_gap_lands_on_the_nearest_key() {
+    let mut h = Harness::new();
     h.idle();
+    let below_twenty = gen::RATIO_KEYS[0].center_bottom() + egui::vec2(0.0, 2.0);
+    h.click(below_twenty, egui::Modifiers::default());
+    assert_eq!(h.value(ParamId::Ratio), 3.0);
+}
+
+#[test]
+fn arrow_keys_edit_the_control_under_the_pointer() {
+    let arrow = |key| egui::Event::Key {
+        key,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::default(),
+    };
+    let mut h = Harness::new();
+    h.frame(vec![egui::Event::PointerMoved(gen::MIX.c)]);
+    h.frame(vec![]);
+    h.frame(vec![arrow(egui::Key::ArrowDown)]);
+    assert!((h.value(ParamId::Mix) - 99.0).abs() < 1.0e-3);
+
+    // up moves up the printed column, from 4 to 8
+    h.frame(vec![egui::Event::PointerMoved(gen::RATIO_KEYS[3].center())]);
+    h.frame(vec![]);
+    h.frame(vec![arrow(egui::Key::ArrowUp)]);
+    assert_eq!(h.value(ParamId::Ratio), 1.0);
+    assert!((h.value(ParamId::Mix) - 99.0).abs() < 1.0e-3, "only the hovered control moves");
+}
+
+fn wheel(unit: egui::MouseWheelUnit, y: f32, modifiers: egui::Modifiers) -> egui::Event {
+    egui::Event::MouseWheel {
+        unit,
+        delta: egui::vec2(0.0, y),
+        phase: egui::TouchPhase::Move,
+        source: egui::MouseWheelSource::Unknown,
+        modifiers,
+    }
+}
+
+#[test]
+fn the_wheel_turns_a_knob_and_shift_makes_it_fine() {
+    use egui::MouseWheelUnit::Line;
+    let mut h = Harness::new();
+    h.frame(vec![egui::Event::PointerMoved(gen::HEADROOM.c)]);
+    h.frame(vec![]);
+    h.frame(vec![wheel(Line, 1.0, egui::Modifiers::default())]);
+    assert!((h.value(ParamId::Headroom) - 0.51).abs() < 1.0e-5);
+    h.modifiers = egui::Modifiers::SHIFT;
+    h.frame(vec![wheel(Line, 1.0, egui::Modifiers::SHIFT)]);
+    h.idle();
+    assert!((h.value(ParamId::Headroom) - 0.511).abs() < 1.0e-5);
+}
+
+#[test]
+fn the_wheel_steps_keys_without_losing_or_leaking_notches() {
+    use egui::MouseWheelUnit::{Line, Point};
+    let none = egui::Modifiers::default();
+    let mut h = Harness::new();
+    h.frame(vec![egui::Event::PointerMoved(gen::RATIO_KEYS[1].center())]);
+    h.frame(vec![]);
+    for expected in [1.0, 2.0, 3.0] {
+        h.frame(vec![wheel(Line, 1.0, none)]);
+        assert_eq!(h.value(ParamId::Ratio), expected);
+    }
+    // a partial trackpad scroll does not carry over to the next bank
+    h.frame(vec![wheel(Point, -30.0, none)]);
+    h.frame(vec![egui::Event::PointerMoved(gen::OVERSAMPLING_KEYS[1].center())]);
+    h.frame(vec![]);
+    h.frame(vec![wheel(Point, -30.0, none)]);
+    assert_eq!(h.value(ParamId::Ratio), 3.0);
+    assert_eq!(h.value(ParamId::Oversampling), 1.0);
+    h.frame(vec![wheel(Point, -10.0, none)]);
+    assert_eq!(h.value(ParamId::Oversampling), 0.0);
+}
+
+#[test]
+fn a_key_acts_on_the_press() {
+    let mut h = Harness::new();
+    h.idle();
+    h.press(gen::RATIO_KEYS[0].center(), egui::Modifiers::default());
+    assert_eq!(h.value(ParamId::Ratio), 3.0);
+    // a slow release does not fire it again
+    for _ in 0..90 {
+        h.frame(vec![]);
+    }
+    h.release(gen::RATIO_KEYS[0].center(), egui::Modifiers::default());
+    assert_eq!(h.value(ParamId::Ratio), 3.0);
+}
+
+#[test]
+fn the_meter_repaints_until_the_needle_settles() {
+    let mut h = Harness::new();
+    for _ in 0..30 {
+        h.frame(vec![]);
+    }
+    assert!(!h.repaint, "an idle panel is still");
+    h.bridge.set_value(ParamId::MeterMode, 3.0);
+    h.frame(vec![]);
+    assert!(h.repaint);
+    for _ in 0..180 {
+        h.frame(vec![]);
+    }
+    assert!(!h.repaint);
+}
+
+fn painted(h: &Harness, text: &str) -> bool {
+    h.shapes.iter().any(|s| matches!(&s.shape, egui::Shape::Text(t) if t.galley.text() == text))
+}
+
+#[test]
+fn the_value_shows_on_hover_only_and_fades() {
+    let mut h = Harness::new();
+    h.idle();
+    assert!(!painted(&h, "410 us"));
+    h.frame(vec![egui::Event::PointerMoved(gen::ATTACK.c)]);
+    h.idle();
+    assert!(painted(&h, "410 us"));
+    assert!(!painted(&h, "1.06 s"), "only the hovered knob shows its value");
+    h.frame(vec![egui::Event::PointerMoved(egui::pos2(700.0, 280.0))]);
+    h.idle();
+    assert!(painted(&h, "410 us"), "it lingers");
+    for _ in 0..70 {
+        h.frame(vec![]);
+    }
+    assert!(!painted(&h, "410 us"));
+}
+
+#[test]
+fn the_scale_menu_asks_the_host_to_resize() {
+    let mut h = Harness::new();
+    h.idle();
+    h.click(gen::SCALE_MENU.center(), egui::Modifiers::default());
+    h.idle();
+    let item = h
+        .shapes
+        .iter()
+        .find_map(|s| match &s.shape {
+            egui::Shape::Text(t) if t.galley.text() == "150%" => Some(t.visual_bounding_rect().center()),
+            _ => None,
+        })
+        .expect("the menu lists 150%");
+    h.click(item, egui::Modifiers::default());
+    assert_eq!(h.scale.0, 1.5);
 }

@@ -113,7 +113,7 @@ impl MeterMode {
 }
 
 /// Live meter levels pushed in from the audio thread.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug)]
 pub struct MeterInput {
     /// Current gain reduction in dB (0 when not compressing).
     pub gr_db: f32,
@@ -121,26 +121,64 @@ pub struct MeterInput {
     pub output_db: f32,
 }
 
-/// Where the needle should sit, 0 at the right of the arc, 1 at the left.
-pub fn needle_fraction(
-    mode: MeterMode,
-    meter: MeterInput,
-    gr_max_db: f32,
-    reference_plus8_db: f32,
-    reference_plus4_db: f32,
-    vu_span_db: f32,
-) -> Option<f32> {
+pub const SILENCE_DB: f32 = -120.0;
+
+impl Default for MeterInput {
+    /// Silence.
+    fn default() -> Self {
+        Self { gr_db: 0.0, output_db: SILENCE_DB }
+    }
+}
+
+/// Position on the printed scale, 0 at the left stop (20) and 1 at the right (+3).
+/// The nine labels are evenly spaced, so the dB value is interpolated between them.
+pub fn scale_fraction(db: f32) -> f32 {
+    const LABELS: [f32; 9] = [-20.0, -10.0, -7.0, -5.0, -3.0, 0.0, 1.0, 2.0, 3.0];
+    if db <= LABELS[0] {
+        return 0.0;
+    }
+    for (i, pair) in LABELS.windows(2).enumerate() {
+        if db <= pair[1] {
+            return (i as f32 + (db - pair[0]) / (pair[1] - pair[0])) / 8.0;
+        }
+    }
+    1.0
+}
+
+/// The output level in dBFS that reads 0 VU.
+pub fn reference_db(mode: MeterMode) -> f32 {
+    if mode == MeterMode::Plus8 { -14.0 } else { -18.0 }
+}
+
+/// Where the needle should sit. An unpowered movement rests at the left stop.
+pub fn needle_fraction(mode: MeterMode, meter: MeterInput) -> f32 {
     match mode {
-        MeterMode::Off => None,
-        MeterMode::Gr => Some(1.0 - (meter.gr_db / gr_max_db).clamp(0.0, 1.0)),
-        MeterMode::Plus8 | MeterMode::Plus4 => {
-            let reference = if mode == MeterMode::Plus8 {
-                reference_plus8_db
-            } else {
-                reference_plus4_db
-            };
-            let vu = meter.output_db - reference;
-            Some(((vu + 20.0) / vu_span_db).clamp(0.0, 1.0))
+        MeterMode::Off => 0.0,
+        MeterMode::Gr => scale_fraction(-meter.gr_db),
+        _ => scale_fraction(meter.output_db - reference_db(mode)),
+    }
+}
+
+/// Peak marker: holds the highest value for 1.5 s, then falls with a 1 s time constant.
+#[derive(Clone, Copy, Debug)]
+pub struct PeakHold {
+    pub value: f32,
+    hold_left: f32,
+}
+
+impl PeakHold {
+    pub fn new(value: f32) -> Self {
+        Self { value, hold_left: 0.0 }
+    }
+
+    pub fn step(&mut self, input: f32, dt: f32) {
+        if input >= self.value {
+            self.value = input;
+            self.hold_left = 1.5;
+        } else if self.hold_left > 0.0 {
+            self.hold_left -= dt;
+        } else {
+            self.value = input + (self.value - input) * (-dt).exp();
         }
     }
 }

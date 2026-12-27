@@ -11,7 +11,8 @@ control is connected to a stored plug-in parameter.
   sizes, knob sizes, layout and meter geometry.
 - `tools/render_design_preview.py bake-plugin` renders the faceplate from the
   tokens into `plugin/Ee1176/resources/img/` (1x and @2x) and writes
-  `plugin/Ee1176/ui/GeneratedLayout.h`, the rectangles the C++ uses. Do not edit
+  `plugin/Ee1176/ui/GeneratedLayout.h`, the rectangles the C++ uses, and
+  `plugin/ee1176-ui/src/generated.rs`, the same values for the Rust editor. Do not edit
   either by hand: change the tokens and bake again.
 - The plug-in draws four baked images and a little code on top:
 

@@ -288,7 +288,7 @@ DSP, 파라미터 13개, ID, 상태 형식은 그대로다. 기록은 `quality/u
 - [x] 오프라인 검증: `dsp-tests/run-all.sh` 15개 통과, Linux에서 iPlug2 헤더 대상 문법·타입 검사 통과
 - [x] macOS 빌드(AU/VST3/Standalone), pluginval, auval, REAPER에서 v0.1.0 세션 로드 확인. 메뉴 크래시 수정
 - [x] 실제 화면 캡처로 루브릭 재채점, README 스크린샷 교체 — 수정 2회 후 3.92로 기준 4.0에 미달, 사용자가 예외로 승인
-- [ ] `plugin/ee1176-ui`(Rust)를 새 디자인으로 동기화
+- [x] `plugin/ee1176-ui`(Rust)를 새 디자인으로 동기화: C++와 같은 PNG·폰트·토큰을 쓰고, 뒤집혀 있던 RATIO 키 순서를 바로잡음
 
 ---
 

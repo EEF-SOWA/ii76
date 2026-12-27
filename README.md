@@ -108,7 +108,7 @@ auval -v aufx Ee11 EEFL
 - **오프라인 DSP 테스트 스위트** (`./dsp-tests/run-all.sh`): 13/13 스위트 통과 (타이밍, THD, wet/dry 믹스 및 PDC 그룹 딜레이, 파라미터 급변 클릭 회귀, `1x`/`2x`/`4x` 앨리어싱, 앰프 컬러, 리비전, 2단계 프로그램 릴리스, Color Box, 짝수 배음, 품질 경계 전환, 50 Hz All-Buttons 스펙트럼, `FetCircuitEngine`).
 - **VST3 검증**: `pluginval --strictness-level 10 --validate-in-process` 통과.
 - **Audio Unit 검증**: `auval -v aufx Ee11 EEFL` 통과 (`AU VALIDATION SUCCEEDED`).
-- **독립형 Rust UI 프로토타입** (`plugin/ee1176-ui`): 24/24 테스트 통과, `cargo clippy --all-targets --features preview -- -D warnings` 경고 0건 통과.
+- **독립형 Rust UI 프로토타입** (`plugin/ee1176-ui`): 23/23 테스트 통과, `cargo clippy --all-targets --features preview -- -D warnings` 경고 0건 통과.
 
 자동 포맷 검증은 실제 DAW 호스트 로딩, 오토메이션 리콜, 블라인드 A/B 청음 평가를 대체하지 않습니다.
 

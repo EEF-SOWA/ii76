@@ -5,10 +5,10 @@
 //! directly - a host implements [`ParamBridge`] and the faceplate reads and
 //! writes through it.
 
-use serde::{Deserialize, Serialize};
+use crate::generated::{KNOB_MAX_ANGLE, KNOB_MIN_ANGLE};
 
 /// Every parameter the faceplate can show or edit.
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Hash, Serialize, Deserialize)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 #[repr(u32)]
 pub enum ParamId {
     Input = 0,
@@ -183,41 +183,36 @@ pub fn release_seconds(norm: f64) -> f64 {
     RELEASE_SLOW_SEC * (-RELEASE_TAPER * norm * norm).exp()
 }
 
-/// Knob travel: 300 degrees with the open sector at the bottom.
-pub const KNOB_MIN_ANGLE_DEG: f32 = -150.0;
-pub const KNOB_MAX_ANGLE_DEG: f32 = 150.0;
-
 pub fn angle_from_norm(norm: f32) -> f32 {
-    KNOB_MIN_ANGLE_DEG + norm.clamp(0.0, 1.0) * (KNOB_MAX_ANGLE_DEG - KNOB_MIN_ANGLE_DEG)
+    KNOB_MIN_ANGLE + norm.clamp(0.0, 1.0) * (KNOB_MAX_ANGLE - KNOB_MIN_ANGLE)
 }
 
-/// The number printed on the INPUT / OUTPUT scale ring at the current
-/// position. The ring counts attenuation, 48 at the far left down to 0.
-pub fn ring_attenuation(norm: f32) -> f32 {
-    (48.0 * (1.0 - norm.clamp(0.0, 1.0))).round()
-}
-
-/// Human readable value for tooltips and the drag readout.
+/// The value bubble text, the same strings the plugin prints.
 pub fn format_value(id: ParamId, value: f32) -> String {
     match id {
         ParamId::Input | ParamId::Output => {
-            let ring = ring_attenuation(normalise(id, value));
-            format!("{ring:.0} (감쇠)   {:+.1} dB", value)
+            // do not print "-0.0 dB"
+            format!("{:.1} dB", if value.abs() < 0.05 { 0.0 } else { value })
         }
-        ParamId::Attack => format!("{:.2} ms", attack_seconds(value as f64) * 1000.0),
-        ParamId::Release => format!("{:.2} s", release_seconds(value as f64)),
-        ParamId::Ratio => RATIO_LABELS[value.clamp(0.0, 3.0) as usize].to_string(),
-        ParamId::Mix => format!("{value:.0} %"),
-        ParamId::AllButtonsIn | ParamId::ColorBox => {
-            if value >= 0.5 {
-                "On".to_string()
+        ParamId::Attack => format!("{:.0} us", attack_seconds(value as f64) * 1.0e6),
+        ParamId::Release => {
+            let ms = release_seconds(value as f64) * 1000.0;
+            if ms >= 1000.0 {
+                format!("{:.2} s", ms / 1000.0)
             } else {
-                "Off".to_string()
+                format!("{ms:.0} ms")
             }
+        }
+        ParamId::Mix if value < 0.5 => "BYP".to_string(),
+        ParamId::Mix => format!("{value:.0}%"),
+        ParamId::Headroom => format!("{:+.1} dB", -12.0 + value * 24.0),
+        ParamId::SidechainTilt => format!("{:.0}%", value * 100.0),
+        ParamId::Ratio => RATIO_LABELS[value.clamp(0.0, 3.0) as usize].to_string(),
+        ParamId::AllButtonsIn | ParamId::ColorBox => {
+            if value >= 0.5 { "On" } else { "Off" }.to_string()
         }
         ParamId::Oversampling => OVERSAMPLING_LABELS[value.clamp(0.0, 2.0) as usize].to_string(),
         ParamId::Revision => REVISION_LABELS[value.clamp(0.0, 1.0) as usize].to_string(),
-        ParamId::Headroom | ParamId::SidechainTilt => format!("{value:.2}"),
         ParamId::MeterMode => METER_MODE_LABELS[value.clamp(0.0, 3.0) as usize].to_string(),
     }
 }
