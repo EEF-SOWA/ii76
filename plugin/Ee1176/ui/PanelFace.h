@@ -49,72 +49,64 @@ inline PanelLayout MakePanelLayout(const IRECT& bounds)
     return IRECT(L.main.L + L.main.W() * a, L.main.T, L.main.L + L.main.W() * b, L.main.B);
   };
 
-  const IRECT inputCol = Col(0.020f, 0.165f);
-  const IRECT outputCol = Col(0.165f, 0.310f);
-  const IRECT timingCol = Col(0.315f, 0.420f);
+  const IRECT inputCol = Col(0.014f, 0.162f);
+  const IRECT outputCol = Col(0.168f, 0.316f);
+  const IRECT timingCol = Col(0.324f, 0.422f);
   const IRECT ratioCol = Col(0.430f, 0.530f);
-  L.meterBay = Col(0.540f, 0.790f);
-  const IRECT meterModeCol = Col(0.792f, 0.860f);
-  const IRECT identityCol = Col(0.865f, 0.985f);
+  L.meterBay = Col(0.542f, 0.788f);
+  const IRECT meterModeCol = Col(0.794f, 0.866f);
+  const IRECT identityCol = Col(0.872f, 0.986f);
 
-  // The 1176's input/output knob is the largest object on the panel: measured
-  // off real hardware it is about 0.40 of the face height. Its printed scale
-  // hugs the dome, so the knob control carries the dome (0.34 of its width)
-  // and the numeral ring (0.52 of its width) inside one rect.
-  const float bigSize = std::min(inputCol.W() * 0.92f, L.main.H() * 0.58f);
-  const float smallSize = std::min(timingCol.W() * 0.85f, L.main.H() * 0.30f);
-  L.inputKnob = inputCol.GetCentredInside(bigSize).GetVShifted(-2.f);
-  L.outputKnob = outputCol.GetCentredInside(bigSize).GetVShifted(-2.f);
-  L.attackKnob = timingCol.GetFromTop(L.main.H() * 0.50f).GetCentredInside(smallSize).GetVShifted(6.f);
-  L.releaseKnob = timingCol.GetFromBottom(L.main.H() * 0.50f).GetCentredInside(smallSize).GetVShifted(-6.f);
+  // Input/Output are the primary hero knobs; sized so adjacent 48..0 scale
+  // rings maintain a clear gap and leave room below for legends and readouts.
+  const float bigSize = std::min(inputCol.W() * 0.80f, L.main.H() * 0.50f);
+  const float smallSize = std::min(timingCol.W() * 0.72f, L.main.H() * 0.28f);
+  L.inputKnob = inputCol.GetCentredInside(bigSize).GetVShifted(-18.f);
+  L.outputKnob = outputCol.GetCentredInside(bigSize).GetVShifted(-18.f);
+  L.attackKnob = timingCol.GetFromTop(L.main.H() * 0.50f).GetCentredInside(smallSize).GetVShifted(2.f);
+  L.releaseKnob = timingCol.GetFromBottom(L.main.H() * 0.50f).GetCentredInside(smallSize).GetVShifted(-2.f);
 
   {
-    const float ratioH = L.main.H() * 0.74f;
-    const IRECT ratioBox(ratioCol.L, ratioCol.MH() - ratioH * 0.5f,
-                         ratioCol.R, ratioCol.MH() + ratioH * 0.5f);
-    const float labelW = std::max(ratioBox.W() * 0.40f, 30.f);
-    const IRECT shiftedBox = ratioBox.GetVShifted(4.f);
-    L.ratioLabels = IRECT(shiftedBox.L, shiftedBox.T, shiftedBox.L + labelW, shiftedBox.B);
-    L.ratioButtons = shiftedBox.GetReducedFromLeft(labelW);
-    L.ratioSwitch = IRECT(shiftedBox.L, shiftedBox.T, shiftedBox.R, shiftedBox.B + 24.f);
+    const IRECT ratioBox(ratioCol.L, L.main.T + 30.f, ratioCol.R, L.main.T + 214.f);
+    const float labelW = std::max(ratioBox.W() * 0.36f, 30.f);
+    L.ratioLabels = IRECT(ratioBox.L, ratioBox.T, ratioBox.L + labelW, ratioBox.B);
+    L.ratioButtons = ratioBox.GetReducedFromLeft(labelW);
+    L.ratioSwitch = IRECT(ratioBox.L, ratioBox.T, ratioBox.R, ratioBox.B + 32.f);
   }
   {
-    const float meterH = L.main.H() * 0.46f;
-    const float meterW = meterH * 1.40f;
-    L.meter = L.meterBay.GetCentredInside(std::min(meterW, L.meterBay.W() * 0.92f), meterH).GetVShifted(-6.f);
+    const float meterW = std::min(246.f, L.meterBay.W() * 0.90f);
+    const float meterH = 148.f;
+    const float meterL = L.meterBay.MW() - meterW * 0.5f;
+    L.meter = IRECT(meterL, L.main.T + 26.f, meterL + meterW, L.main.T + 26.f + meterH);
   }
   {
-    const float slotH = L.main.H() * 0.68f;
-    const IRECT box(meterModeCol.L, meterModeCol.MH() - slotH * 0.5f,
-                    meterModeCol.R, meterModeCol.MH() + slotH * 0.5f);
-    const float slotW = std::max(L.main.W() * 0.019f, 15.f);
-    const float labelGap = L.main.W() * 0.013f;
-    const float labelW = L.main.W() * 0.021f;
-    const IRECT shifted = box.GetVShifted(4.f);
-    L.meterModeSlot = IRECT(shifted.L, shifted.T, shifted.L + slotW, shifted.B);
-    L.meterModeLabels = IRECT(shifted.L + slotW + labelGap, shifted.T,
-                              shifted.L + slotW + labelGap + labelW, shifted.B);
-    L.meterSwitch = shifted;
+    const IRECT box(meterModeCol.L, L.main.T + 30.f, meterModeCol.R, L.main.T + 214.f);
+    const float slotW = std::max(L.main.W() * 0.022f, 20.f);
+    const float labelGap = 8.f;
+    const float labelW = std::max(box.W() - slotW - labelGap, 32.f);
+    L.meterModeSlot = IRECT(box.L + 2.f, box.T, box.L + 2.f + slotW, box.B);
+    L.meterModeLabels = IRECT(L.meterModeSlot.R + labelGap, box.T,
+                              L.meterModeSlot.R + labelGap + labelW, box.B);
+    L.meterSwitch = IRECT(L.meterModeSlot.L, box.T, L.meterModeLabels.R, box.B);
   }
-  L.badge = identityCol.GetCentredInside(identityCol.W() * 0.86f, L.main.H() * 0.48f).GetVShifted(-8.f);
-  L.revisionSwitch = identityCol.GetFromBottom(L.main.H() * 0.27f).GetCentredInside(identityCol.W() * 0.76f, 28.f);
+  L.badge = IRECT(identityCol.L + 8.f, L.main.T + 36.f, identityCol.R - 8.f, L.main.T + 150.f);
+  L.revisionSwitch = IRECT(identityCol.L + 10.f, L.main.T + 194.f, identityCol.R - 10.f, L.main.T + 224.f);
 
-  const float modernTop = L.modern.T + 12.f;
-  const float modernH = L.modern.H() - 17.f;
-  const float modernKnob = 44.f;
-  const float modernPitch = 141.f;
-  const float mixX = L.modern.L + 108.f;
-  L.mixKnob = IRECT(mixX, modernTop, mixX + modernKnob, modernTop + modernH).GetCentredInside(modernKnob);
-  L.headroomKnob = IRECT(mixX + modernPitch, modernTop, mixX + modernPitch + modernKnob,
-                         modernTop + modernH).GetCentredInside(modernKnob);
-  L.tiltKnob = IRECT(mixX + modernPitch * 2.f, modernTop, mixX + modernPitch * 2.f + modernKnob,
-                     modernTop + modernH).GetCentredInside(modernKnob);
-  L.colorSwitch = IRECT(L.modern.L + 520.f, modernTop + 7.f, L.modern.L + 610.f, modernTop + modernH - 5.f);
-  L.osSwitch = IRECT(L.modern.L + 655.f, modernTop + 7.f, L.modern.L + 745.f, modernTop + modernH - 5.f);
-  L.presetBtn = IRECT(L.modern.R - 128.f, modernTop + 7.f, L.modern.R - 12.f, modernTop + modernH - 5.f);
+  // Modern strip: top 18 px holds section labels cleanly inside the strip,
+  // bottom 40 px holds equal-pitch knobs with inline readouts and switches.
+  const float ctrlTop = L.modern.T + 20.f;
+  const float modernKnob = 36.f;
+  const float modernPitch = 136.f;
+  const float mixX = L.modern.L + 92.f;
+  L.mixKnob = IRECT(mixX, ctrlTop, mixX + modernKnob, ctrlTop + modernKnob);
+  L.headroomKnob = IRECT(mixX + modernPitch, ctrlTop, mixX + modernPitch + modernKnob, ctrlTop + modernKnob);
+  L.tiltKnob = IRECT(mixX + modernPitch * 2.f, ctrlTop, mixX + modernPitch * 2.f + modernKnob, ctrlTop + modernKnob);
+  L.colorSwitch = IRECT(L.modern.L + 506.f, ctrlTop + 3.f, L.modern.L + 610.f, ctrlTop + 33.f);
+  L.osSwitch = IRECT(L.modern.L + 634.f, ctrlTop + 3.f, L.modern.L + 766.f, ctrlTop + 33.f);
+  L.presetBtn = IRECT(L.modern.R - 178.f, L.modern.T + 12.f, L.modern.R - 16.f, L.modern.T + 42.f);
 
-  L.ratioDivider = IRECT(ratioCol.R + 4.f, L.main.T + 14.f, ratioCol.R + 4.f, L.main.B - 14.f);
-  L.meterDivider = IRECT(Col(0.862f, 0.862f).L, L.main.T + 14.f, Col(0.862f, 0.862f).L, L.main.B - 14.f);
+  L.ratioDivider = IRECT(ratioCol.R + 6.f, L.main.T + 14.f, ratioCol.R + 6.f, L.main.B - 14.f);
+  L.meterDivider = IRECT(Col(0.869f, 0.869f).L, L.main.T + 14.f, Col(0.869f, 0.869f).L, L.main.B - 14.f);
   return L;
 }
 
@@ -131,8 +123,8 @@ inline void DrawPanelScaleRing(IGraphics& g, const IRECT& knobR,
   const float cx = knobR.MW();
   const float cy = knobR.MH();
   const float W = knobR.W();
-  const float rDot = W * 0.42f;
-  const float rNum = W * 0.54f;
+  const float rDot = W * (smallKnob ? 0.44f : 0.435f);
+  const float rNum = W * (smallKnob ? 0.55f : 0.535f);
   const int n = static_cast<int>(labels.size());
 
   IText numStyle(smallKnob ? kScaleNum : kScaleNum + 0.5f, kInkDim, kPanel, EAlign::Center, EVAlign::Middle);
@@ -173,7 +165,7 @@ inline void DrawInfinityMark(IGraphics& g, const IRECT& knobR)
   const float cx = knobR.MW();
   const float cy = knobR.MH();
   const float rad = (knob::kMinAngle - 14.f) * (3.14159265358979323846f / 180.f);
-  const float rInf = knobR.W() * 0.54f;
+  const float rInf = knobR.W() * 0.535f;
   const float ix = cx + rInf * std::sin(rad);
   const float iy = cy - rInf * std::cos(rad);
   g.DrawText(IText(kScaleNum, kInkDim, kPanel, EAlign::Center), "\xE2\x88\x9E",
@@ -192,9 +184,7 @@ inline void DrawDomeKnobBody(IGraphics& g, const IRECT& r, bool smallKnob)
   using namespace mat;
   const float cx = r.MW();
   const float cy = r.MH();
-  // UAD 1176의 노브는 프레임을 거의 채우는 큰 알루미늄 돔이다. 이전 0.34는
-  // 실물보다 작아 컨트롤이 헐거워 보였다. 0.40으로 키워 몸체가 지배하게 한다.
-  const float rBody = r.W() * 0.40f;
+  const float rBody = r.W() * (smallKnob ? 0.375f : 0.38f);
 
   ContactShadow(g, cx, cy, rBody, smallKnob ? 6.f : 8.f);
 
@@ -257,28 +247,31 @@ inline void DrawDomeKnobBody(IGraphics& g, const IRECT& r, bool smallKnob)
   }
 }
 
-inline void DrawDomeKnobPointer(IGraphics& g, const IRECT& r, float angDeg)
+inline void DrawDomeKnobPointer(IGraphics& g, const IRECT& r, float angDeg, bool smallKnob = false, bool hovered = false)
 {
   using namespace color;
   constexpr float kPi = 3.14159265358979323846f;
   const float cx = r.MW();
   const float cy = r.MH();
-  const float rBody = r.W() * 0.34f;
+  const float rBody = r.W() * (smallKnob ? 0.375f : 0.38f);
   const float ang = angDeg * (kPi / 180.f);
   const float s = std::sin(ang);
   const float c = std::cos(ang);
 
+  if (hovered)
+    g.DrawCircle(IColor(145, kLampAmber.R, kLampAmber.G, kLampAmber.B), cx, cy, rBody + 1.5f, nullptr, 1.4f);
+
   // Engraved radial pointer: a dark groove with a hairline of light along one
   // flank. On the real dome this reads as a scribed index line.
-  const float rIn = rBody * 0.30f;
-  const float rOut = rBody * 0.92f;
-  g.DrawLine(IColor(200, 30, 28, 25),
-             cx + rIn * s, cy - rIn * c, cx + rOut * s, cy - rOut * c, nullptr, 2.4f);
-  g.DrawLine(IColor(150, 255, 255, 252),
+  const float rIn = rBody * 0.24f;
+  const float rOut = rBody * 0.93f;
+  g.DrawLine(IColor(220, 26, 24, 21),
+             cx + rIn * s, cy - rIn * c, cx + rOut * s, cy - rOut * c, nullptr, smallKnob ? 2.1f : 2.6f);
+  g.DrawLine(IColor(160, 255, 255, 252),
              cx + rIn * s - c * 0.9f, cy - rIn * c - s * 0.9f,
              cx + rOut * s - c * 0.9f, cy - rOut * c - s * 0.9f, nullptr, 0.7f);
   // A small dark hub where the line is deepest.
-  g.FillCircle(IColor(160, 34, 32, 28), cx + rIn * s * 0.9f, cy - rIn * c * 0.9f, rBody * 0.05f);
+  g.FillCircle(IColor(175, 30, 28, 25), cx + rIn * s * 0.9f, cy - rIn * c * 0.9f, rBody * 0.055f);
 }
 
 // ---------------------------------------------------------------------------
@@ -345,22 +338,34 @@ inline void DrawPanel(IGraphics& g, const PanelLayout& L, bool revA)
     {{IColor(0, 255, 255, 255), 0.f}, {IColor(14, 226, 232, 240), 0.20f},
      {IColor(0, 255, 255, 255), 0.46f}}), L.face);
 
-  // Blue stripe bay. Chalked ultramarine with worn edges, not the flat
-  // saturated blue of the previous build.
-  FillGradient(g, IPattern::CreateLinearGradient(L.meterBay, EDirection::Vertical,
-    {{kStripeHi, 0.f}, {kStripeLo, 1.f}}), L.meterBay);
-  Patina(g, L.meterBay, seed, 6, kPatina);
-  Scratches(g, L.meterBay, seed, 18);
-  g.DrawLine(kStripeEdge, L.meterBay.L, L.meterBay.T, L.meterBay.L, L.meterBay.B, nullptr, 2.f);
-  g.DrawLine(kStripeEdge, L.meterBay.R, L.meterBay.T, L.meterBay.R, L.meterBay.B, nullptr, 2.f);
-  Dust(g, L.meterBay, seed, 70, 30);
+  // Meter bay: Rev E Blackface uses recessed dark slate charcoal so the warm
+  // amber VU meter is the undisputed hero; Rev A Bluestripe wears the aged
+  // ultramarine stripe.
+  if (revA)
+  {
+    FillGradient(g, IPattern::CreateLinearGradient(L.meterBay, EDirection::Vertical,
+      {{kStripeHi, 0.f}, {kStripeLo, 1.f}}), L.meterBay);
+    Patina(g, L.meterBay, seed, 6, kPatina);
+    Scratches(g, L.meterBay, seed, 18);
+    g.DrawLine(kStripeEdge, L.meterBay.L, L.meterBay.T, L.meterBay.L, L.meterBay.B, nullptr, 2.f);
+    g.DrawLine(kStripeEdge, L.meterBay.R, L.meterBay.T, L.meterBay.R, L.meterBay.B, nullptr, 2.f);
+  }
+  else
+  {
+    FillGradient(g, IPattern::CreateLinearGradient(L.meterBay, EDirection::Vertical,
+      {{IColor(255, 31, 32, 36), 0.f}, {IColor(255, 19, 20, 23), 1.f}}), L.meterBay);
+    g.DrawLine(IColor(90, 0, 0, 0), L.meterBay.L, L.meterBay.T, L.meterBay.L, L.meterBay.B, nullptr, 1.5f);
+    g.DrawLine(IColor(90, 0, 0, 0), L.meterBay.R, L.meterBay.T, L.meterBay.R, L.meterBay.B, nullptr, 1.5f);
+    g.DrawLine(IColor(28, 255, 255, 255), L.meterBay.L + 1.5f, L.meterBay.T, L.meterBay.L + 1.5f, L.meterBay.B, nullptr, 1.f);
+  }
+  Dust(g, L.meterBay, seed, 50, 24);
 
   // Modern extension strip: a milled inset rail so it reads as part of the
   // same chassis rather than a web footer.
   FillGradient(g, IPattern::CreateLinearGradient(L.modern, EDirection::Vertical,
-    {{IColor(255, 15, 16, 19), 0.f}, {IColor(255, 8, 9, 12), 1.f}}), L.modern);
-  g.DrawLine(IColor(50, 255, 255, 255), L.modern.L, L.modern.T, L.modern.R, L.modern.T, nullptr, 1.f);
-  g.DrawLine(IColor(120, 0, 0, 0), L.modern.L, L.modern.T + 1.f, L.modern.R, L.modern.T + 1.f, nullptr, 1.f);
+    {{IColor(255, 16, 17, 20), 0.f}, {IColor(255, 9, 10, 13), 1.f}}), L.modern);
+  g.DrawLine(IColor(52, 255, 255, 255), L.modern.L, L.modern.T, L.modern.R, L.modern.T, nullptr, 1.f);
+  g.DrawLine(IColor(130, 0, 0, 0), L.modern.L, L.modern.T + 1.f, L.modern.R, L.modern.T + 1.f, nullptr, 1.f);
   Dust(g, L.modern, seed, 60, 26);
 
   g.DrawLine(kInkFaint, L.ratioDivider.L, L.ratioDivider.T, L.ratioDivider.R, L.ratioDivider.B, nullptr, 1.f);
@@ -375,42 +380,52 @@ inline void DrawPanel(IGraphics& g, const PanelLayout& L, bool revA)
   DrawPanelScaleRing(g, L.attackKnob, {"1", "", "", "3", "", "", "5", "", "", "7"}, true);
   DrawPanelScaleRing(g, L.releaseKnob, {"1", "", "", "3", "", "", "5", "", "", "7"}, true);
 
-  // Silkscreen legends.
-  const IText legend(kLegend, kInk, kPanelBold, EAlign::Center);
-  const IText section(kSection, kInkDim, kPanel, EAlign::Center);
-  const IText micro(kMicro, kInkFaint, kPanel, EAlign::Center);
-  SilkscreenText(g, legend, "INPUT", L.inputKnob.GetVShifted(static_cast<int>(L.inputKnob.W() * 0.30f) + 14));
-  SilkscreenText(g, legend, "OUTPUT", L.outputKnob.GetVShifted(static_cast<int>(L.outputKnob.W() * 0.30f) + 14));
-  SilkscreenText(g, section, "ATTACK", L.attackKnob.GetVShifted(-(static_cast<int>(L.attackKnob.W() * 0.55f) + 6)));
-  SilkscreenText(g, section, "RELEASE", L.releaseKnob.GetVShifted(-(static_cast<int>(L.releaseKnob.W() * 0.55f) + 6)));
-  SilkscreenText(g, micro, "SLO", L.attackKnob.GetVShifted(static_cast<int>(L.attackKnob.W() * 0.52f) + 2));
-  SilkscreenText(g, section, "RATIO", L.ratioSwitch.GetVShifted(-(static_cast<int>(L.ratioSwitch.H() * 0.5f) + 14)));
-  SilkscreenText(g, section, "METER", L.meterSwitch.GetVShifted(-(static_cast<int>(L.meterSwitch.H() * 0.5f) + 14)));
+  // Silkscreen legends — placed in clean bands with zero overlap.
+  const IText legend(kLegend, kInk, kPanelBold, EAlign::Center, EVAlign::Middle);
+  const IText section(kSection, kInkDim, kPanelBold, EAlign::Center, EVAlign::Middle);
+  const IText micro(kMicro, kInkDim, kPanel, EAlign::Center, EVAlign::Middle);
+  const IText badgeSub(kScaleNum, kInkDim, kPanel, EAlign::Center, EVAlign::Middle);
+
+  SilkscreenText(g, legend, "INPUT", IRECT(L.inputKnob.L, L.inputKnob.B + 14.f, L.inputKnob.R, L.inputKnob.B + 32.f));
+  SilkscreenText(g, legend, "OUTPUT", IRECT(L.outputKnob.L, L.outputKnob.B + 14.f, L.outputKnob.R, L.outputKnob.B + 32.f));
+  SilkscreenText(g, section, "ATTACK", IRECT(L.attackKnob.L - 12.f, L.main.T + 8.f, L.attackKnob.R + 12.f, L.main.T + 22.f));
+  SilkscreenText(g, section, "RELEASE", IRECT(L.releaseKnob.L - 12.f, L.main.T + 136.f, L.releaseKnob.R + 12.f, L.main.T + 150.f));
+  SilkscreenText(g, micro, "SLO", IRECT(L.attackKnob.L, L.attackKnob.B - 5.f, L.attackKnob.R, L.attackKnob.B + 6.f));
+  SilkscreenText(g, section, "RATIO", IRECT(L.ratioSwitch.L, L.main.T + 8.f, L.ratioSwitch.R, L.main.T + 22.f));
+  SilkscreenText(g, section, "METER", IRECT(L.meterSwitch.L, L.main.T + 8.f, L.meterSwitch.R, L.main.T + 22.f));
 
   // Identity badge — the project's own mark, no third-party trade dress.
-  const IRECT diamond = L.badge.GetCentredInside(46.f, 30.f);
+  const IRECT diamond = IRECT(L.badge.MW() - 25.f, L.badge.T + 18.f, L.badge.MW() + 25.f, L.badge.T + 50.f);
   g.PathMoveTo(diamond.MW(), diamond.T);
   g.PathLineTo(diamond.R, diamond.MH());
   g.PathLineTo(diamond.MW(), diamond.B);
   g.PathLineTo(diamond.L, diamond.MH());
   g.PathClose();
   g.PathStroke(kInkDim, 1.5f);
-  SilkscreenText(g, IText(17.f, kInk, kPanelBold, EAlign::Center), "E", L.badge.GetCentredInside(42.f, 28.f));
-  SilkscreenText(g, micro, revA ? "REV A  BLUE STRIPE" : "REV E  BLACKFACE", L.badge.GetFromBottom(30.f));
+  SilkscreenText(g, IText(17.f, kInk, kPanelBold, EAlign::Center, EVAlign::Middle), "E", diamond);
+  SilkscreenText(g, badgeSub, revA ? "REV A  BLUESTRIPE" : "REV E  BLACKFACE",
+                 IRECT(L.badge.L - 6.f, diamond.B + 16.f, L.badge.R + 6.f, diamond.B + 32.f));
+  SilkscreenText(g, section, "REVISION",
+                 IRECT(L.revisionSwitch.L, L.revisionSwitch.T - 18.f, L.revisionSwitch.R, L.revisionSwitch.T - 4.f));
 
-  SilkscreenText(g, IText(kProduct, IColor(255, 196, 210, 238), kPanel, EAlign::Center),
-                 "1176 FET LIMITING AMPLIFIER", L.meterBay.GetFromBottom(45.f).GetFromTop(14.f));
-  SilkscreenText(g, IText(kBrand, kInk, kPanelBold, EAlign::Center), "EEF LABs",
-                 L.meterBay.GetFromBottom(31.f));
+  SilkscreenText(g, IText(kProduct, revA ? IColor(255, 206, 220, 244) : kInkDim, kPanel, EAlign::Center, EVAlign::Middle),
+                 "1176 FET LIMITING AMPLIFIER", IRECT(L.meterBay.L, L.meter.B + 14.f, L.meterBay.R, L.meter.B + 28.f));
+  SilkscreenText(g, IText(kBrand, kInk, kPanelBold, EAlign::Center, EVAlign::Middle), "EON Audio",
+                 IRECT(L.meterBay.L, L.meter.B + 30.f, L.meterBay.R, L.meter.B + 58.f));
 
-  SilkscreenText(g, micro, "MODERN", L.modern.GetFromLeft(78.f).GetReducedFromLeft(13.f));
-  SilkscreenText(g, section, "MIX", L.mixKnob.GetVShifted(-(static_cast<int>(L.mixKnob.H() * 0.5f) + 8)));
-  SilkscreenText(g, section, "HEADROOM", L.headroomKnob.GetVShifted(-(static_cast<int>(L.headroomKnob.H() * 0.5f) + 8)));
-  SilkscreenText(g, section, "SC TILT", L.tiltKnob.GetVShifted(-(static_cast<int>(L.tiltKnob.H() * 0.5f) + 8)));
-  SilkscreenText(g, section, "COLOR", L.colorSwitch.GetVShifted(-(static_cast<int>(L.colorSwitch.H()) + 2)));
-  SilkscreenText(g, section, "QUALITY", L.osSwitch.GetVShifted(-(static_cast<int>(L.osSwitch.H()) + 2)));
-  g.DrawText(IText(kMicro, kInkFaint, kPanel, EAlign::Far), L.buildInfo.c_str(),
-             L.modern.GetFromRight(260.f).GetFromBottom(12.f).GetReducedFromRight(10.f));
+  // Modern strip legends — all sit cleanly inside L.modern (y >= L.modern.T + 5).
+  const float mLabelT = L.modern.T + 5.f;
+  const float mLabelB = L.modern.T + 18.f;
+  const IText modernTag(kScaleNum, kInkFaint, kPanelBold, EAlign::Near, EVAlign::Middle);
+  const IText modernLbl(kScaleNum, kInkDim, kPanelBold, EAlign::Center, EVAlign::Middle);
+  SilkscreenText(g, modernTag, "MODERN", IRECT(L.modern.L + 14.f, L.modern.T, L.modern.L + 84.f, L.modern.B));
+  SilkscreenText(g, modernLbl, "MIX", IRECT(L.mixKnob.L - 4.f, mLabelT, L.mixKnob.R + 36.f, mLabelB));
+  SilkscreenText(g, modernLbl, "HEADROOM", IRECT(L.headroomKnob.L - 4.f, mLabelT, L.headroomKnob.R + 40.f, mLabelB));
+  SilkscreenText(g, modernLbl, "SC TILT", IRECT(L.tiltKnob.L - 4.f, mLabelT, L.tiltKnob.R + 34.f, mLabelB));
+  SilkscreenText(g, modernLbl, "COLOR BOX", IRECT(L.colorSwitch.L, mLabelT, L.colorSwitch.R, mLabelB));
+  SilkscreenText(g, modernLbl, "OVERSAMPLING", IRECT(L.osSwitch.L, mLabelT, L.osSwitch.R, mLabelB));
+  g.DrawText(IText(kMicro, kInkFaint, kPanel, EAlign::Far, EVAlign::Middle), L.buildInfo.c_str(),
+             IRECT(L.modern.R - 260.f, L.modern.B - 15.f, L.modern.R - 16.f, L.modern.B - 3.f));
 }
 
 // ---------------------------------------------------------------------------

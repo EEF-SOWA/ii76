@@ -99,25 +99,30 @@ Ee1176::Ee1176(const InstanceInfo& info)
     pGraphics->AttachControl(new DomeKnobControl(layout.attackKnob, kParamAttack, false, true));
     pGraphics->AttachControl(new DomeKnobControl(layout.releaseKnob, kParamRelease, false, true));
 
-    // Live value readouts. The hardware faceplate prints no numeric display, so
-    // the readout is kept small and amber and sits where a service label would
-    // go. The control spans the faceplate because IGraphics::DrawControl clips
-    // to the control rect, but it ignores the mouse so hit areas stay untouched.
+    // Live value readouts below each main knob and inline beside each modern knob.
     auto AttachKnobReadout = [&](const IRECT& knob, int paramIdx, EKnobReadoutKind kind, float below)
     {
-      const IRECT textRect(knob.L, knob.B + below, knob.R, knob.B + below + 13.f);
+      const IRECT textRect(knob.L - 8.f, knob.B + below, knob.R + 8.f, knob.B + below + 14.f);
       pGraphics->AttachControl(new KnobValueReadoutControl(layout.face, textRect, paramIdx, kind));
     };
-    AttachKnobReadout(layout.inputKnob, kParamInput, EKnobReadoutKind::Gain, 30.f);
-    AttachKnobReadout(layout.outputKnob, kParamOutput, EKnobReadoutKind::Gain, 30.f);
-    AttachKnobReadout(layout.attackKnob, kParamAttack, EKnobReadoutKind::Attack, 12.f);
-    AttachKnobReadout(layout.releaseKnob, kParamRelease, EKnobReadoutKind::Release, 12.f);
+    AttachKnobReadout(layout.inputKnob, kParamInput, EKnobReadoutKind::Gain, 35.f);
+    AttachKnobReadout(layout.outputKnob, kParamOutput, EKnobReadoutKind::Gain, 35.f);
+    AttachKnobReadout(layout.attackKnob, kParamAttack, EKnobReadoutKind::Attack, 10.f);
+    AttachKnobReadout(layout.releaseKnob, kParamRelease, EKnobReadoutKind::Release, 10.f);
 
-    // Modern extension knobs share the hardware dome form so the strip reads
-    // as the same piece of chassis rather than a web footer.
+    // Modern extension knobs share the hardware dome form with inline live readouts.
     pGraphics->AttachControl(new DomeKnobControl(layout.mixKnob, kParamMix, false, true));
     pGraphics->AttachControl(new DomeKnobControl(layout.headroomKnob, kParamHeadroom, false, true));
     pGraphics->AttachControl(new DomeKnobControl(layout.tiltKnob, kParamSidechainTilt, false, true));
+
+    auto AttachInlineReadout = [&](const IRECT& knob, int paramIdx, EKnobReadoutKind kind)
+    {
+      const IRECT textRect(knob.R + 6.f, knob.T, knob.R + 60.f, knob.B);
+      pGraphics->AttachControl(new KnobValueReadoutControl(layout.face, textRect, paramIdx, kind, EAlign::Near));
+    };
+    AttachInlineReadout(layout.mixKnob, kParamMix, EKnobReadoutKind::MixPercent);
+    AttachInlineReadout(layout.headroomKnob, kParamHeadroom, EKnobReadoutKind::HeadroomDb);
+    AttachInlineReadout(layout.tiltKnob, kParamSidechainTilt, EKnobReadoutKind::TiltPercent);
 
     // --- RATIO 버튼: 검정 바탕 + 흰 글씨, 눌림은 앰버 ---
     pGraphics->AttachControl(new RatioButtonControl(layout.ratioSwitch, layout.ratioButtons, layout.ratioLabels,
@@ -133,27 +138,10 @@ Ee1176::Ee1176(const InstanceInfo& info)
 
     pGraphics->AttachControl(new GRMeterControl(layout.meter, kParamMeterMode), kCtrlTagGRMeter);
 
-    // --- 모던 확장: 스위치들 ---
-    const IVColorSpec switchColors {
-      color::kFaceMid, IColor(255, 24, 24, 27), color::kLampAmber, IColor(255, 70, 72, 78),
-      IColor(255, 255, 255, 255), IColor(130, 0, 0, 0), color::kLampAmber, color::kInkDim, color::kInkFaint
-    };
-    const IVStyle switchStyle = IVStyle()
-      .WithColors(switchColors)
-      .WithShowLabel(false)
-      .WithLabelText(IText(type::kSection, color::kInk))
-      .WithValueText(IText(type::kSection, color::kInk))
-      .WithFrameThickness(1.f)
-      .WithRoundness(0.12f);
-
-    pGraphics->AttachControl(new IVTabSwitchControl(layout.osSwitch, kParamOversampling,
-      {"1x", "2x", "4x"}, "", switchStyle, EVShape::Rectangle, EDirection::Horizontal));
-
-    pGraphics->AttachControl(new IVTabSwitchControl(layout.revisionSwitch, kParamRevision,
-      {"REV E", "REV A"}, "", switchStyle, EVShape::Rectangle, EDirection::Horizontal));
-
-    pGraphics->AttachControl(new IVTabSwitchControl(layout.colorSwitch, kParamColorBox,
-      {"OFF", "ON"}, "", switchStyle, EVShape::Rectangle, EDirection::Horizontal));
+    // --- 모던 확장 & 리비전: 통일된 하드웨어 세그먼트 스위치 ---
+    pGraphics->AttachControl(new HardwareSegmentedControl(layout.osSwitch, kParamOversampling, {"1x", "2x", "4x"}));
+    pGraphics->AttachControl(new HardwareSegmentedControl(layout.revisionSwitch, kParamRevision, {"REV E", "REV A"}));
+    pGraphics->AttachControl(new HardwareSegmentedControl(layout.colorSwitch, kParamColorBox, {"OFF", "ON"}, 1));
 
     // METER mode is a hardware slot switch, not a tab switch: a milled vertical
     // slot with the four legends printed beside it.
