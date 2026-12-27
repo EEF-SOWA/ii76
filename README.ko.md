@@ -101,7 +101,7 @@ auval -v aufx Ee11 EEFL
 
 ## 라이선스 및 서드파티 고지
 
-루트 `LICENSE` 파일은 아직 추가되지 않았으며 공개 배포 전에 확정되어야 합니다. 번들링되거나 링크된 구성 요소(`fetcomp-dsp`, `eon_dsp`, Roboto / Roboto Condensed 폰트, iPlug2, Steinberg VST3 SDK)의 저작권 표기 및 라이선스는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)를 참고하시기 바랍니다.
+`ii76` (`EE-1176 mkii`)는 MIT 라이선스를 따릅니다([LICENSE](LICENSE) 참고). 번들링되거나 링크된 구성 요소(`fetcomp-dsp`, `eon_dsp`, Roboto / Roboto Condensed 폰트, iPlug2, Steinberg VST3 SDK)의 저작권 표기 및 라이선스는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)를 참고하시기 바랍니다.
 
 ## 알려진 제한 사항
 

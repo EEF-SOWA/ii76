@@ -123,8 +123,8 @@ or blind A/B listening evaluation.
 
 ## License and third-party notices
 
-A root `LICENSE` file has not been added yet and should be finalized before
-public distribution. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for
+`ii76` (`EE-1176 mkii`) is licensed under the MIT License; see
+[LICENSE](LICENSE). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for
 attributions and licenses of bundled or linked components (`fetcomp-dsp`,
 `eon_dsp`, Roboto / Roboto Condensed fonts, iPlug2, and Steinberg VST3 SDK).
 
