@@ -276,6 +276,22 @@ quality/uad-1176/ 아래 결과 문서와 LEVEL-MATCHED-FINAL-COMPARISON.json
 
 ---
 
+## Phase 9 — GUI 재디자인: 베이크 에셋 + 독자 디자인 (2026-12-27, 브랜치 `ui-redesign`)
+
+v0.1.0의 코드 그리기 UI(1180x330)를 토큰에서 구운 PNG 기반의 독자 디자인(960x372)으로 바꾼다.
+DSP, 파라미터 13개, ID, 상태 형식은 그대로다. 기록은 `quality/ui-redesign-2026-12-27/`.
+
+- [x] 기준선 채점(루브릭 평균 2.67), 스타일 타일 승인, 레이아웃 A(960x372) 승인
+- [x] 토큰(`ui/design_tokens.json`) → `resources/img/*.png` + `ui/GeneratedLayout.h` 베이크. 재베이크 golden 비교 일치
+- [x] C++ 구현: 비트맵 페이스플레이트, 포인터·값 표시·바늘만 코드, VU 스프링 바늘(실제 경과 시간),
+      배율 메뉴(사용자 전역 기억), 마우스 위치 기준 화살표 키, 클릭 영역 32 px, 툴팁
+- [x] 오프라인 검증: `dsp-tests/run-all.sh` 15개 통과, Linux에서 iPlug2 헤더 대상 문법·타입 검사 통과
+- [ ] macOS 빌드(AU/VST3/Standalone), pluginval, auval, REAPER에서 v0.1.0 세션 로드 확인
+- [ ] 실제 화면 캡처로 루브릭 재채점(평균 4.0 이상), README 스크린샷 교체
+- [ ] `plugin/ee1176-ui`(Rust)를 새 디자인으로 동기화
+
+---
+
 ## 남은 작업 요약
 
 **코드로 더 진행할 수 있는 것**

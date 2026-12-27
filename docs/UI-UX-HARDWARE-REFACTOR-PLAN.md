@@ -1,5 +1,8 @@
 # EE-1176 실사 UI/UX 리팩터링 계획
 
+> **2026-12-27: 이 문서는 대체됨.** 현재 UI는 `ui-redesign` 브랜치의 독자 디자인(960x372, 베이크 에셋)이다.
+> 기준 문서는 [`1176-UI-FUNCTION-MAP.md`](1176-UI-FUNCTION-MAP.md)와 `quality/ui-redesign-2026-12-27/README.md`. 아래 내용은 기록으로만 남긴다.
+
 > **2026-11-18 기준 변경**: 시각 기준을 실물 사진에서 **UADx 1176 + Waves CLA-76**
 > 두 플러그인 UI로 바꿨다. 실측값과 최종 블렌드 결정은
 > [`UI-REFERENCE-UAD-1176.md`](UI-REFERENCE-UAD-1176.md)에 있고, 아래 본문의

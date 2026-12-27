@@ -62,11 +62,11 @@ with denormal flushing via `eon::ScopedDenormalsOff` and atomic parameter smooth
 | `ATTACK` | `800 µs` to `20 µs` | Attack time constant (clockwise = faster) |
 | `RELEASE` | `2.17 s` to `124 ms` | Two-stage program-dependent release (clockwise = faster) |
 | `RATIO` | `20` / `12` / `8` / `4` | Compression ratio selector |
-| `ALL IN` | Toggle (`ALL IN` button or `Shift`+click on `RATIO`) | All-Buttons-In ("British") mode |
+| `ALL` | Toggle (`ALL` key or `Shift`+click on `RATIO`) | All-Buttons-In ("British") mode |
 | `METER` | `GR` / `+8` / `+4` / `OFF` | Analog VU/GR meter with peak-hold indicator and clip LED |
 | `REVISION` | `REV E` / `REV A` | Blackface (`Rev E`) or Bluestripe (`Rev A`, higher color) profile |
 
-### Modern extension strip
+### Toolbar and extension strip
 
 | Control | Range / Options | Function |
 | --- | --- | --- |
@@ -76,6 +76,9 @@ with denormal flushing via `eon::ScopedDenormalsOff` and atomic parameter smooth
 | `COLOR BOX` | `OFF` / `ON` | Color-only saturation path with gain reduction bypassed |
 | `OVERSAMPLING` | `1x` / `2x` / `4x` | Saturation anti-aliasing (`0` / `35` / `48` samples latency) |
 | `PRESETS` | 8 factory presets | `Init`, `Vocal Smooth`, `Vocal British Mode`, `Drum Bus Punch`, `Bass Tighten`, `Master Bus Glue`, `Parallel NY Drums`, `Fast Limiter` |
+| Window scale | `75%` / `100%` / `125%` / `150%` | Window size, remembered per user rather than per project |
+
+Values are shown only while a knob is hovered or dragged. The control under the pointer also responds to the scroll wheel and the arrow keys (`Shift` = fine).
 
 ## Build and test
 
@@ -103,7 +106,7 @@ bundle signature.
 ### 3. Run offline DSP and UI tests
 
 ```sh
-# 13 standalone C++20 DSP regression suites (no iPlug2 required)
+# 15 standalone C++20 regression suites: DSP and UI logic (no iPlug2 required)
 ./dsp-tests/run-all.sh
 
 # Optional standalone Rust/egui UI prototype tests & lint

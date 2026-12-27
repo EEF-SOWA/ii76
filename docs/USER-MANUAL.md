@@ -7,14 +7,15 @@ macOS (Universal Binary: Apple Silicon + Intel).
 
 - VST3: `~/Library/Audio/Plug-Ins/VST3/Ee1176.vst3`
 - AU: `~/Library/Audio/Plug-Ins/Components/Ee1176.component`
-- 호스트에서 "EEF LABs" 벤더 아래 "EE-1176 mkii"로 나타난다.
+- 호스트에서 "EON Audio" 벤더 아래 "EE-1176 mkii"로 나타난다. v0.1.0에서는 "EEF LABs"였다.
+  호스트 목록에 옛 이름이 남아 있으면 플러그인을 다시 스캔한다.
 - 현재 빌드는 ad-hoc 서명 — 이 Mac에서는 동작하지만, 다른 Mac에 배포하려면
   Gatekeeper 우회(우클릭 → 열기) 또는 Developer ID 서명 빌드가 필요하다.
 - 주의: `/Library/Audio/Plug-Ins/VST3/Ee1176.vst3`(시스템 전역)에
   "Ee1176"라는 이름의 구 버전이 남아 있을 수 있다. 호스트 브라우저에서
   "EE-1176 mkii"가 아닌 "Ee1176"을 선택하면 그쪽이 로드된다.
 
-## 컨트롤 (실물 1176 패널 배치)
+## 컨트롤 (메인 패널)
 
 | 컨트롤 | 범위 | 설명 |
 | --- | --- | --- |
@@ -23,10 +24,19 @@ macOS (Universal Binary: Apple Silicon + Intel).
 | ATTACK | 0(=800 µs, 느림) ~ 1(=20 µs, 빠름) | 시계방향이 빠름 — 실물과 동일한 방향. |
 | RELEASE | 0(=2.171 s, 느림) ~ 1(=124 ms, 빠름) | τ 기준. 짧은 버스트와 지속 압축에 따라 프로그램-디펜던트로 동작. |
 | RATIO | 4:1 / 8:1 / 12:1 / 20:1 | 버튼식 단일 선택. |
-| ALL | Shift+클릭 (RATIO 열) | All-Buttons-In("British") 모드. 4버튼 전부 눌린 상태로 표시. |
-| GR 미터 | GR / +8 / +4 / Off | 게인 리덕션 또는 출력 레벨 표시. |
+| ALL | `ALL` 키 또는 Shift+클릭 (RATIO 열) | All-Buttons-In("British") 모드. 4버튼 전부 켜진 상태로 표시. |
+| METER | GR / +8 / +4 / OFF | 게인 리덕션 또는 출력 레벨 표시. 바늘은 표준 VU 움직임(300 ms). 피크 표시는 1.5초 유지. OFF는 바늘을 왼쪽에 세우고 다이얼을 어둡게 한다. |
 
-## 모던 확장 (패널 우측 영역)
+## 조작
+
+- 노브: 위아래로 드래그하거나, 휠을 돌리거나, 마우스를 올린 채 화살표 키를 누른다.
+  Shift는 미세 조정, 더블클릭은 기본값.
+- 키(RATIO, METER, REVISION, OVERSAMPLING, COLOR BOX): 클릭, 휠, 또는 마우스를 올린 채 화살표 키.
+- 값은 노브에 마우스를 올리거나 드래그하는 동안에만 보이고, 0.8초 뒤 사라진다.
+- 창 크기: 상단 툴바 오른쪽 메뉴에서 75 / 100 / 125 / 150%를 고른다. 이 값은 프로젝트가 아니라
+  사용자 설정(`~/Library/Application Support/EON Audio/Ee1176/ui-scale.txt`)에 기억된다.
+
+## 모던 확장 (상단 툴바와 하단 띠)
 
 | 컨트롤 | 설명 |
 | --- | --- |
@@ -37,7 +47,7 @@ macOS (Universal Binary: Apple Silicon + Intel).
 | SIDECHAIN TILT | 디텍터를 빠르게 변하는 성분 쪽으로 기울여 어택 반응을 앞당긴다. |
 | COLOR BOX | UAD 코어와 분리된 컬러 전용 패스(Mix와 무관한 색채 실험용). |
 
-## 팩토리 프리셋 (PRESETS 메뉴 / 호스트 프로그램 목록)
+## 팩토리 프리셋 (툴바 프리셋 메뉴 / 호스트 프로그램 목록)
 
 | 프리셋 | 용도 |
 | --- | --- |

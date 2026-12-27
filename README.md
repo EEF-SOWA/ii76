@@ -44,11 +44,11 @@
 | `ATTACK` | `800 µs` ~ `20 µs` | 어택 타임 상수 (시계 방향 = 더 빠름) |
 | `RELEASE` | `2.17 s` ~ `124 ms` | 2단계 프로그램 의존형 릴리스 (시계 방향 = 더 빠름) |
 | `RATIO` | `20` / `12` / `8` / `4` | 컴프레션 비율 선택 |
-| `ALL IN` | 토글 (`ALL IN` 버튼 또는 `Shift`+`RATIO` 클릭) | All-Buttons-In("British") 모드 |
+| `ALL` | 토글 (`ALL` 키 또는 `Shift`+`RATIO` 클릭) | All-Buttons-In("British") 모드 |
 | `METER` | `GR` / `+8` / `+4` / `OFF` | 피크 홀드 인디케이터 및 클립 LED가 포함된 아날로그 VU/GR 미터 |
 | `REVISION` | `REV E` / `REV A` | Blackface(`Rev E`) 또는 Bluestripe(`Rev A`, 더 강한 컬러감) 프로필 |
 
-### 모던 확장 스트립
+### 툴바와 확장 스트립
 
 | 컨트롤 | 범위 / 옵션 | 기능 |
 | --- | --- | --- |
@@ -58,6 +58,9 @@
 | `COLOR BOX` | `OFF` / `ON` | 게인 리덕션을 바이패스한 컬러 전용 새추레이션 경로 |
 | `OVERSAMPLING` | `1x` / `2x` / `4x` | 새추레이션 안티앨리어싱 (`0` / `35` / `48` 샘플 레이턴시) |
 | `PRESETS` | 팩토리 프리셋 8종 | `Init`, `Vocal Smooth`, `Vocal British Mode`, `Drum Bus Punch`, `Bass Tighten`, `Master Bus Glue`, `Parallel NY Drums`, `Fast Limiter` |
+| 창 배율 | `75%` / `100%` / `125%` / `150%` | 창 크기. 프로젝트가 아니라 사용자 설정에 기억됨 |
+
+값은 노브에 마우스를 올리거나 드래그하는 동안에만 표시됩니다. 마우스를 올린 컨트롤은 휠과 화살표 키로도 조작할 수 있습니다(`Shift` = 미세 조정).
 
 ## 빌드 및 테스트
 
@@ -82,7 +85,7 @@ Universal 2 릴리스 빌드가 필요하면 configure 단계에 `-DCMAKE_OSX_AR
 ### 3. 오프라인 DSP 및 UI 테스트 실행
 
 ```sh
-# 13 standalone C++20 DSP regression suites (no iPlug2 required)
+# 15 standalone C++20 regression suites: DSP and UI logic (no iPlug2 required)
 ./dsp-tests/run-all.sh
 
 # Optional standalone Rust/egui UI prototype tests & lint

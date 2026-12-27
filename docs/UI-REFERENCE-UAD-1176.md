@@ -1,5 +1,8 @@
 # UADx 1176 UI 레퍼런스 (2026-11-18)
 
+> **2026-12-27: 이 문서는 대체됨.** 현재 UI는 `ui-redesign` 브랜치의 독자 디자인(960x372, 베이크 에셋)이다.
+> 기준 문서는 [`1176-UI-FUNCTION-MAP.md`](1176-UI-FUNCTION-MAP.md)와 `quality/ui-redesign-2026-12-27/README.md`. 아래 내용은 기록으로만 남긴다.
+
 이 문서는 `docs/UI-UX-HARDWARE-REFACTOR-PLAN.md`의 시각 기준을 실물 사진에서
 **UADx 1176 FET Compressor 플러그인 UI**로 바꾸면서, 그 실측값과 현재 구현의
 차이를 기록한다.
