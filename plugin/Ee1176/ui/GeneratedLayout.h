@@ -28,6 +28,7 @@ constexpr Rgb kRevA{92, 140, 226};
 constexpr Rgb kMeterInk{46, 34, 24};
 
 constexpr float kKnobCapRatio = 0.7f;
+constexpr float kKnobArcGap = 3.f;
 constexpr float kKnobMinAngle = -150.f;
 constexpr float kKnobMaxAngle = 150.f;
 constexpr float kPointerIn = 0.36f;    // fraction of the cap radius
@@ -37,8 +38,8 @@ constexpr float kPointerHalfW = 0.05f; // fraction of the knob radius
 struct Knob { Point c; float dia; Rect bounds, target, readout; };
 constexpr Knob kInput{{110.f, 152.f}, 104.f, {54.f, 96.f, 166.f, 248.f}, {58.f, 100.f, 162.f, 204.f}, {68.f, 223.f, 152.f, 245.f}};
 constexpr Knob kOutput{{270.f, 152.f}, 104.f, {214.f, 96.f, 326.f, 248.f}, {218.f, 100.f, 322.f, 204.f}, {228.f, 223.f, 312.f, 245.f}};
-constexpr Knob kAttack{{414.f, 112.f}, 56.f, {370.f, 82.f, 458.f, 170.f}, {386.f, 84.f, 442.f, 140.f}, {374.f, 145.f, 454.f, 167.f}};
-constexpr Knob kRelease{{414.f, 228.f}, 56.f, {370.f, 198.f, 458.f, 286.f}, {386.f, 200.f, 442.f, 256.f}, {374.f, 261.f, 454.f, 283.f}};
+constexpr Knob kAttack{{414.f, 114.f}, 56.f, {370.f, 48.f, 458.f, 144.f}, {386.f, 86.f, 442.f, 142.f}, {374.f, 49.f, 454.f, 71.f}};
+constexpr Knob kRelease{{414.f, 230.f}, 56.f, {370.f, 164.f, 458.f, 260.f}, {386.f, 202.f, 442.f, 258.f}, {374.f, 165.f, 454.f, 187.f}};
 constexpr Knob kMix{{56.f, 336.f}, 36.f, {38.f, 318.f, 168.f, 354.f}, {38.f, 318.f, 74.f, 354.f}, {80.f, 325.f, 166.f, 347.f}};
 constexpr Knob kHeadroom{{216.f, 336.f}, 36.f, {198.f, 318.f, 328.f, 354.f}, {198.f, 318.f, 234.f, 354.f}, {240.f, 325.f, 326.f, 347.f}};
 constexpr Knob kTilt{{396.f, 336.f}, 36.f, {378.f, 318.f, 508.f, 354.f}, {378.f, 318.f, 414.f, 354.f}, {420.f, 325.f, 506.f, 347.f}};
@@ -61,7 +62,7 @@ constexpr Point kMeterPivot{686.f, 249.6f};
 constexpr float kMeterArcR = 139.16f;
 constexpr float kMeterSweepDeg = 36.f;
 constexpr float kMeterNeedleLen = 148.16f;
-constexpr Point kRevBadge{892.f, 256.f};
+constexpr Point kRevBadge{894.f, 256.f};
 
 constexpr float kNeedleZeta = 0.8f;
 constexpr float kNeedleOmega = 13.13f;

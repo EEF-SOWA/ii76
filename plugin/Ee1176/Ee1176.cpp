@@ -99,8 +99,8 @@ Ee1176::Ee1176(const InstanceInfo& info)
 
     pGraphics->AttachControl(new PointerKnobControl(gen::kInput, kParamInput, EKnobReadoutKind::Gain, true, false));
     pGraphics->AttachControl(new PointerKnobControl(gen::kOutput, kParamOutput, EKnobReadoutKind::Gain, true, false));
-    pGraphics->AttachControl(new PointerKnobControl(gen::kAttack, kParamAttack, EKnobReadoutKind::Attack, false, false));
-    pGraphics->AttachControl(new PointerKnobControl(gen::kRelease, kParamRelease, EKnobReadoutKind::Release, false, false));
+    pGraphics->AttachControl(new PointerKnobControl(gen::kAttack, kParamAttack, EKnobReadoutKind::Attack, false, true));
+    pGraphics->AttachControl(new PointerKnobControl(gen::kRelease, kParamRelease, EKnobReadoutKind::Release, false, true));
     pGraphics->AttachControl(new PointerKnobControl(gen::kMix, kParamMix, EKnobReadoutKind::MixPercent, false, true));
     pGraphics->AttachControl(new PointerKnobControl(gen::kHeadroom, kParamHeadroom, EKnobReadoutKind::HeadroomDb, false, true));
     pGraphics->AttachControl(new PointerKnobControl(gen::kTilt, kParamSidechainTilt, EKnobReadoutKind::TiltPercent, false, true));

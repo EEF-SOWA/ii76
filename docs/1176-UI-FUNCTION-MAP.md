@@ -22,7 +22,7 @@ control is connected to a stored plug-in parameter.
 | `ee-keys-hover` | The same plate with every key hovered |
 | `ee-meter-top` | Movement cover, bezel shadow and glass, drawn over the needle |
 
-- Drawn in code: knob pointers, the value bubble, meter needle, meter text, peak
+- Drawn in code: knob pointers, the lit arc around Input and Output, the value bubble, meter needle, meter text, peak
   marker, clip dot, drop-down text and the revision badge.
 
 ## Layout
@@ -63,6 +63,10 @@ switches and menus.
 
 ## Interaction
 
+- Input and Output print their real gain in dB (-20 to +40 and -40 to +20) with
+  an amber dot at 0 dB. The labels are in `design_tokens.json` (`scale`) and
+  must match the ranges in `Ee1176.cpp`.
+- A selected OFF key is pressed but not lit.
 - Knobs: drag vertically, scroll, or press the arrow keys while the pointer is
   over the knob. Shift is fine control. Double-click returns to the default.
 - Keys: click, scroll, or use the arrow keys while the pointer is over the
@@ -93,12 +97,6 @@ switches and menus.
 
 ## Known deviations
 
-- Input and Output print the hardware attenuation scale `48 36 30 24 18 12 6 0`,
-  which is not evenly spaced, while the pointer follows `attenuation = 20 - gain`
-  linearly and stops at 0. The pointer therefore does not line up with the
-  printed numbers in between, and it stays on 0 for the top third of the knob
-  travel. The value bubble is the accurate reading. This mapping is carried
-  over unchanged from v0.1.0.
 - At 150 % on a Retina display the 2x images are enlarged.
 
 ## Compatibility

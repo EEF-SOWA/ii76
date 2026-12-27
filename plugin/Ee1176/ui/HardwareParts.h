@@ -57,9 +57,9 @@ inline bool FormatKnobValue(EKnobReadoutKind kind, const IParam& param, char* va
   {
     case EKnobReadoutKind::Gain:
     {
-      WDL_String display;
-      param.GetDisplayWithLabel(display);
-      std::snprintf(value, size, "%s", display.Get());
+      // Normalized 0 dB can come back as a tiny negative; do not print "-0.0 dB".
+      const double db = param.Value();
+      std::snprintf(value, size, "%.1f dB", std::fabs(db) < 0.05 ? 0.0 : db);
       break;
     }
     case EKnobReadoutKind::Attack:
@@ -101,14 +101,13 @@ inline bool FormatKnobValue(EKnobReadoutKind kind, const IParam& param, char* va
 class PointerKnobControl : public IKnobControlBase
 {
 public:
-  // `attenuationMap`: Input/Output print an ATTENUATION scale against a GAIN
-  // parameter. `wideReadout`: the bubble covers the whole label beside a
-  // utility knob instead of hugging the text.
-  PointerKnobControl(const gen::Knob& knob, int paramIdx, EKnobReadoutKind kind, bool attenuationMap, bool wideReadout)
+  // `travelArc`: light the travel from the counter-clockwise stop to the pointer.
+  // `wideReadout`: the bubble covers the whole title instead of hugging the text.
+  PointerKnobControl(const gen::Knob& knob, int paramIdx, EKnobReadoutKind kind, bool travelArc, bool wideReadout)
   : IKnobControlBase(ToIRECT(knob.bounds), paramIdx, EDirection::Vertical, DEFAULT_GEARING)
   , mKnob(knob)
   , mKind(kind)
-  , mAttenuationMap(attenuationMap)
+  , mTravelArc(travelArc)
   , mWideReadout(wideReadout)
   {
     mTargetRECT = ToIRECT(knob.target);
@@ -138,8 +137,10 @@ public:
 
   void OnMouseOut() override
   {
+    // IGraphics sends this to every control when the pointer leaves the window.
+    const bool wasOver = mMouseIsOver;
     IKnobControlBase::OnMouseOut();
-    if (!mMouseDown)
+    if (wasOver && !mMouseDown)
       StartLinger();
     if (GetUI())
       GetUI()->SetMouseCursor();
@@ -161,6 +162,9 @@ public:
 
   void Draw(IGraphics& g) override
   {
+    if (mTravelArc)
+      g.DrawArc(ToIColor(gen::kAccent, 220), mKnob.c.x, mKnob.c.y, mKnob.dia * 0.5f + gen::kKnobArcGap, knob::kMinAngle, PointerAngle(),
+                nullptr, 2.f);
     DrawPointer(g);
     const float alpha = ReadoutAlpha();
     if (alpha > 0.f)
@@ -173,15 +177,7 @@ private:
 
   float PointerAngle() const
   {
-    if (!mAttenuationMap)
-      return knob::AngleFromNorm(static_cast<float>(Clip(GetValue(), 0.0, 1.0)));
-
-    // The printed Input/Output scale is ATTENUATION (48 at the CCW end down
-    // to 0 at the CW end) while the parameter is GAIN, so the two run in
-    // opposite directions: attenuation = 20 - gain.
-    const float gainDb = -20.0f + static_cast<float>(GetValue()) * 60.0f;
-    const float attenuation = Clip(20.0f - gainDb, 0.0f, 48.0f);
-    return knob::AngleFromNorm((48.0f - attenuation) / 48.0f);
+    return knob::AngleFromNorm(static_cast<float>(Clip(GetValue(), 0.0, 1.0)));
   }
 
   void StartLinger()
@@ -252,14 +248,14 @@ private:
     }
 
     const IBlend blend(EBlend::Default, alpha);
-    g.FillRoundRect(IColor(245, 11, 12, 14), pill, pill.H() * 0.5f, &blend);
-    g.DrawRoundRect(ToIColor(gen::kAccent, 115), pill.GetPadded(-0.5f), pill.H() * 0.5f, &blend, 1.f);
+    g.FillRoundRect(IColor(255, 11, 12, 14), pill, pill.H() * 0.5f, &blend);
+    g.DrawRoundRect(ToIColor(gen::kAccent, 115), pill.GetPadded(-0.5f), pill.H() * 0.5f - 0.5f, &blend, 1.f);
     g.DrawText(text, value, pill, &blend);
   }
 
   gen::Knob mKnob;
   EKnobReadoutKind mKind;
-  bool mAttenuationMap;
+  bool mTravelArc;
   bool mWideReadout;
 };
 
@@ -585,9 +581,11 @@ public:
         else
           std::snprintf(buf, sizeof(buf), "-%.1f dB", static_cast<double>(mGrDb));
       }
+      else if (mOutputDb <= kSilenceDb)
+        std::snprintf(buf, sizeof(buf), "-inf dB");
       else
         std::snprintf(buf, sizeof(buf), "%.1f dB", static_cast<double>(mOutputDb));
-      g.DrawText(IText(gen::kTypeCaption, ToIColor(gen::kMeterInk, 200), type::kReadoutFace, EAlign::Far, EVAlign::Middle),
+      g.DrawText(IText(gen::kTypeLabel, ink, type::kPanelBold, EAlign::Far, EVAlign::Middle),
                  buf, IRECT(face.R - 80.f, face.B - 20.f, face.R - 12.f, face.B - 4.f));
 
       // Peak marker just inside the arc, when compression or signal is present.
@@ -596,7 +594,9 @@ public:
         const float peakFrac = grMode ? VuScaleToFrac(-mPeakGr.value) : VuScaleToFrac(mPeakOut.value - referenceDb);
         const float rad = -sweep + 2.f * sweep * peakFrac;
         const float r = gen::kMeterArcR - 6.f;
-        g.FillCircle(ToIColor(gen::kDanger, 220), px + r * std::sin(rad), py - r * std::cos(rad), 2.2f);
+        // Under the needle the marker is only a smudge.
+        if (std::fabs(peakFrac - mSpring.position) > 0.03f)
+          g.FillCircle(ToIColor(gen::kDanger, 220), px + r * std::sin(rad), py - r * std::cos(rad), 2.2f);
       }
 
       if (!grMode && mOutputDb - referenceDb > 0.f)
@@ -716,14 +716,14 @@ public:
 
   void OnMouseDown(float x, float y, const IMouseMod& mod) override
   {
-    IPopupMenu menu(mPlaceholder.c_str());
+    mMenu.Clear();
     for (const auto& item : mItems)
-      menu.AddItem(item.c_str());
+      mMenu.AddItem(item.c_str());
     if (mCurrentIdx >= 0 && mCurrentIdx < static_cast<int>(mItems.size()))
-      menu.CheckItemAlone(mCurrentIdx);
+      mMenu.CheckItemAlone(mCurrentIdx);
 
     if (auto* pUI = GetUI())
-      pUI->CreatePopupMenu(*this, menu, mKey);
+      pUI->CreatePopupMenu(*this, mMenu, mKey);
   }
 
   void OnPopupMenuSelection(IPopupMenu* pSelectedMenu, int /*valIdx*/) override
@@ -745,6 +745,8 @@ private:
   std::vector<std::string> mItems;
   std::function<void(int)> mOnSelect;
   int mCurrentIdx = -1;
+  // A member because macOS opens the menu asynchronously, after OnMouseDown() has returned.
+  IPopupMenu mMenu;
 };
 
 } // namespace ds

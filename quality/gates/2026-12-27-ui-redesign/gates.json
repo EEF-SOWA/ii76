@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-27T23:35:31+0900",
+  "binary": {
+    "path": "plugin/Ee1176/build-cmake/out/Ee1176.vst3/Contents/MacOS/Ee1176",
+    "sha256": "31fc8c4398e98552cfdb2fb2c49506013bd3ae90426dbd842e10071a1fc3d9ae",
+    "built_at": "2026-12-27T23:35:05+0900"
+  },
+  "strictness": 10,
+  "gates": [
+    {
+      "gate": "dsp-tests",
+      "command": [
+        "~/dev/ii76-ui/dsp-tests/run-all.sh"
+      ],
+      "exit": 0,
+      "passed": true,
+      "seconds": 8.5,
+      "log": "1-dsp-tests.log"
+    },
+    {
+      "gate": "pluginval",
+      "command": [
+        "pluginval",
+        "--strictness-level",
+        "10",
+        "--validate-in-process",
+        "~/dev/ii76-ui/plugin/Ee1176/build-cmake/out/Ee1176.vst3"
+      ],
+      "exit": 0,
+      "passed": true,
+      "seconds": 16.4,
+      "log": "2-pluginval.log"
+    },
+    {
+      "gate": "auval",
+      "command": [
+        "auval",
+        "-v",
+        "aufx",
+        "Ee11",
+        "EEFL"
+      ],
+      "exit": 0,
+      "passed": true,
+      "seconds": 0.3,
+      "log": "3-auval.log"
+    }
+  ],
+  "manual_gates": [
+    "Ableton Live 실제 로드·자동화·리콜·렌더",
+    "레벨 매칭 UAD/ii76 blind A/B 청취"
+  ],
+  "note": "자동 게이트만 기록한다. manual_gates는 이 파일로 통과가 아니다."
+}

@@ -32,8 +32,8 @@ public:
     const float x = gen::kRevBadge.x;
     const float y = gen::kRevBadge.y;
     g.FillCircle(ToIColor(revA ? gen::kRevA : gen::kAccent), x - 17.f, y, 3.f);
-    g.DrawText(IText(gen::kTypeCaption, ToIColor(gen::kTextDim), type::kPanelBold, EAlign::Near, EVAlign::Middle),
-               revA ? "REV A" : "REV E", IRECT(x - 10.f, y - 8.f, x + 30.f, y + 8.f));
+    g.DrawText(IText(gen::kTypeLabel, ToIColor(gen::kText), type::kPanelBold, EAlign::Near, EVAlign::Middle),
+               revA ? "REV A" : "REV E", IRECT(x - 10.f, y - 8.f, x + 34.f, y + 8.f));
   }
 
 private:

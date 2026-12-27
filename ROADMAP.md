@@ -286,8 +286,8 @@ DSP, 파라미터 13개, ID, 상태 형식은 그대로다. 기록은 `quality/u
 - [x] C++ 구현: 비트맵 페이스플레이트, 포인터·값 표시·바늘만 코드, VU 스프링 바늘(실제 경과 시간),
       배율 메뉴(사용자 전역 기억), 마우스 위치 기준 화살표 키, 클릭 영역 32 px, 툴팁
 - [x] 오프라인 검증: `dsp-tests/run-all.sh` 15개 통과, Linux에서 iPlug2 헤더 대상 문법·타입 검사 통과
-- [ ] macOS 빌드(AU/VST3/Standalone), pluginval, auval, REAPER에서 v0.1.0 세션 로드 확인
-- [ ] 실제 화면 캡처로 루브릭 재채점(평균 4.0 이상), README 스크린샷 교체
+- [x] macOS 빌드(AU/VST3/Standalone), pluginval, auval, REAPER에서 v0.1.0 세션 로드 확인. 메뉴 크래시 수정
+- [x] 실제 화면 캡처로 루브릭 재채점, README 스크린샷 교체 — 수정 2회 후 3.92로 기준 4.0에 미달, 사용자가 예외로 승인
 - [ ] `plugin/ee1176-ui`(Rust)를 새 디자인으로 동기화
 
 ---

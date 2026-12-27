@@ -280,8 +280,8 @@ def knob_pointer(cv, cx, cy, dia, angle_deg):
     cv.paint(sl, np.array([0.05, 0.05, 0.06], np.float32), cv.aa(sd_segment(X, Y, ax, ay, bx, by) - wdt))
 
 
-def scale_ring(cv, cx, cy, dia, labels, size, dot_r=1.3):
-    """Printed scale: numerals on an arc with dots between them."""
+def scale_ring(cv, cx, cy, dia, labels, size, dot_r=1.3, dot_gap=5.0, mark=None):
+    """Printed scale: numerals on an arc with dots between them. `mark` is the numeral that gets an accent dot."""
     T = cv.T
     R = dia * 0.5
     a0, a1 = T["knob"]["min_angle"], T["knob"]["max_angle"]
@@ -291,16 +291,33 @@ def scale_ring(cv, cx, cy, dia, labels, size, dot_r=1.3):
         ux, uy = math.sin(ang), -math.cos(ang)
         if lab:
             cv.text(cx + ux * (R + size * 1.75), cy + uy * (R + size * 1.75), lab, size, rgb(T, "text_dim"), "cond_bold")
-        px, py = cx + ux * (R + 5.0), cy + uy * (R + 5.0)
+        px, py = cx + ux * (R + dot_gap), cy + uy * (R + dot_gap)
         sl, X, Y = cv.window(px - 4, py - 4, px + 4, py + 4)
-        cv.paint(sl, rgb(T, "text") if lab else rgb(T, "text_faint"), cv.aa(sd_circle(X, Y, px, py, dot_r if lab else dot_r * 0.75)))
+        color = "accent" if mark and lab == mark else "text" if lab else "text_faint"
+        cv.paint(sl, rgb(T, color), cv.aa(sd_circle(X, Y, px, py, dot_r if lab else dot_r * 0.75)))
+
+
+def travel_track(cv, cx, cy, dia):
+    """Milled groove the plug-in lights from the counter-clockwise stop to the pointer."""
+    T = cv.T
+    r = dia * 0.5 + T["knob"]["arc_gap"]
+    a0, a1 = math.radians(T["knob"]["min_angle"]), math.radians(T["knob"]["max_angle"])
+
+    def groove(X, Y):
+        ang = np.clip(np.arctan2(X, -Y), a0, a1)
+        return np.hypot(X - r * np.sin(ang), Y + r * np.cos(ang)) - 1.5
+
+    sl, X, Y = cv.window(cx - r - 4, cy - r - 4, cx + r + 4, cy + r + 4)
+    X, Y = X - cx, Y - cy
+    cv.paint(sl, WHITE, cv.aa(groove(X - 0.5, Y - 0.6)) * 0.13)
+    cv.paint(sl, BLACK, cv.aa(groove(X, Y)) * 0.80)
 
 
 def keycap(cv, x0, y0, x1, y1, label, state="default", size=None, rad=4.0):
-    """Moulded key. States: default, hover, active (latched and backlit), disabled."""
+    """Moulded key. States: default, hover, active (latched and backlit), latched (no backlight: OFF), disabled."""
     T = cv.T
     size = size or T["type"]["label"]
-    active = state == "active"
+    active = state in ("active", "latched")
     dy = 1.0 if active else 0.0
     y0, y1 = y0 + dy, y1 + dy
     sl, X, Y = cv.window(x0 - 8, y0 - 8, x1 + 12, y1 + 14)
@@ -310,17 +327,17 @@ def keycap(cv, x0, y0, x1, y1, label, state="default", size=None, rad=4.0):
     cv.paint(sl, BLACK, soft(sd_rrect(X, Y, x0 - lx * lift, y0 - ly * lift * 1.3, x1 - lx * lift, y1 - ly * lift * 1.3, rad), lift * 1.3) * 0.75)
     h = 2.4 * smooth(0.0, 3.2, -d)
     diff, spec = cv.shade(h, 22.0)
-    base = rgb(T, "key") * {"default": 1.0, "hover": 1.22, "active": 0.70, "disabled": 0.80}[state]
+    base = rgb(T, "key") * {"default": 1.0, "hover": 1.22, "active": 0.70, "latched": 0.70, "disabled": 0.80}[state]
     t = ((Y - y0) / (y1 - y0))[..., None]
     col = base[None, None, :] * (1.10 - 0.22 * t) * np.clip(0.25 + 0.75 * diff, 0.05, 3.0)[..., None]
     col = col + (spec * 0.16)[..., None]
     cv.paint(sl, col, cv.aa(d))
     mx, my = (x0 + x1) * 0.5, (y0 + y1) * 0.5
-    if active:
+    if state == "active":
         cv.glow(sl, rgb(T, "accent"), np.exp(-(((X - mx) / ((x1 - x0) * 0.55)) ** 2 + ((Y - my) / ((y1 - y0) * 0.75)) ** 2)) * cv.aa(d) * 0.10)
         cv.text(mx, my, label, size, rgb(T, "accent"), "cond_bold", glow=0.55)
     else:
-        cv.text(mx, my, label, size, rgb(T, "text"), "cond_bold", alpha={"default": 0.78, "hover": 1.0, "disabled": 0.30}[state])
+        cv.text(mx, my, label, size, rgb(T, "text"), "cond_bold", alpha={"default": 0.78, "hover": 1.0, "latched": 1.0, "disabled": 0.30}[state])
 
 
 def segment_rects(x0, y0, x1, y1, n):
@@ -333,7 +350,7 @@ def segmented(cv, x0, y0, x1, y1, labels, active_idx, state=None):
     T = cv.T
     well(cv, x0, y0, x1, y1, 6.0, rgb(T, "well"), depth=2.0)
     for i, (lab, r) in enumerate(zip(labels, segment_rects(x0, y0, x1, y1, len(labels)))):
-        keycap(cv, *r, lab, state or ("active" if i == active_idx else "default"), size=T["type"]["caption"], rad=3.0)
+        keycap(cv, *r, lab, "latched" if state == "active" and lab == "OFF" else state or ("active" if i == active_idx else "default"), size=T["type"]["caption"], rad=3.0)
 
 
 def meter_geometry(T, rect):
@@ -771,7 +788,8 @@ def control_layout(T):
         if size == "hero":
             bounds, ro = (cx - 56, cy - 56, cx + 56, cy + 96), (cx - 42, cy + 71, cx + 42, cy + 93)
         elif size == "standard":
-            bounds, ro = (cx - 44, cy - 30, cx + 44, cy + 58), (cx - 40, cy + 33, cx + 40, cy + 55)
+            # The bubble covers the title, not the 1 and 7 of the scale.
+            bounds, ro = (cx - 44, cy - 66, cx + 44, cy + 30), (cx - 40, cy - 65, cx + 40, cy - 43)
         else:
             bounds, ro = (cx - 18, cy - 18, cx + 112, cy + 18), (cx + 24, cy - 11, cx + 110, cy + 11)
         return {"c": (cx, cy), "dia": dia, "bounds": bounds, "target": (cx - r, cy - r, cx + r, cy + r), "readout": ro}
@@ -833,7 +851,8 @@ def plate(T, scale, state="default"):
     well(cv, *L["well"], 26.0, rgb(T, "well"), depth=3.5)
     for name in ("Input", "Output"):
         k = C["knobs"][name]
-        scale_ring(cv, *k["c"], k["dia"], GAIN_SCALE, ty["caption"])
+        scale_ring(cv, *k["c"], k["dia"], T["scale"][name.lower()], ty["caption"], dot_gap=7.5, mark="0")
+        travel_track(cv, *k["c"], k["dia"])
         knob(cv, *k["c"], k["dia"], 0xA1 + int(k["c"][0]), pointer=False)
         cv.text(k["c"][0], k["c"][1] + 112, name.upper(), ty["body"], rgb(T, "text"), "cond_bold", tracking=0.10)
     for name in ("Attack", "Release"):
@@ -849,7 +868,7 @@ def plate(T, scale, state="default"):
     keycap(cv, *C["ratio_all"], "ALL", state)
     _label(cv, L["meter_keys"][0] + kw / 2, L["meter_keys"][1] - 16, "METER")
     for r, lab in zip(C["meter_keys"], METER_LABELS):
-        keycap(cv, *r, lab, state)
+        keycap(cv, *r, lab, "latched" if state == "active" and lab == "OFF" else state)
 
     meter_base(cv, *L["meter"])
     _wordmark(cv, L["wordmark"][0], L["wordmark"][1], ["1176 FET LIMITING AMPLIFIER"])
@@ -911,6 +930,7 @@ def write_header(T, path=HEADER):
         o.append(f"constexpr Rgb k{name}{{{col[key][0]}, {col[key][1]}, {col[key][2]}}};")
     o.append("")
     o.append(f"constexpr float kKnobCapRatio = {_c(T['knob']['cap_ratio'])};")
+    o.append(f"constexpr float kKnobArcGap = {_c(T['knob']['arc_gap'])};")
     o.append(f"constexpr float kKnobMinAngle = {_c(T['knob']['min_angle'])};")
     o.append(f"constexpr float kKnobMaxAngle = {_c(T['knob']['max_angle'])};")
     o.append(f"constexpr float kPointerIn = {_c(POINTER_IN)};    // fraction of the cap radius")
@@ -992,7 +1012,7 @@ def assembled(out_path, scale=2.0, tokens_path=TOKENS, img_dir=IMG_DIR):
     blit("ee-keys-hover", _padded(C["ratio"][1], KEY_PAD))
     for r in (C["revision"][0], C["oversampling"][1], C["color_box"][0]):
         blit("ee-keys-on", _padded(r, SEG_PAD))
-    for name, ang in (("Input", -38.0), ("Output", 64.0), ("Attack", 20.0), ("Release", -70.0),
+    for name, ang in (("Input", -10.0), ("Output", 64.0), ("Attack", 20.0), ("Release", -70.0),
                       ("Mix", 150.0), ("Headroom", 0.0), ("Tilt", -150.0)):
         k = C["knobs"][name]
         knob_pointer(cv, *k["c"], k["dia"], ang)
@@ -1006,7 +1026,7 @@ def assembled(out_path, scale=2.0, tokens_path=TOKENS, img_dir=IMG_DIR):
     bx, by = L["rev_badge"]  # revision badge, as PanelFace.h draws it
     sl, X, Y = cv.window(bx - 22, by - 5, bx - 12, by + 5)
     cv.paint(sl, rgb(T, "accent"), cv.aa(sd_circle(X, Y, bx - 17, by, 3.0)))
-    cv.text(bx - 10, by, "REV E", ty["caption"], rgb(T, "text_dim"), "cond_bold", anchor="lm")
+    cv.text(bx - 10, by, "REV E", ty["label"], rgb(T, "text"), "cond_bold", anchor="lm")
     readout(cv, (C["knobs"]["Input"]["readout"][0] + C["knobs"]["Input"]["readout"][2]) / 2,
             (C["knobs"]["Input"]["readout"][1] + C["knobs"]["Input"]["readout"][3]) / 2, "+8.0 dB")
     cv.save(out_path, opaque=True)

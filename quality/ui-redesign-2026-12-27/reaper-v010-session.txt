@@ -1,0 +1,37 @@
+REAPER 7.48 macOS arm64. Project saved with v0.1.0, reopened with the redesigned build.
+
+[saved with v0.1.0, built from tag v0.1.0, VST3 sha256 4df72c522fbc1a6f0a4044d45e769e3b1a9e0ee40d993399c16e4d4220762557]
+name	VST3: EE-1176 mkii (EEF LABs)
+fx_ident	~/Library/Audio/Plug-Ins/VST3/Ee1176.vst3<1288453068{F2AEE70D00DE4F4E4545464C45653131
+pdc	48
+param	2	2:0	Input	0.4300000	5.8
+param	3	3:1	Output	0.6100000	-3.4
+param	4	4:2	Attack	0.2700000	0.270
+param	5	5:3	Release	0.8300000	0.830
+param	6	6:4	Ratio	0.6666667	12:1
+param	7	7:5	Mix	0.5500000	55
+param	8	8:6	AllButtonsIn	1.0000000	on
+param	9	9:7	Oversampling	1.0000000	4x
+param	10	10:8	Revision	1.0000000	Rev A
+param	11	11:9	Headroom	0.3100000	0.310
+param	12	12:10	SidechainTilt	0.4400000	0.440
+param	13	13:11	ColorBox	1.0000000	on
+param	14	14:12	Meter	0.3333333	+8
+
+[reopened with ui-redesign, VST3 sha256 31fc8c4398e98552cfdb2fb2c49506013bd3ae90426dbd842e10071a1fc3d9ae]
+name	VST3: EE-1176 mkii (EEF LABs)
+fx_ident	~/Library/Audio/Plug-Ins/VST3/Ee1176.vst3<1288453068{F2AEE70D00DE4F4E4545464C45653131
+pdc	48
+param	2	2:0	Input	0.4300000	5.8
+param	3	3:1	Output	0.6100000	-3.4
+param	4	4:2	Attack	0.2700000	0.270
+param	5	5:3	Release	0.8300000	0.830
+param	6	6:4	Ratio	0.6666667	12:1
+param	7	7:5	Mix	0.5500000	55
+param	8	8:6	AllButtonsIn	1.0000000	on
+param	9	9:7	Oversampling	1.0000000	4x
+param	10	10:8	Revision	1.0000000	Rev A
+param	11	11:9	Headroom	0.3100000	0.310
+param	12	12:10	SidechainTilt	0.4400000	0.440
+param	13	13:11	ColorBox	1.0000000	on
+param	14	14:12	Meter	0.3333333	+8
