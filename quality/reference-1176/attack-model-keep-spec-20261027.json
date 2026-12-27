@@ -40,7 +40,7 @@
   "sources": [
     {
       "path": "quality/reference-1176/ratio-attack-96k-20261027.json",
-      "sha256": "ab38a2a38d39e4c1fa9f80ad13f230acd6ac0d69e522286d820b21f9f364b321"
+      "sha256": "91599a16faaedbdc668b668c50d317b94b61193d415cf6177c95d9cf929f634d"
     },
     {
       "path": "quality/reference-1176/target-grlevel96-20261027.json",

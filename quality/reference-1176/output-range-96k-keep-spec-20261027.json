@@ -100,29 +100,29 @@
   "rollback": "제안 단계 — 상수를 바꾸지 않았다. 렌더 조건은 manifests/ee-1176-grlevel96.json의 gr_03 high_db로 조정한다.",
   "sources": [
     {
-      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-ovcheck-20261027-075929-f75d97f6/eonqc-run.json",
+      "path": "~/Documents/Codex/soundcraft/runs/ee-1176-ovcheck-20261027-075929-f75d97f6/eonqc-run.json",
       "sha256": "97212c78c742eaeb6364aba919ee48e7fdd3d418143e730851f383779a5aa937"
     },
     {
-      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-ovcheck-20261027-075929-f75d97f6/eonqc-evidence.json",
+      "path": "~/Documents/Codex/soundcraft/runs/ee-1176-ovcheck-20261027-075929-f75d97f6/eonqc-evidence.json",
       "sha256": "89b02bf8ec00a7e4ea4f7165050383f07a7dc283de4a3e36b96791866d2ac918"
     },
     {
-      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-ovcheck-20261027-075929-f75d97f6/ov_a_output.wav",
+      "path": "~/Documents/Codex/soundcraft/runs/ee-1176-ovcheck-20261027-075929-f75d97f6/ov_a_output.wav",
       "sha256": "05364c5d09ef345f0307421de8bc3829225c28a60cb68342800bcd8b6882dd42"
     },
     {
-      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-ovcheck-20261027-075929-f75d97f6/ov_b_output.wav",
+      "path": "~/Documents/Codex/soundcraft/runs/ee-1176-ovcheck-20261027-075929-f75d97f6/ov_b_output.wav",
       "sha256": "05364c5d09ef345f0307421de8bc3829225c28a60cb68342800bcd8b6882dd42"
     },
     {
-      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-ovcheck-20261027-075929-f75d97f6/ov_c_output.wav",
+      "path": "~/Documents/Codex/soundcraft/runs/ee-1176-ovcheck-20261027-075929-f75d97f6/ov_c_output.wav",
       "sha256": "4bd69574048bf154fa83584eb6673771396c824578fd871f2e9a2be546243b4c"
     }
   ],
   "supersedes": {
     "path": "quality/reference-1176/output-range-96k-measure-more-20261027.json",
-    "sha256": "5d7355b2b65c525699ce75bdfe6ce2265842b591fbece2dd989b72696c7f4a7d"
+    "sha256": "7e744511ce4209f99978b4e45bd0e3622648333cb11c1643d8a15bf455c4afec"
   },
   "note": "수치는 sources에서 다시 셀 수 있다. 이 파일이 고정하는 것은 결정과 근거뿐이다."
 }

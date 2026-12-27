@@ -3,7 +3,7 @@
   "generated_at": "20261026T080916Z",
   "evidence_class": "installed-vst3-offline-render",
   "host": {
-    "binary": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+    "binary": "~/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
     "sha256": "6f34ee4974cb7278d6a8580d9d3506a81b734b68110ff757116a47f121d0fa53",
     "juce": "9.0.2"
   },

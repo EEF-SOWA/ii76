@@ -1,5 +1,5 @@
 {
-  "binary": "/Users/sungha/Library/Audio/Plug-Ins/VST3/Ee1176.vst3/Contents/MacOS/Ee1176",
+  "binary": "~/Library/Audio/Plug-Ins/VST3/Ee1176.vst3/Contents/MacOS/Ee1176",
   "binary_sha256": "6fe9f75ef57d4bc3864241e7ff3dd0b50e06be511b1a8de5ffd7d7c2fd274dd8",
   "contract_file_sha256": "1532548bb61c964c2f68b358ad6883df966c03267e3d736147bf90ee151904d0",
   "contract_sha256": "8fa2ed878cdc2b115489ae25edefc14e536e38198430ea25fc49b913f92ba7a4",
@@ -108,7 +108,7 @@
       },
       "host": {
         "juce_version": "9.0.1",
-        "path": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+        "path": "~/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
         "sha256": "e9c368a865225852437eeabd0e2b2bc5ef33c1234d1c3706c1e36c49053f6fc9",
         "version": "eonqc-host 0.5.0; JUCE v9.0.1"
       },

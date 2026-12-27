@@ -1,14 +1,14 @@
-Started validating: /Users/sungha/Desktop/EON LLM wiki/EON Audio Plugin/ii76/plugin/Ee1176/build-cmake/out/Ee1176.vst3
+Started validating: ~/Desktop/EON LLM wiki/EON Audio Plugin/ii76/plugin/Ee1176/build-cmake/out/Ee1176.vst3
 Random seed: 0x14e9453
 Validation started
 Strictness level: 10
 -----------------------------------------------------------------
-Starting tests in: pluginval / Scan for plugins located in: /Users/sungha/Desktop/EON LLM wiki/EON Audio Plugin/ii76/plugin/Ee1176/build-cmake/out/Ee1176.vst3...
+Starting tests in: pluginval / Scan for plugins located in: ~/Desktop/EON LLM wiki/EON Audio Plugin/ii76/plugin/Ee1176/build-cmake/out/Ee1176.vst3...
 Num plugins found: 1
 
 Testing plugin: VST3-EE-1176 mkii-76095b67-3aea0a06
 EEF LABs: EE-1176 mkii v1.0.0
-Completed tests in pluginval / Scan for plugins located in: /Users/sungha/Desktop/EON LLM wiki/EON Audio Plugin/ii76/plugin/Ee1176/build-cmake/out/Ee1176.vst3
+Completed tests in pluginval / Scan for plugins located in: ~/Desktop/EON LLM wiki/EON Audio Plugin/ii76/plugin/Ee1176/build-cmake/out/Ee1176.vst3
 -----------------------------------------------------------------
 Starting tests in: pluginval / Open plugin (cold)...
 Completed tests in pluginval / Open plugin (cold)

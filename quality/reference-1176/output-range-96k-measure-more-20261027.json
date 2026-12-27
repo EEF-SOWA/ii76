@@ -55,19 +55,19 @@
   "rollback": "제안 단계 — 상수를 바꾸지 않았다. 매니페스트 gr_03의 -6 dBFS 재현 조건은 manifests/ee-1176-grlevel96.json에서 되돌릴 수 있다.",
   "sources": [
     {
-      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-grlevel96-20261027-053038-5dd3a910/eonqc-host-output.log",
+      "path": "~/Documents/Codex/soundcraft/runs/ee-1176-grlevel96-20261027-053038-5dd3a910/eonqc-host-output.log",
       "sha256": "60fe02fa2bab167f6bfbb9c47dc931619f51d54e5db66747ae9b62d4472e2b5d"
     },
     {
-      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-grlevel96-20261027-053038-5dd3a910/eonqc-run.json",
+      "path": "~/Documents/Codex/soundcraft/runs/ee-1176-grlevel96-20261027-053038-5dd3a910/eonqc-run.json",
       "sha256": "0203956f016f0a0d0aa1afa371230bd20006543dbd24219c988b52eecfa1941c"
     },
     {
-      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-grlevel96-20261027-053054-f293abea/eonqc-host-output.log",
+      "path": "~/Documents/Codex/soundcraft/runs/ee-1176-grlevel96-20261027-053054-f293abea/eonqc-host-output.log",
       "sha256": "cff6c42b444a0045f2b1f0b2cd3fcf9d70b3e7457f92de86189c275f7d4d33da"
     },
     {
-      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-grlevel96-20261027-053054-f293abea/eonqc-run.json",
+      "path": "~/Documents/Codex/soundcraft/runs/ee-1176-grlevel96-20261027-053054-f293abea/eonqc-run.json",
       "sha256": "54bc725b9d6812e3e9317238b89701bd0144bc72325d1350402bc8c596cbfd80"
     }
   ],

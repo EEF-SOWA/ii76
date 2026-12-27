@@ -4,20 +4,20 @@
   "evidence_class": "installed-vst3-offline-render",
   "gate": "step-timing",
   "host": {
-    "binary": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+    "binary": "~/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
     "sha256": "b33ce69262f7337344b9e92e2022681a3f03c0273d310ce2b3b8d5958ce5bf1b",
     "version": "eonqc-host 0.5.0; JUCE v9.0.2"
   },
   "plugin": {
     "name": "Ee1176",
-    "binary": "/Users/sungha/Library/Audio/Plug-Ins/VST3/Ee1176.vst3/Contents/MacOS/Ee1176",
+    "binary": "~/Library/Audio/Plug-Ins/VST3/Ee1176.vst3/Contents/MacOS/Ee1176",
     "binary_sha256": "5aa1757398955bd89059e9fa024b2dc65a282db825e27bd249ef83d03312944a"
   },
   "manifest": {
     "path": "soundcraft/manifests/ee-1176-timing.json",
     "sha256": "aa23472c915185a10c51a70a05e95327fe87e4c528b06c914b72916df93a68c7",
     "run_id": "ba7cb5397292f2b44d9736a2d955515959abeb22b427b73384d493a78dd6d9e0",
-    "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-timing-20261026-173812-cb5addda"
+    "artifacts": "~/Documents/Codex/soundcraft/runs/ee-1176-timing-20261026-173812-cb5addda"
   },
   "sample_rate": 48000,
   "block_size": 512,

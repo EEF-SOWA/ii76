@@ -10,7 +10,7 @@ Build it with the JUCE checkout already used by `soundcraft`:
 
 ```sh
 cmake -S tools -B /tmp/ii76-tools-build -G Ninja \
-  -DEONQC_JUCE_DIR='/Users/sungha/Desktop/EON LLM wiki/EON Audio Plugin/EEVE1073/ThirdParty/JUCE'
+  -DEONQC_JUCE_DIR="$HOME/Desktop/EON LLM wiki/EON Audio Plugin/EEVE1073/ThirdParty/JUCE"
 cmake --build /tmp/ii76-tools-build --parallel 4
 ```
 

@@ -278,4 +278,4 @@ U1~U4의 수치 개선이 실제 음색 개선으로 이어졌는지를 판정�
 
 - Universal Audio: [UA 1176 Classic Limiter Collection Manual](https://help.uaudio.com/hc/en-us/articles/4419447352980-UA-1176-Classic-Limiter-Collection-Manual)
 - 현재 ii76 기준 문서: [`ROADMAP.md`](../ROADMAP.md)
-- 공용 품질 측정 규칙: `/Users/sungha/Documents/Codex/audio-knowledge/sound-craft/README.md`
+- 공용 품질 측정 규칙: `~/Documents/Codex/audio-knowledge/sound-craft/README.md`

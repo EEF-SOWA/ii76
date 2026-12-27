@@ -5,7 +5,7 @@ vendored so the EE-1176 plugin does not build against a live reference checkout.
 
 | Field | Value |
 |---|---|
-| Source repo | `/Users/sungha/Desktop/EON LLM wiki/EON Audio Plugin/eon_dsp` |
+| Source repo | `~/Desktop/EON LLM wiki/EON Audio Plugin/eon_dsp` |
 | Source commit | `c8e71f3c826e43f574804ecf63edaea1f34120ad` ("test: harden eon dsp core contracts") |
 | Copy date | 2026-09-22 |
 | Copied files | `Dsp/*.h` (11 headers), byte-identical to the source |

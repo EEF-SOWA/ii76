@@ -4,10 +4,10 @@
   "evidence_class": "hosted-plugin-render",
   "change": "DC blocker corner 18 Hz -> 5 Hz (ii76/plugin/Ee1176/FET1176Processor.hpp:154)",
   "rationale": "The 18 Hz corner cost -2.58 dB at 20 Hz and -1.33 dB at 30 Hz, outside the 1176LN manual spec of 20 Hz-20 kHz +/-1 dB (spec.json frequency_response, page 38).",
-  "binary_path": "/Users/sungha/Library/Audio/Plug-Ins/VST3/Ee1176.vst3/Contents/MacOS/Ee1176",
+  "binary_path": "~/Library/Audio/Plug-Ins/VST3/Ee1176.vst3/Contents/MacOS/Ee1176",
   "binary_sha256": "441c3d470ee04624fb27dac12df557ac1ec2ac58765d3d7e5a487e7fe8432842",
   "host": {
-    "path": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+    "path": "~/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
     "version": "eonqc-host 0.5.0; JUCE v9.0.2",
     "sha256": "b33ce69262f7337344b9e92e2022681a3f03c0273d310ce2b3b8d5958ce5bf1b"
   },
@@ -18,14 +18,14 @@
   },
   "source_runs": {
     "frequency_response": {
-      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-freq-20261026-175325-5hz/result.json",
+      "path": "~/Documents/Codex/soundcraft/runs/ee-1176-freq-20261026-175325-5hz/result.json",
       "run_id": "790bd5c9e7aa2f055286a37d2af1fe4efe711c5144272c3ac4b4bd4c6411c69f",
       "contract_sha256": "790bd5c9e7aa2f055286a37d2af1fe4efe711c5144272c3ac4b4bd4c6411c69f",
       "manifest_sha256": "dc698bbf26dd4d70b0f8cb132883b1877a990bc544be3fb6cefc908c8be2d635",
       "status": "pass"
     },
     "timing": {
-      "path": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-timing-20261026-175325-5hz/result.json",
+      "path": "~/Documents/Codex/soundcraft/runs/ee-1176-timing-20261026-175325-5hz/result.json",
       "run_id": "012858af143d6b388727491aaaa239c81b7c84f9a8e1272ede339277069a8418",
       "contract_sha256": "012858af143d6b388727491aaaa239c81b7c84f9a8e1272ede339277069a8418",
       "manifest_sha256": "0c9d5b1bbe398a76a2e449909bef4bcc20208c4ca0e553554136052989f1995a",

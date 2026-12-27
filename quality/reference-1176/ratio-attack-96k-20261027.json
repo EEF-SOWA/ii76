@@ -8,7 +8,7 @@
   "run": {
     "name": "uadx-ratioattack96d-20261027-081248-1c5a4132",
     "run_id": "5c8c9aed084874d905eb97fe8c8e7af641346ded2137f0c4a04dbf53bb4fc538",
-    "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/uadx-ratioattack96d-20261027-081248-1c5a4132",
+    "artifacts": "~/Documents/Codex/soundcraft/runs/uadx-ratioattack96d-20261027-081248-1c5a4132",
     "plugin": "uadx-ratioattack96d",
     "bundle": "/Library/Audio/Plug-Ins/VST3/uaudio_ua_1176.vst3",
     "binary_sha256": "3554ae3ebe602a83afcc7e66d8a1691f5b1e611fb221edaa35af22b208730f03",
@@ -293,7 +293,7 @@
   "related": {
     "attack_drive_dependence": {
       "path": "quality/reference-1176/timing-law-20261027.json",
-      "sha256": "349df4c398bd18372fbbdcbce2ccb17bd14196055f468d83ff53c51bc90318d1",
+      "sha256": "aa8b5a85acc56269645bfb88239c0b36fd4a6e0db2d817f7e4d24682d046812c",
       "note": "4:1 고정에서 깊이만 움직인 스윕(2.57배). 이 파일은 그 위에 비율 축을 더한다."
     },
     "ee_model": "plugin/Ee1176/FET1176Processor.hpp:419는 고정 1차 계수 하나(attackAlpha = timeConstantToAlpha(ctrl.attackSec))다. 깊이·비율 항이 없으므로 이 8.66배 프로그램 의존은 지금 구조로 재현 불가."

@@ -4,7 +4,7 @@
   "evidence_class": "installed-vst3-offline-render",
   "gate": "step-timing",
   "host": {
-    "binary": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+    "binary": "~/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
     "sha256": "b33ce69262f7337344b9e92e2022681a3f03c0273d310ce2b3b8d5958ce5bf1b",
     "version": "eonqc-host 0.5.0; JUCE v9.0.2"
   },
@@ -37,7 +37,7 @@
         "path": "Documents/Codex/soundcraft/manifests/uadx-1176-sweep.json",
         "sha256": "e02c3b65db14d672d64c7a25814b53ad9981e66cd12ffd9e1f17a0af8349c0bb",
         "run_id": "413842d210961371e978ea714bc7e1cfcb88ec324fd6e2b0a28fe9cc46a7a12d",
-        "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/uadx-1176-sweep-20261027-041236-6d6ad4bd"
+        "artifacts": "~/Documents/Codex/soundcraft/runs/uadx-1176-sweep-20261027-041236-6d6ad4bd"
       },
       "passed": true,
       "positions": {
@@ -110,7 +110,7 @@
         "path": "Documents/Codex/soundcraft/manifests/ee-1176-sweep2.json",
         "sha256": "3ebe364480a615732e2eb862d9777523e33f03f2e8116fbcb8e67529271cf233",
         "run_id": "2c19ebaa3293667fc29b121a5bea7898fd611e7caa6d356f80eb46d7b56756e0",
-        "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-sweep2-20261027-041243-6aeca493"
+        "artifacts": "~/Documents/Codex/soundcraft/runs/ee-1176-sweep2-20261027-041243-6aeca493"
       },
       "passed": true,
       "positions": {

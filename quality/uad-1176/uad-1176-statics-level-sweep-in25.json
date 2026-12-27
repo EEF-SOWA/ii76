@@ -4,7 +4,7 @@
   "format": "VST3",
   "bundle": "/Library/Audio/Plug-Ins/VST3/uaudio_ua_1176.vst3",
   "binary": "/Library/Audio/Plug-Ins/VST3/uaudio_ua_1176.vst3/Contents/MacOS/uaudio_ua_1176",
-  "host": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+  "host": "~/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
   "sample_rates": [
     48000
   ],

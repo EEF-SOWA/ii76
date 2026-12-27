@@ -17,7 +17,7 @@
     },
     "host": {
       "juce_version": "9.0.1",
-      "path": "/Users/sungha/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
+      "path": "~/Documents/Codex/soundcraft/build/eonqc-host/bin/eonqc-host",
       "sha256": "e9c368a865225852437eeabd0e2b2bc5ef33c1234d1c3706c1e36c49053f6fc9",
       "version": "eonqc-host 0.5.0; JUCE v9.0.1"
     },

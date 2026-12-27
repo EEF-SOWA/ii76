@@ -8,7 +8,7 @@
   "runs": {
     "uadx_44k_fs4": {
       "run": "uadx-1176-attack44-20261027-041648-c79fc03b",
-      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/uadx-1176-attack44-20261027-041648-c79fc03b",
+      "artifacts": "~/Documents/Codex/soundcraft/runs/uadx-1176-attack44-20261027-041648-c79fc03b",
       "report_sha256": "07a0e3b0ee5fcd6473338452b31b3088280c97b4cbc8194f06c84db50259ba73",
       "sample_rate": 44100,
       "carrier_hz": 11025.0,
@@ -16,7 +16,7 @@
     },
     "ee_44k_fs4": {
       "run": "ee-1176-attack44-20261027-041652-c9087c21",
-      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-attack44-20261027-041652-c9087c21",
+      "artifacts": "~/Documents/Codex/soundcraft/runs/ee-1176-attack44-20261027-041652-c9087c21",
       "report_sha256": "f7254bdb1944e2e3631e249a26371adf7b81f6ae72ce6f0879aa27d02c286f59",
       "sample_rate": 44100,
       "carrier_hz": 11025.0,
@@ -24,7 +24,7 @@
     },
     "uadx_48k_fs4": {
       "run": "uadx-1176-sweep-20261027-041236-6d6ad4bd",
-      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/uadx-1176-sweep-20261027-041236-6d6ad4bd",
+      "artifacts": "~/Documents/Codex/soundcraft/runs/uadx-1176-sweep-20261027-041236-6d6ad4bd",
       "report_sha256": "3ae0e36f1319705de6b62c352a971a506133161e08099249be13d06ca7b2b75e",
       "sample_rate": 48000,
       "carrier_hz": 12000.0,
@@ -32,7 +32,7 @@
     },
     "ee_48k_fs4": {
       "run": "ee-1176-sweep2-20261027-041243-6aeca493",
-      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-sweep2-20261027-041243-6aeca493",
+      "artifacts": "~/Documents/Codex/soundcraft/runs/ee-1176-sweep2-20261027-041243-6aeca493",
       "report_sha256": "1201830fbbfe1ea08c67a4232412b286ce5222d869106ea5b864aa100f6b7495",
       "sample_rate": 48000,
       "carrier_hz": 12000.0,
@@ -40,7 +40,7 @@
     },
     "uadx_96k_fs4": {
       "run": "uadx-1176-attack96-20261027-041550-2c954991",
-      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/uadx-1176-attack96-20261027-041550-2c954991",
+      "artifacts": "~/Documents/Codex/soundcraft/runs/uadx-1176-attack96-20261027-041550-2c954991",
       "report_sha256": "22060d2129bbad0aa5f8e3fe67f0438721488a16ee5265774288740fccd2eb68",
       "sample_rate": 96000,
       "carrier_hz": 24000.0,
@@ -48,7 +48,7 @@
     },
     "ee_96k_fs4": {
       "run": "ee-1176-attack96-20261027-041601-acd45302",
-      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-attack96-20261027-041601-acd45302",
+      "artifacts": "~/Documents/Codex/soundcraft/runs/ee-1176-attack96-20261027-041601-acd45302",
       "report_sha256": "3e1962922cea66194cc77f93170e2dee1b4b02c776a218b408b0e28a810bd524",
       "sample_rate": 96000,
       "carrier_hz": 24000.0,
@@ -56,7 +56,7 @@
     },
     "uadx_96k_fs8": {
       "run": "uadx-1176-a96c12-20261027-041806-a1a7ce7a",
-      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/uadx-1176-a96c12-20261027-041806-a1a7ce7a",
+      "artifacts": "~/Documents/Codex/soundcraft/runs/uadx-1176-a96c12-20261027-041806-a1a7ce7a",
       "report_sha256": "ea05f78574291095a5298318fb7a9a20fcb3841ed279b9f6501e49d688b0a8b5",
       "sample_rate": 96000,
       "carrier_hz": 12000.0,
@@ -64,7 +64,7 @@
     },
     "ee_96k_fs8": {
       "run": "ee-1176-a96c12-20261027-041812-c66e9fa5",
-      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-a96c12-20261027-041812-c66e9fa5",
+      "artifacts": "~/Documents/Codex/soundcraft/runs/ee-1176-a96c12-20261027-041812-c66e9fa5",
       "report_sha256": "a8231936ca29a16607e608318527f5e35883d400f6d2da259f7762a43e91f318",
       "sample_rate": 96000,
       "carrier_hz": 12000.0,
@@ -72,7 +72,7 @@
     },
     "uadx_rel96": {
       "run": "uadx-1176-release96-20261027-041732-a5988e3a",
-      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/uadx-1176-release96-20261027-041732-a5988e3a",
+      "artifacts": "~/Documents/Codex/soundcraft/runs/uadx-1176-release96-20261027-041732-a5988e3a",
       "report_sha256": "c07b1429e980612a97cd40eca971253f22680b6a530cd97f4586ef72d2594c3b",
       "sample_rate": 96000,
       "carrier_hz": 1000.0,
@@ -80,7 +80,7 @@
     },
     "ee_rel96": {
       "run": "ee-1176-release96-20261027-041738-c09abbe5",
-      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-release96-20261027-041738-c09abbe5",
+      "artifacts": "~/Documents/Codex/soundcraft/runs/ee-1176-release96-20261027-041738-c09abbe5",
       "report_sha256": "10c3f03729eebd90419da4297a118c233d6a4478d17399badb908e6ae93f2350",
       "sample_rate": 96000,
       "carrier_hz": 1000.0,
@@ -88,7 +88,7 @@
     },
     "ee_48k_fs8": {
       "run": "ee-1176-a48c6-20261027-042105-c2e42b35",
-      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-a48c6-20261027-042105-c2e42b35",
+      "artifacts": "~/Documents/Codex/soundcraft/runs/ee-1176-a48c6-20261027-042105-c2e42b35",
       "report_sha256": "08811c18d3d8a7b53052fab8e21388b7b2992a2e28f1863497b17dd32bd86b7d",
       "sample_rate": 48000,
       "carrier_hz": 6000.0,
@@ -96,7 +96,7 @@
     },
     "rebuild_96k_fs4": {
       "run": "ee-1176-attack96-20261027-044407-5ada4bac",
-      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-attack96-20261027-044407-5ada4bac",
+      "artifacts": "~/Documents/Codex/soundcraft/runs/ee-1176-attack96-20261027-044407-5ada4bac",
       "report_sha256": "5b4a0cdc63f78379c6a789e639051e1a7617cc8b08f939e6fe429489ccbcd751",
       "sample_rate": 96000,
       "carrier_hz": 24000.0,
@@ -104,7 +104,7 @@
     },
     "rebuild_44k_fs4": {
       "run": "ee-1176-attack44-20261027-044418-134884b7",
-      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-attack44-20261027-044418-134884b7",
+      "artifacts": "~/Documents/Codex/soundcraft/runs/ee-1176-attack44-20261027-044418-134884b7",
       "report_sha256": "50e7809f0dbd70c9c35ae43616be3b97fe2a30bcc89f6f182d01727d05270cad",
       "sample_rate": 44100,
       "carrier_hz": 11025.0,
@@ -112,7 +112,7 @@
     },
     "fa_release96": {
       "run": "ee-1176-release96-20261027-045320-7daf3646",
-      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-release96-20261027-045320-7daf3646",
+      "artifacts": "~/Documents/Codex/soundcraft/runs/ee-1176-release96-20261027-045320-7daf3646",
       "report_sha256": "34f8c787d8cc84939a8ff1ad16efb535f1e59d505ac5700c9dbe96146c5ecc1c",
       "sample_rate": 96000,
       "carrier_hz": 1000.0,
@@ -120,7 +120,7 @@
     },
     "fa_48k_sweep": {
       "run": "ee-1176-sweep2-20261027-045325-8fcb3270",
-      "artifacts": "/Users/sungha/Documents/Codex/soundcraft/runs/ee-1176-sweep2-20261027-045325-8fcb3270",
+      "artifacts": "~/Documents/Codex/soundcraft/runs/ee-1176-sweep2-20261027-045325-8fcb3270",
       "report_sha256": "148cd8bed735065ad8c87764a4e5a0a824d2bf351fd409b4b7dc7f6831d14b6e",
       "sample_rate": 48000,
       "carrier_hz": 12000.0,
