@@ -129,7 +129,7 @@ namespace type
   // UAD 1176 기준: 실물 페이스플레이트의 실크스크린은 화면에서 더 크게 읽힌다.
   // UAD 플러그인은 축소된 사진이 아니라 다시 조판한 라벨이라, 같은 폭에서
   // 하드웨어보다 한 단계 큰 활자를 쓴다. 각 항목 +1.5~2pt.
-  constexpr float kBrand    = 20.f;  // "EEF LABs" wordmark
+  constexpr float kBrand    = 20.f;  // "EON Audio" wordmark
   constexpr float kProduct  = 11.f;  // "1176 FET LIMITING AMPLIFIER"
   constexpr float kLegend   = 13.f;  // INPUT / OUTPUT
   constexpr float kSection  = 11.5f; // ATTACK / RELEASE / RATIO / METER / MODERN
