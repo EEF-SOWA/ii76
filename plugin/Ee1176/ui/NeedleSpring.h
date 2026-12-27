@@ -62,5 +62,32 @@ struct NeedleSpring
   }
 };
 
+// Peak marker: holds the highest value, then falls back exponentially.
+// Timed in seconds so it behaves the same at any frame rate.
+struct PeakHold
+{
+  float value = 0.f;
+  float holdLeft = 0.f;
+  float holdSec = 1.5f;
+  float fallTau = 1.0f;
+
+  void Step(float input, float dt)
+  {
+    if (input >= value)
+    {
+      value = input;
+      holdLeft = holdSec;
+    }
+    else if (holdLeft > 0.f)
+    {
+      holdLeft -= dt;
+    }
+    else if (dt > 0.f)
+    {
+      value = input + (value - input) * std::exp(-dt / fallTau);
+    }
+  }
+};
+
 } // namespace ds
 } // namespace eon

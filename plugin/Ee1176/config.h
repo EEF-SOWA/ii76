@@ -24,8 +24,8 @@
 #define PLUG_DOES_MPE 0
 #define PLUG_DOES_STATE_CHUNKS 0
 #define PLUG_HAS_UI 1
-#define PLUG_WIDTH 1180
-#define PLUG_HEIGHT 330
+#define PLUG_WIDTH 960
+#define PLUG_HEIGHT 372
 #define PLUG_FPS 60
 #define PLUG_SHARED_RESOURCES 0
 #define PLUG_HOST_RESIZE 0
@@ -60,3 +60,8 @@
 // Panel silkscreen faces — the 1176's legends are set in a condensed grotesque.
 #define ROBOTO_CONDENSED_FN "RobotoCondensed-Regular.ttf"
 #define ROBOTO_CONDENSED_BOLD_FN "RobotoCondensed-Bold.ttf"
+// Baked faceplate (tools/render_design_preview.py bake-plugin). @2x files load by name.
+#define PANEL_FN "ee-panel.png"
+#define KEYS_ON_FN "ee-keys-on.png"
+#define KEYS_HOVER_FN "ee-keys-hover.png"
+#define METER_TOP_FN "ee-meter-top.png"

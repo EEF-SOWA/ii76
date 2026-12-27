@@ -2,6 +2,7 @@
 
 #include "IPlug_include_in_plug_hdr.h"
 #include "ISender.h"
+#include <string>
 #include "FET1176Processor.hpp"
 #if EE1176_ENABLE_CIRCUIT_ENGINE
 #include "FetCircuitEngine.hpp"
@@ -60,6 +61,11 @@ public:
   // RATIO 스위치의 시각 오버레이를 현재 파라미터 값에 맞춰 동기화한다.
   void OnUIOpen() override;
   void OnParamChangeUI(int paramIdx, EParamSource source = kUnknown) override;
+
+#if IPLUG_EDITOR
+  // 창 배율은 세션 상태가 아니라 사용자 전역 설정 파일에 기억한다.
+  static std::string UiScaleFile();
+#endif
 
 #if IPLUG_DSP // http://bit.ly/2S64BDd
   void ProcessBlock(sample** inputs, sample** outputs, int nFrames) override;

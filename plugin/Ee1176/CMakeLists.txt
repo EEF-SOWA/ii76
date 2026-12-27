@@ -53,11 +53,22 @@ iplug_add_plugin(${PROJECT_NAME}
     ui/DesignSystem.h
     ui/PanelFace.h
     ui/HardwareParts.h
+    ui/GeneratedLayout.h
+    ui/NeedleSpring.h
+    ui/UiScale.h
     resources/resource.h
   RESOURCES
     resources/fonts/Roboto-Regular.ttf
     resources/fonts/RobotoCondensed-Regular.ttf
     resources/fonts/RobotoCondensed-Bold.ttf
+    resources/img/ee-panel.png
+    resources/img/ee-panel@2x.png
+    resources/img/ee-keys-on.png
+    resources/img/ee-keys-on@2x.png
+    resources/img/ee-keys-hover.png
+    resources/img/ee-keys-hover@2x.png
+    resources/img/ee-meter-top.png
+    resources/img/ee-meter-top@2x.png
   LINK eon::dsp
 )
 

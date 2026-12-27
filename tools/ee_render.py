@@ -1003,6 +1003,10 @@ def assembled(out_path, scale=2.0, tokens_path=TOKENS, img_dir=IMG_DIR):
     ty = T["type"]
     cv.text(L["preset"][0] + 10, 18, "Vocal Smooth", ty["label"], rgb(T, "text"), "cond_bold", anchor="lm")
     cv.text(L["scale_menu"][0] + 10, 18, "100%", ty["label"], rgb(T, "text"), "cond_bold", anchor="lm")
+    bx, by = L["rev_badge"]  # revision badge, as PanelFace.h draws it
+    sl, X, Y = cv.window(bx - 22, by - 5, bx - 12, by + 5)
+    cv.paint(sl, rgb(T, "accent"), cv.aa(sd_circle(X, Y, bx - 17, by, 3.0)))
+    cv.text(bx - 10, by, "REV E", ty["caption"], rgb(T, "text_dim"), "cond_bold", anchor="lm")
     readout(cv, (C["knobs"]["Input"]["readout"][0] + C["knobs"]["Input"]["readout"][2]) / 2,
             (C["knobs"]["Input"]["readout"][1] + C["knobs"]["Input"]["readout"][3]) / 2, "+8.0 dB")
     cv.save(out_path, opaque=True)

@@ -4,10 +4,15 @@
 #include "ui/DesignSystem.h"
 #include "ui/PanelFace.h"
 #include "ui/HardwareParts.h"
+#include "ui/UiScale.h"
+#include "IPlugPaths.h"
 #include <algorithm>
 #include <cmath>
 #include <string>
 #include <vector>
+
+static_assert(PLUG_WIDTH == eon::ds::gen::kCanvasW && PLUG_HEIGHT == eon::ds::gen::kCanvasH,
+              "config.h window size must match the baked layout");
 
 Ee1176::Ee1176(const InstanceInfo& info)
 : iplug::Plugin(info, MakeConfig(kNumParams, kNumPresets))
@@ -68,65 +73,39 @@ Ee1176::Ee1176(const InstanceInfo& info)
 
 #if IPLUG_EDITOR // http://bit.ly/2S64BDd
   mMakeGraphicsFunc = [&]() {
-    return MakeGraphics(*this, PLUG_WIDTH, PLUG_HEIGHT, PLUG_FPS, GetScaleForScreen(PLUG_WIDTH, PLUG_HEIGHT));
+    // The window opens at the scale the user last picked, on any project.
+    const float scale = eon::ds::LoadUiScale(UiScaleFile());
+    return MakeGraphics(*this, PLUG_WIDTH, PLUG_HEIGHT, PLUG_FPS, GetScaleForScreen(PLUG_WIDTH, PLUG_HEIGHT) * scale);
   };
 
   mLayoutFunc = [&](IGraphics* pGraphics) {
     using namespace eon::ds;
-    pGraphics->AttachCornerResizer(EUIResizerMode::Scale, false);
     // IGraphics only routes OnMouseOver()/OnMouseOut() when mouse-over tracking is
-    // switched on. Without this line the All-Buttons-In plate never lights up and
-    // the hand cursor never appears.
+    // switched on. Without this line no key shows its hover state and no knob
+    // shows its value.
     pGraphics->EnableMouseOver(true);
+    pGraphics->EnableTooltips(true);
     pGraphics->LoadFont(type::kPanel, ROBOTO_CONDENSED_FN);
     pGraphics->LoadFont(type::kPanelBold, ROBOTO_CONDENSED_BOLD_FN);
     pGraphics->LoadFont(type::kReadoutFace, ROBOTO_FN);
 
-    const IRECT bounds = pGraphics->GetBounds();
-    PanelLayout layout = MakePanelLayout(bounds);
-    {
-      WDL_String buildInfoStr;
-      GetBuildInfoStr(buildInfoStr, __DATE__, __TIME__);
-      layout.buildInfo = buildInfoStr.Get();
-    }
+    const IBitmap panel = pGraphics->LoadBitmap(PANEL_FN);
+    const IBitmap keysOn = pGraphics->LoadBitmap(KEYS_ON_FN);
+    const IBitmap keysHover = pGraphics->LoadBitmap(KEYS_HOVER_FN);
+    const IBitmap meterTop = pGraphics->LoadBitmap(METER_TOP_FN);
 
-    // Revision 파라미터에 연결된 faceplate가 Rev E/Rev A 명판과 색을 함께 갱신한다.
-    pGraphics->AttachControl(new FaceplateControl(bounds, layout, kParamRevision));
+    // The faceplate follows Revision so the badge shows Rev E or Rev A.
+    pGraphics->AttachControl(new FaceplateControl(pGraphics->GetBounds(), panel, kParamRevision));
 
-    // --- 노브: 실물 1176처럼 연마 알루미늄 돔에 새겨진 포인터 ---
-    pGraphics->AttachControl(new DomeKnobControl(layout.inputKnob, kParamInput, true, false));
-    pGraphics->AttachControl(new DomeKnobControl(layout.outputKnob, kParamOutput, true, false));
-    pGraphics->AttachControl(new DomeKnobControl(layout.attackKnob, kParamAttack, false, true));
-    pGraphics->AttachControl(new DomeKnobControl(layout.releaseKnob, kParamRelease, false, true));
+    pGraphics->AttachControl(new PointerKnobControl(gen::kInput, kParamInput, EKnobReadoutKind::Gain, true, false));
+    pGraphics->AttachControl(new PointerKnobControl(gen::kOutput, kParamOutput, EKnobReadoutKind::Gain, true, false));
+    pGraphics->AttachControl(new PointerKnobControl(gen::kAttack, kParamAttack, EKnobReadoutKind::Attack, false, false));
+    pGraphics->AttachControl(new PointerKnobControl(gen::kRelease, kParamRelease, EKnobReadoutKind::Release, false, false));
+    pGraphics->AttachControl(new PointerKnobControl(gen::kMix, kParamMix, EKnobReadoutKind::MixPercent, false, true));
+    pGraphics->AttachControl(new PointerKnobControl(gen::kHeadroom, kParamHeadroom, EKnobReadoutKind::HeadroomDb, false, true));
+    pGraphics->AttachControl(new PointerKnobControl(gen::kTilt, kParamSidechainTilt, EKnobReadoutKind::TiltPercent, false, true));
 
-    // Live value readouts below each main knob and inline beside each modern knob.
-    auto AttachKnobReadout = [&](const IRECT& knob, int paramIdx, EKnobReadoutKind kind, float below)
-    {
-      const IRECT textRect(knob.L - 8.f, knob.B + below, knob.R + 8.f, knob.B + below + 14.f);
-      pGraphics->AttachControl(new KnobValueReadoutControl(layout.face, textRect, paramIdx, kind));
-    };
-    AttachKnobReadout(layout.inputKnob, kParamInput, EKnobReadoutKind::Gain, 35.f);
-    AttachKnobReadout(layout.outputKnob, kParamOutput, EKnobReadoutKind::Gain, 35.f);
-    AttachKnobReadout(layout.attackKnob, kParamAttack, EKnobReadoutKind::Attack, 10.f);
-    AttachKnobReadout(layout.releaseKnob, kParamRelease, EKnobReadoutKind::Release, 10.f);
-
-    // Modern extension knobs share the hardware dome form with inline live readouts.
-    pGraphics->AttachControl(new DomeKnobControl(layout.mixKnob, kParamMix, false, true));
-    pGraphics->AttachControl(new DomeKnobControl(layout.headroomKnob, kParamHeadroom, false, true));
-    pGraphics->AttachControl(new DomeKnobControl(layout.tiltKnob, kParamSidechainTilt, false, true));
-
-    auto AttachInlineReadout = [&](const IRECT& knob, int paramIdx, EKnobReadoutKind kind)
-    {
-      const IRECT textRect(knob.R + 6.f, knob.T, knob.R + 60.f, knob.B);
-      pGraphics->AttachControl(new KnobValueReadoutControl(layout.face, textRect, paramIdx, kind, EAlign::Near));
-    };
-    AttachInlineReadout(layout.mixKnob, kParamMix, EKnobReadoutKind::MixPercent);
-    AttachInlineReadout(layout.headroomKnob, kParamHeadroom, EKnobReadoutKind::HeadroomDb);
-    AttachInlineReadout(layout.tiltKnob, kParamSidechainTilt, EKnobReadoutKind::TiltPercent);
-
-    // --- RATIO 버튼: 검정 바탕 + 흰 글씨, 눌림은 앰버 ---
-    pGraphics->AttachControl(new RatioButtonControl(layout.ratioSwitch, layout.ratioButtons, layout.ratioLabels,
-      kParamRatio,
+    pGraphics->AttachControl(new RatioKeysControl(kParamRatio, keysOn, keysHover,
       [this](bool enabled) {
         // 이 컨트롤은 kParamRatio에 연결돼 있으므로, kParamAllButtonsIn 변경은
         // 일반 노브 드래그와 동일한 경로(SendParameterValueFromUI)로 직접
@@ -136,35 +115,45 @@ Ee1176::Ee1176(const InstanceInfo& info)
         EndInformHostOfParamChangeFromUI(kParamAllButtonsIn);
       }), kCtrlTagRatioSwitch);
 
-    pGraphics->AttachControl(new GRMeterControl(layout.meter, kParamMeterMode), kCtrlTagGRMeter);
+    pGraphics->AttachControl(new VuMeterControl(ToIRECT(gen::kMeter), kParamMeterMode, meterTop), kCtrlTagGRMeter);
 
-    // --- 모던 확장 & 리비전: 통일된 하드웨어 세그먼트 스위치 ---
-    pGraphics->AttachControl(new HardwareSegmentedControl(layout.osSwitch, kParamOversampling, {"1x", "2x", "4x"}));
-    pGraphics->AttachControl(new HardwareSegmentedControl(layout.revisionSwitch, kParamRevision, {"REV E", "REV A"}));
-    pGraphics->AttachControl(new HardwareSegmentedControl(layout.colorSwitch, kParamColorBox, {"OFF", "ON"}, 1));
-
-    // METER mode is a hardware slot switch, not a tab switch: a milled vertical
-    // slot with the four legends printed beside it.
-    pGraphics->AttachControl(new SlotSwitchControl(layout.meterSwitch, layout.meterModeSlot,
-      layout.meterModeLabels, kParamMeterMode, {"GR", "+8", "+4", "OFF"}, true));
+    pGraphics->AttachControl(new KeyBankControl(KeyRects(gen::kMeterKeys), gen::kKeyPad, kParamMeterMode, 4, false,
+      keysOn, keysHover, "Meter: gain reduction, output level at +8 or +4, or off."));
+    pGraphics->AttachControl(new KeyBankControl(KeyRects(gen::kRevisionKeys), gen::kSegPad, kParamRevision, 2, false,
+      keysOn, keysHover, "Circuit revision."));
+    pGraphics->AttachControl(new KeyBankControl(KeyRects(gen::kOversamplingKeys), gen::kSegPad, kParamOversampling, 3, false,
+      keysOn, keysHover, "Saturation oversampling. Higher: less aliasing, more CPU and latency."));
+    pGraphics->AttachControl(new KeyBankControl(KeyRects(gen::kColorBoxKeys), gen::kSegPad, kParamColorBox, 2, false,
+      keysOn, keysHover, "Color box."));
 
     std::vector<std::string> presetNames;
     for (int i = 0; i < NPresets(); i++)
       presetNames.emplace_back(GetPresetName(i));
 
-    pGraphics->AttachControl(new PresetMenuControl(layout.presetBtn, std::move(presetNames),
-      [this](int idx)
-      {
-        RestorePreset(idx);
+    pGraphics->AttachControl(new DropdownControl(gen::kPreset, keysHover, "Presets", std::move(presetNames),
+      [this](int idx) { RestorePreset(idx); }, "Factory presets."), kCtrlTagPresetMenu);
+
+    auto* pScaleMenu = new DropdownControl(gen::kScaleMenu, keysHover, "Scale",
+      std::vector<std::string>(std::begin(kUiScaleLabels), std::end(kUiScaleLabels)),
+      [this](int idx) {
         if (auto* pUI = GetUI())
-        {
-          if (auto* pControl = pUI->GetControlWithTag(kCtrlTagPresetMenu))
-            static_cast<PresetMenuControl*>(pControl)->SetCurrentPreset(idx);
-        }
-      }), kCtrlTagPresetMenu);
+          pUI->Resize(PLUG_WIDTH, PLUG_HEIGHT, kUiScales[idx]);
+        SaveUiScale(UiScaleFile(), kUiScales[idx]);
+      }, "Window size. Remembered for every project.");
+    pScaleMenu->SetCurrent(NearestUiScaleIdx(pGraphics->GetDrawScale()));
+    pGraphics->AttachControl(pScaleMenu);
   };
 #endif
 }
+
+#if IPLUG_EDITOR
+std::string Ee1176::UiScaleFile()
+{
+  WDL_String dir;
+  AppSupportPath(dir);
+  return std::string(dir.Get()) + "/EON Audio/Ee1176/ui-scale.txt";
+}
+#endif
 
 void Ee1176::OnUIOpen()
 {
@@ -173,10 +162,10 @@ void Ee1176::OnUIOpen()
   if (auto* pUI = GetUI())
   {
     if (auto* pControl = pUI->GetControlWithTag(kCtrlTagRatioSwitch))
-      static_cast<eon::ds::RatioButtonControl*>(pControl)->SetAllButtonsIn(GetParam(kParamAllButtonsIn)->Bool());
+      static_cast<eon::ds::RatioKeysControl*>(pControl)->SetAllButtonsIn(GetParam(kParamAllButtonsIn)->Bool());
 
     if (auto* pControl = pUI->GetControlWithTag(kCtrlTagPresetMenu))
-      static_cast<eon::ds::PresetMenuControl*>(pControl)->SetCurrentPreset(GetCurrentPresetIdx());
+      static_cast<eon::ds::DropdownControl*>(pControl)->SetCurrent(GetCurrentPresetIdx());
   }
 }
 
@@ -305,11 +294,11 @@ void Ee1176::OnParamChange(int paramIdx)
 void Ee1176::OnParamChangeUI(int paramIdx, EParamSource /*source*/)
 {
   // 호스트가 프리셋/세션 상태를 복원하면 파라미터별로 이 함수가 불린다.
-  // 프리셋 라벨도 현재 인덱스에 맞춰 갱신한다(SetCurrentPreset은 값이 같으면 무시).
+  // 프리셋 라벨도 현재 인덱스에 맞춰 갱신한다(SetCurrent는 값이 같으면 무시).
   if (auto* pUI = GetUI())
   {
     if (auto* pControl = pUI->GetControlWithTag(kCtrlTagPresetMenu))
-      static_cast<eon::ds::PresetMenuControl*>(pControl)->SetCurrentPreset(GetCurrentPresetIdx());
+      static_cast<eon::ds::DropdownControl*>(pControl)->SetCurrent(GetCurrentPresetIdx());
   }
 
   if (paramIdx != kParamAllButtonsIn)
@@ -319,7 +308,7 @@ void Ee1176::OnParamChangeUI(int paramIdx, EParamSource /*source*/)
   if (auto* pUI = GetUI())
   {
     if (auto* pControl = pUI->GetControlWithTag(kCtrlTagRatioSwitch))
-      static_cast<eon::ds::RatioButtonControl*>(pControl)->SetAllButtonsIn(GetParam(kParamAllButtonsIn)->Bool());
+      static_cast<eon::ds::RatioKeysControl*>(pControl)->SetAllButtonsIn(GetParam(kParamAllButtonsIn)->Bool());
   }
 }
 

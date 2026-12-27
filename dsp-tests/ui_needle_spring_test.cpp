@@ -69,6 +69,22 @@ int main()
     crit.Step(1.f, 1.f / 120.f);
   Check(std::fabs(crit.position - 1.f) < 1.0e-3f, "critically damped branch settles", crit.position);
 
+  // 피크 홀드: 1.5초 유지 뒤 떨어지고, 프레임 간격과 무관하다.
+  for (const float fps : {30.f, 120.f})
+  {
+    eon::ds::PeakHold peak;
+    peak.Step(6.f, 1.f / fps);
+    const int holdSteps = static_cast<int>(std::lround(1.4f * fps));
+    for (int i = 0; i < holdSteps; ++i)
+      peak.Step(0.f, 1.f / fps);
+    Check(peak.value == 6.f, "peak held for 1.4 s", peak.value);
+    const int fallSteps = static_cast<int>(std::lround(1.2f * fps));
+    for (int i = 0; i < fallSteps; ++i)
+      peak.Step(0.f, 1.f / fps);
+    // 유지 1.5초 + 낙하 약 1.1초(tau 1초) 뒤: 6 * exp(-1.1) = 2.0
+    Check(std::fabs(peak.value - 2.0f) < 0.25f, "peak falls with a 1 s time constant", peak.value);
+  }
+
   std::printf(failures == 0 ? "PASS\n" : "FAIL (%d)\n", failures);
   return failures == 0 ? 0 : 1;
 }
