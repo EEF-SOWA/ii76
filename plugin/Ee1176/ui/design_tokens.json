@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "direction": "Own design on the 1176 control set: dark anodised chassis, machined aluminium knobs, one light from the top left.",
+  "light": [-0.55, -0.65, 0.52],
+  "color": {
+    "surface_top": [40, 42, 47],
+    "surface_bottom": [24, 25, 29],
+    "well": [20, 21, 25],
+    "toolbar": [17, 18, 21],
+    "strip": [20, 21, 25],
+    "text": [233, 229, 217],
+    "text_dim": [158, 156, 148],
+    "text_faint": [104, 103, 98],
+    "accent": [255, 176, 72],
+    "danger": [214, 72, 56],
+    "rev_a": [92, 140, 226],
+    "knob_skirt": [26, 27, 31],
+    "knob_cap": [214, 216, 220],
+    "key": [44, 46, 52],
+    "meter_face_hi": [250, 226, 172],
+    "meter_face_lo": [196, 150, 92],
+    "meter_ink": [46, 34, 24],
+    "meter_bezel": [20, 21, 24]
+  },
+  "type": {
+    "caption": 10.5,
+    "label": 11.5,
+    "body": 13.0,
+    "value": 20.0
+  },
+  "space": [4, 8, 12, 16, 24, 32],
+  "radius": [4, 8, 12],
+  "knob": {
+    "hero": 104,
+    "standard": 56,
+    "utility": 36,
+    "cap_ratio": 0.70,
+    "min_angle": -150,
+    "max_angle": 150
+  },
+  "key": {
+    "ratio": [52, 32],
+    "segment_h": 28
+  },
+  "hit_min": 32,
+  "motion": {
+    "needle_zeta": 0.80,
+    "needle_omega": 13.13,
+    "readout_hold_s": 0.8
+  },
+  "assets": {
+    "bake_scale": 2
+  }
+}

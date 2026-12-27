@@ -1665,7 +1665,14 @@ def bake_all(tokens_path=None, outdir=None):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 1 and sys.argv[1] == "bake":
+    if len(sys.argv) > 1 and sys.argv[1] == "tile":
+        # 2026-12-27 redesign: style tile from plugin/Ee1176/ui/design_tokens.json
+        import ee_render
+        print("%dx%d" % ee_render.tile(sys.argv[2] if len(sys.argv) > 2 else "style-tile.png"))
+    elif len(sys.argv) > 1 and sys.argv[1] == "mockup":
+        import ee_render
+        print("\n".join(ee_render.mockups(sys.argv[2] if len(sys.argv) > 2 else ".")))
+    elif len(sys.argv) > 1 and sys.argv[1] == "bake":
         bake_all(*sys.argv[2:])
     else:
         main()
