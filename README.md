@@ -1,5 +1,7 @@
 # ii76 (`EE-1176 mkii`)
 
+**English** | [한국어](README.ko.md)
+
 `EE-1176 mkii` is a FET limiting amplifier plug-in for macOS built with C++20
 and iPlug2 by EON Audio. It models classic 1176-style FET gain reduction,
 program-dependent two-stage release, All-Buttons-In ("British") circuit
