@@ -7,7 +7,7 @@ macOS (Universal Binary: Apple Silicon + Intel).
 
 - VST3: `~/Library/Audio/Plug-Ins/VST3/Ee1176.vst3`
 - AU: `~/Library/Audio/Plug-Ins/Components/Ee1176.component`
-- 호스트에서 "EEF LABs" 벤더 아래 "EE-1176 mkii"로 나타난다.
+- 호스트에서 "EON Audio" 벤더 아래 "EE-1176 mkii"로 나타난다.
 - 현재 빌드는 ad-hoc 서명 — 이 Mac에서는 동작하지만, 다른 Mac에 배포하려면
   Gatekeeper 우회(우클릭 → 열기) 또는 Developer ID 서명 빌드가 필요하다.
 - 주의: `/Library/Audio/Plug-Ins/VST3/Ee1176.vst3`(시스템 전역)에

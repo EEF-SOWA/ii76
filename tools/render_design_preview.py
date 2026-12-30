@@ -768,7 +768,7 @@ def main():
     cv.text(bcx, bcy - 1, 17, C["ink"], "E", bold=True)
     draw_silkscreen(cv, bcx, bd[3] - 12, 7.5, C["ink_faint"], "REV E  BLACKFACE")
     draw_silkscreen(cv, (mb[0] + mb[2]) / 2, mb[3] - 38, 9.5, (196, 210, 238), "1176 FET LIMITING AMPLIFIER")
-    draw_silkscreen(cv, (mb[0] + mb[2]) / 2, mb[3] - 22, 19, C["ink"], "EEF LABs", bold=True)
+    draw_silkscreen(cv, (mb[0] + mb[2]) / 2, mb[3] - 22, 19, C["ink"], "EON Audio", bold=True)
     draw_silkscreen(cv, md[0] + 13, (md[1] + md[3]) / 2, 7.5, C["ink_faint"], "MODERN")
     for name, lab in (("mixKnob", "MIX"), ("headroomKnob", "HEADROOM"), ("tiltKnob", "SC TILT")):
         kn = L[name]
@@ -1058,7 +1058,8 @@ def bake_plate(T, L, variant, scale, out_path):
                      ("revisionRocker", "REVISION")):
         r = L[key]
         draw_silkscreen(cv, (r[0] + r[2]) / 2, r[1] - 8, 10.0, C["ink_dim"], lab)
-    draw_silkscreen(cv, md[2] - 12, md[3] - 7, 7.5, C["ink_faint"], "EEF LABs  v1.0.0", anchor="rm")
+    draw_silkscreen(cv, md[2] - 12, md[3] - 7, 7.5, C["ink_faint"],
+                    f'{T["branding"]["manufacturer"]}  v1.0.0', anchor="rm")
 
     cv.burn()
     img = Image.fromarray(np.clip(cv.px, 0, 255).astype(np.uint8), "RGB")

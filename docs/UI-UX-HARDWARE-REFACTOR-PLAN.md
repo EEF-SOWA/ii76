@@ -116,7 +116,7 @@
 
 ### 배지와 실크스크린
 
-- `EEF LABS`, `1176 FET LIMITING AMPLIFIER`, `REV E BLACKFACE`만 인쇄한다.
+- `EON AUDIO`, `1176 FET LIMITING AMPLIFIER`, `REV E BLACKFACE`만 인쇄한다.
 - 실물 상표, 모델 인증 배지, UA 다이아몬드는 쓰지 않는다.
 
 ### 모던 스트립

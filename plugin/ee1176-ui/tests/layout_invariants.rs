@@ -191,7 +191,7 @@ fn no_forbidden_marks_are_baked() {
         );
     }
     // and the marks we are allowed to print are present
-    assert!(blob.contains("EEF LABS"));
+    assert!(blob.contains("EON AUDIO"));
     assert!(blob.contains("1176 FET LIMITING AMPLIFIER"));
 }
 

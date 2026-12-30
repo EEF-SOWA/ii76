@@ -63,7 +63,7 @@
 UAD 캡처에는 `UNIVERSAL AUDIO` 워드마크, UA 다이아몬드 로고, `1176LN` 모델
 표기가 있다. 이 프로젝트는 셋 다 쓸 수 없다.
 
-- 워드마크 → `EEF LABs`
+- 워드마크 → `EON Audio`
 - 다이아몬드 → 프로젝트 자체 `EE` 마크
 - `1176LN LIMITING AMPLIFIER` → `1176 FET LIMITING AMPLIFIER`
 

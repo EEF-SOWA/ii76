@@ -7,7 +7,7 @@
 	<key>CFBundleExecutable</key>
 	<string>EonGain</string>
 	<key>CFBundleGetInfoString</key>
-	<string>EonGain v1.0.0 Copyright 2025 Acme Inc</string>
+	<string>EonGain v1.0.0 Copyright 2026 EON Audio</string>
 	<key>CFBundleIdentifier</key>
 	<string>com.EonAudio.app.EonGain.AUv3</string>
 	<key>CFBundleInfoDictionaryVersion</key>
@@ -36,7 +36,7 @@
 					<key>manufacturer</key>
 					<string>Acme</string>
 					<key>name</key>
-					<string>EonAudio: EonGain</string>
+					<string>EON Audio: EonGain</string>
 					<key>sandboxSafe</key>
 					<true/>
 					<key>subtype</key>
