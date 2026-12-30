@@ -1,0 +1,60 @@
+$ cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+     Running unittests src/lib.rs (target/debug/deps/ee1176_ui-9e6df0d0f1f5b73f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/interaction.rs (target/debug/deps/interaction-ec43ab6961e986e6)
+
+running 8 tests
+test double_click_restores_the_default ... ok
+test clicking_a_meter_mode_lever_changes_the_mode ... ok
+test shift_click_on_a_rocker_toggles_all_buttons_in ... ok
+test clicking_a_ratio_rocker_selects_that_ratio ... ok
+test dragging_a_knob_upwards_raises_its_value ... ok
+test clicking_the_revision_rocker_switches_plate ... ok
+test every_control_survives_a_click_without_panicking ... ok
+test shift_drag_is_ten_times_finer ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s
+
+     Running tests/layout_invariants.rs (target/debug/deps/layout_invariants-c62127837ac793d4)
+
+running 9 tests
+test no_forbidden_marks_are_baked ... ok
+test all_thirteen_parameters_have_hit_regions ... ok
+test control_hit_regions_do_not_overlap ... ok
+test canvas_matches_the_reference_aspect ... ok
+test meter_geometry_is_consistent ... ok
+test texture_budget_holds_for_one_plate ... ok
+test switch_positions_match_their_slots ... ok
+test z_order_matches_the_plan ... ok
+test every_control_is_inside_the_canvas ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/needle_step.rs (target/debug/deps/needle_step-555926d3c9aba7bc)
+
+running 6 tests
+test gr_mode_puts_zero_reduction_on_the_right ... ok
+test needle_motion_is_frame_rate_independent ... ok
+test needle_fall_matches_the_rise ... ok
+test off_mode_hides_the_needle ... ok
+test needle_reaches_99_percent_in_300ms_with_small_overshoot ... ok
+test output_modes_read_the_vu_span ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ee1176_ui
+
+running 1 test
+test src/lib.rs - (line 13) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.38s
+
+
+$ cargo clippy --all-targets --features preview -- -D warnings
+    Checking ee1176-ui v0.1.0 (~/dev/ii76/plugin/ee1176-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.13s

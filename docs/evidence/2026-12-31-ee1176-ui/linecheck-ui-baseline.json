@@ -1,0 +1,247 @@
+{
+  "tool": "linecheck",
+  "version": "0.2.0",
+  "timestamp": "2026-12-31T06:31:58.304+09:00",
+  "host": {
+    "os": "Mac OSX 15.8.5",
+    "sample_rate": 48000.0,
+    "block_size": 512,
+    "endurance_seconds": 10
+  },
+  "passed": true,
+  "strict": false,
+  "failed": 0,
+  "warnings": 0,
+  "bundles": [
+    {
+      "path": "~/Library/Audio/Plug-Ins/VST3/Ee1176.vst3",
+      "binaryPath": "~/Library/Audio/Plug-Ins/VST3/Ee1176.vst3/Contents/MacOS/Ee1176",
+      "sha256": "4931d5fa74ffec1c1359eed3cd06eaaf54baa333b7d3932cf901f5d6ec110fec",
+      "name": "EE-1176 mkii",
+      "version": "1.0.0",
+      "format": "vst3",
+      "isInstrument": false,
+      "inputs": 2,
+      "outputs": 2,
+      "parameters": 13,
+      "latencySamples": 35,
+      "repeatabilityDb": -174.37436623710866,
+      "cpuMeanPct": 1.40340749999999,
+      "cpuP99Pct": 3.078125,
+      "checks": [
+        {
+          "status": "PASS",
+          "name": "load",
+          "detail": "sha256 4931d5fa74ffec1c1359eed3cd06eaaf54baa333b7d3932cf901f5d6ec110fec"
+        },
+        {
+          "status": "INFO",
+          "name": "plugin",
+          "detail": "EE-1176 mkii 1.0.0, effect, in 2 out 2, 13 parameters"
+        },
+        {
+          "status": "PASS",
+          "name": "rates and blocks",
+          "detail": "44.1/48/96 kHz x 1..4096, 0-sample and changing blocks: finite"
+        },
+        {
+          "status": "PASS",
+          "name": "makes sound",
+          "detail": "-25.6 dBFS RMS"
+        },
+        {
+          "status": "PASS",
+          "name": "latency",
+          "detail": "reported 35, impulse peak at 35 samples"
+        },
+        {
+          "status": "INFO",
+          "name": "repeatability",
+          "detail": "two instances differ by -174.4 dB"
+        },
+        {
+          "status": "PASS",
+          "name": "parameters act",
+          "detail": "changed settings move the audio by -0.5 dB"
+        },
+        {
+          "status": "PASS",
+          "name": "recall parameters",
+          "detail": "13 match after save and restore"
+        },
+        {
+          "status": "PASS",
+          "name": "recall audio",
+          "detail": "residual -179.1 dB (limit -80.0)"
+        },
+        {
+          "status": "PASS",
+          "name": "automation endurance",
+          "detail": "10 s, random blocks and parameter jumps, peak 13.9 dBFS"
+        },
+        {
+          "status": "PASS",
+          "name": "audio thread alloc",
+          "detail": "0 allocations across 100 blocks"
+        },
+        {
+          "status": "PASS",
+          "name": "cpu",
+          "detail": "48 kHz/64: mean 1.4%, p99 3.1% of the block budget"
+        },
+        {
+          "status": "PASS",
+          "name": "bypass",
+          "detail": "bypassed vs dry residual -183.2 dB (lag 48, limit -80.0)"
+        },
+        {
+          "status": "PASS",
+          "name": "buses",
+          "detail": "tested mono->mono"
+        },
+        {
+          "status": "PASS",
+          "name": "programs",
+          "detail": "tested 8/8 programs finite, restored 0"
+        },
+        {
+          "status": "PASS",
+          "name": "ui editor",
+          "detail": "1180x330 fixed"
+        },
+        {
+          "status": "PASS",
+          "name": "ui capture",
+          "detail": "2 PNGs in ~/dev/ii76/docs/evidence/2026-12-31-ee1176-ui/golden"
+        }
+      ]
+    },
+    {
+      "path": "~/Library/Audio/Plug-Ins/Components/Ee1176.component",
+      "binaryPath": "~/Library/Audio/Plug-Ins/Components/Ee1176.component/Contents/MacOS/Ee1176",
+      "sha256": "2a3a457557f41ff161a627b403601ae0cdd8d184fb60d7580f5569b80499e20b",
+      "name": "EE-1176 mkii",
+      "version": "1.0.0",
+      "format": "au",
+      "isInstrument": false,
+      "inputs": 2,
+      "outputs": 2,
+      "parameters": 13,
+      "latencySamples": 35,
+      "repeatabilityDb": -174.37436623710866,
+      "cpuMeanPct": 1.399829999999973,
+      "cpuP99Pct": 3.45625,
+      "checks": [
+        {
+          "status": "PASS",
+          "name": "load",
+          "detail": "sha256 2a3a457557f41ff161a627b403601ae0cdd8d184fb60d7580f5569b80499e20b"
+        },
+        {
+          "status": "INFO",
+          "name": "plugin",
+          "detail": "EE-1176 mkii 1.0.0, effect, in 2 out 2, 13 parameters"
+        },
+        {
+          "status": "PASS",
+          "name": "rates and blocks",
+          "detail": "44.1/48/96 kHz x 1..4096, 0-sample and changing blocks: finite"
+        },
+        {
+          "status": "PASS",
+          "name": "makes sound",
+          "detail": "-25.6 dBFS RMS"
+        },
+        {
+          "status": "PASS",
+          "name": "latency",
+          "detail": "reported 35, impulse peak at 35 samples"
+        },
+        {
+          "status": "INFO",
+          "name": "repeatability",
+          "detail": "two instances differ by -174.4 dB"
+        },
+        {
+          "status": "PASS",
+          "name": "parameters act",
+          "detail": "changed settings move the audio by -0.5 dB"
+        },
+        {
+          "status": "PASS",
+          "name": "recall parameters",
+          "detail": "13 match after save and restore"
+        },
+        {
+          "status": "PASS",
+          "name": "recall audio",
+          "detail": "residual -179.1 dB (limit -80.0)"
+        },
+        {
+          "status": "PASS",
+          "name": "automation endurance",
+          "detail": "10 s, random blocks and parameter jumps, peak 13.9 dBFS"
+        },
+        {
+          "status": "PASS",
+          "name": "audio thread alloc",
+          "detail": "0 allocations across 100 blocks"
+        },
+        {
+          "status": "PASS",
+          "name": "cpu",
+          "detail": "48 kHz/64: mean 1.4%, p99 3.5% of the block budget"
+        },
+        {
+          "status": "PASS",
+          "name": "bypass",
+          "detail": "bypassed vs dry residual -183.2 dB (lag 48, limit -80.0)"
+        },
+        {
+          "status": "PASS",
+          "name": "buses",
+          "detail": "tested mono->mono"
+        },
+        {
+          "status": "PASS",
+          "name": "programs",
+          "detail": "tested 8/8 programs finite, restored 0"
+        },
+        {
+          "status": "PASS",
+          "name": "ui editor",
+          "detail": "1180x330 fixed"
+        },
+        {
+          "status": "PASS",
+          "name": "ui capture",
+          "detail": "2 PNGs in ~/dev/ii76/docs/evidence/2026-12-31-ee1176-ui/golden"
+        }
+      ]
+    }
+  ],
+  "comparison": {
+    "checks": [
+      {
+        "status": "PASS",
+        "name": "same parameters",
+        "detail": "names and defaults match"
+      },
+      {
+        "status": "PASS",
+        "name": "same latency",
+        "detail": "35 and 35 samples"
+      },
+      {
+        "status": "PASS",
+        "name": "same audio, defaults",
+        "detail": "residual -174.4 dB (limit -80.0)"
+      },
+      {
+        "status": "PASS",
+        "name": "same audio, changed",
+        "detail": "residual -179.1 dB (limit -80.0)"
+      }
+    ]
+  }
+}
