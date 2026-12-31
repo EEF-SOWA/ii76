@@ -34,13 +34,13 @@
 					<key>factoryFunction</key>
 					<string>IPlugAUViewController_vEonGain</string>
 					<key>manufacturer</key>
-					<string>Acme</string>
+					<string>EONA</string>
 					<key>name</key>
-					<string>EonAudio: EonGain</string>
+					<string>EON Audio: EonGain</string>
 					<key>sandboxSafe</key>
 					<true/>
 					<key>subtype</key>
-					<string>Ipef</string>
+					<string>Ee76</string>
 					<key>tags</key>
 					<array>
 						<string>Effects</string>

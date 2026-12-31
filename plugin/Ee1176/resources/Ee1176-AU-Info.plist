@@ -10,7 +10,7 @@
 			<key>factoryFunction</key>
 			<string>Ee1176_Factory</string>
 			<key>manufacturer</key>
-			<string>EEFL</string>
+			<string>EONA</string>
 			<key>name</key>
 			<string>EON Audio: EE-1176 mkii</string>
 			<key>sandboxSafe</key>
@@ -32,7 +32,7 @@
 	<key>CFBundleGetInfoString</key>
 	<string>Ee1176 v1.0.0 Copyright 2026 EON Audio</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.eeflabs.audiounit.Ee1176</string>
+	<string>audio.eon.audiounit.Ee1176</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>

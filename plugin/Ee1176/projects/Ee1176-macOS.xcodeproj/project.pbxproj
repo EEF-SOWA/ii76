@@ -2764,7 +2764,7 @@
 					"$(inherited)",
 				);
 				INFOPLIST_FILE = "../resources/Ee1176-VST2-Info.plist";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.vst.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.vst.${BINARY_NAME}";
 				SKIP_INSTALL = NO;
 				WARNING_CFLAGS = "-Wno-main";
 				WRAPPER_EXTENSION = vst;
@@ -2783,7 +2783,7 @@
 					"$(inherited)",
 				);
 				INFOPLIST_FILE = "../resources/Ee1176-VST2-Info.plist";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.vst.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.vst.${BINARY_NAME}";
 				SKIP_INSTALL = NO;
 				WARNING_CFLAGS = "-Wno-main";
 				WRAPPER_EXTENSION = vst;
@@ -2802,7 +2802,7 @@
 					"$(inherited)",
 				);
 				INFOPLIST_FILE = "../resources/Ee1176-VST2-Info.plist";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.vst.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.vst.${BINARY_NAME}";
 				SKIP_INSTALL = NO;
 				WARNING_CFLAGS = "-Wno-main";
 				WRAPPER_EXTENSION = vst;
@@ -2840,7 +2840,7 @@
 				);
 				MTL_ENABLE_DEBUG_INFO = YES;
 				OTHER_LDFLAGS = "$(inherited)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.EonAudio.app.Ee1176.AUv3;
+				PRODUCT_BUNDLE_IDENTIFIER = audio.eon.app.Ee1176.AUv3;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -2880,7 +2880,7 @@
 				);
 				MTL_ENABLE_DEBUG_INFO = NO;
 				OTHER_LDFLAGS = "$(inherited)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.EonAudio.app.Ee1176.AUv3;
+				PRODUCT_BUNDLE_IDENTIFIER = audio.eon.app.Ee1176.AUv3;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -2920,7 +2920,7 @@
 				);
 				MTL_ENABLE_DEBUG_INFO = NO;
 				OTHER_LDFLAGS = "$(inherited)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.EonAudio.app.Ee1176.AUv3;
+				PRODUCT_BUNDLE_IDENTIFIER = audio.eon.app.Ee1176.AUv3;
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
 				SKIP_INSTALL = YES;
@@ -2945,7 +2945,7 @@
 					"$(inherited)",
 				);
 				OTHER_REZFLAGS = "-d ppc_$ppc -d i386_$i386 -I /System/Library/Frameworks/CoreServices.framework/Frameworks/CarbonCore.framework/Versions/A/Headers -I $CA_SDK/AudioUnits/AUPublic/AUBase";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.audiounit.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.audiounit.${BINARY_NAME}";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REZ_SEARCH_PATHS = (
 					/System/Library/Frameworks/CoreServices.framework/Frameworks/CarbonCore.framework/Versions/A/Headers,
@@ -2973,7 +2973,7 @@
 					"$(inherited)",
 				);
 				OTHER_REZFLAGS = "-d ppc_$ppc -d i386_$i386 -I /System/Library/Frameworks/CoreServices.framework/Frameworks/CarbonCore.framework/Versions/A/Headers -I $CA_SDK/AudioUnits/AUPublic/AUBase";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.audiounit.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.audiounit.${BINARY_NAME}";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REZ_SEARCH_PATHS = (
 					/System/Library/Frameworks/CoreServices.framework/Frameworks/CarbonCore.framework/Versions/A/Headers,
@@ -3001,7 +3001,7 @@
 					"$(inherited)",
 				);
 				OTHER_REZFLAGS = "-d ppc_$ppc -d i386_$i386 -I /System/Library/Frameworks/CoreServices.framework/Frameworks/CarbonCore.framework/Versions/A/Headers -I $CA_SDK/AudioUnits/AUPublic/AUBase";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.audiounit.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.audiounit.${BINARY_NAME}";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				REZ_SEARCH_PATHS = (
 					/System/Library/Frameworks/CoreServices.framework/Frameworks/CarbonCore.framework/Versions/A/Headers,
@@ -3034,7 +3034,7 @@
 					"$(APP_FRAMEWORKS)",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.app.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.app.${BINARY_NAME}";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = NO;
 				WRAPPER_EXTENSION = app;
@@ -3063,7 +3063,7 @@
 					"$(APP_FRAMEWORKS)",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.app.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.app.${BINARY_NAME}";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = NO;
 				WRAPPER_EXTENSION = app;
@@ -3092,7 +3092,7 @@
 					"$(APP_FRAMEWORKS)",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.app.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.app.${BINARY_NAME}";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = NO;
 				WRAPPER_EXTENSION = app;
@@ -3146,7 +3146,7 @@
 					"$(EXTRA_LNK_FLAGS)",
 					"$(ALL_FRAMEWORKS)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.EonAudio.app.Ee1176.AUv3Framework;
+				PRODUCT_BUNDLE_IDENTIFIER = audio.eon.app.Ee1176.AUv3Framework;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
@@ -3206,7 +3206,7 @@
 					"$(EXTRA_LNK_FLAGS)",
 					"$(ALL_FRAMEWORKS)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.EonAudio.app.Ee1176.AUv3Framework;
+				PRODUCT_BUNDLE_IDENTIFIER = audio.eon.app.Ee1176.AUv3Framework;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
@@ -3266,7 +3266,7 @@
 					"$(EXTRA_LNK_FLAGS)",
 					"$(ALL_FRAMEWORKS)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.EonAudio.app.Ee1176.AUv3Framework;
+				PRODUCT_BUNDLE_IDENTIFIER = audio.eon.app.Ee1176.AUv3Framework;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SDKROOT = macosx;
@@ -3320,7 +3320,7 @@
 					"$(VST3_SDK)",
 				);
 				INFOPLIST_FILE = "../resources/Ee1176-VST3-Info.plist";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.vst3.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.vst3.${BINARY_NAME}";
 				SKIP_INSTALL = NO;
 				WRAPPER_EXTENSION = vst3;
 			};
@@ -3342,7 +3342,7 @@
 					"$(VST3_SDK)",
 				);
 				INFOPLIST_FILE = "../resources/Ee1176-VST3-Info.plist";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.vst3.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.vst3.${BINARY_NAME}";
 				SKIP_INSTALL = NO;
 				WRAPPER_EXTENSION = vst3;
 			};
@@ -3364,7 +3364,7 @@
 					"$(VST3_SDK)",
 				);
 				INFOPLIST_FILE = "../resources/Ee1176-VST3-Info.plist";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.vst3.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.vst3.${BINARY_NAME}";
 				SKIP_INSTALL = NO;
 				WRAPPER_EXTENSION = vst3;
 			};
@@ -3418,7 +3418,7 @@
 					"$(AAX_SDK)/Libs/Debug",
 				);
 				MACOSX_DEPLOYMENT_TARGET = "$(DEPLOYMENT_TARGET)";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.aax.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.aax.${BINARY_NAME}";
 				SDKROOT = "$(BASE_SDK_MAC)";
 				SKIP_INSTALL = NO;
 				SYMROOT = "../build-mac";
@@ -3489,7 +3489,7 @@
 					"-Xlinker",
 					1500,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.aax.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.aax.${BINARY_NAME}";
 				SDKROOT = "$(BASE_SDK_MAC)";
 				SKIP_INSTALL = NO;
 				SYMROOT = "../build-mac";
@@ -3560,7 +3560,7 @@
 					"-Xlinker",
 					1500,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.aax.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.aax.${BINARY_NAME}";
 				SDKROOT = "$(BASE_SDK_MAC)";
 				SKIP_INSTALL = NO;
 				SYMROOT = "../build-mac";
@@ -3594,7 +3594,7 @@
 					"$(APP_FRAMEWORKS)",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.app.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.app.${BINARY_NAME}";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = NO;
 				WRAPPER_EXTENSION = app;
@@ -3622,7 +3622,7 @@
 					"$(APP_FRAMEWORKS)",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.app.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.app.${BINARY_NAME}";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = NO;
 				WRAPPER_EXTENSION = app;
@@ -3650,7 +3650,7 @@
 					"$(APP_FRAMEWORKS)",
 					"$(inherited)",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.app.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.app.${BINARY_NAME}";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = NO;
 				WRAPPER_EXTENSION = app;
@@ -3674,7 +3674,7 @@
 					"$(IPLUG_INC_PATHS)",
 				);
 				INFOPLIST_FILE = "../resources/Ee1176-CLAP-Info.plist";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.clap.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.clap.${BINARY_NAME}";
 				SKIP_INSTALL = NO;
 				WARNING_CFLAGS = "-Wno-main";
 				WRAPPER_EXTENSION = clap;
@@ -3698,7 +3698,7 @@
 					"$(IPLUG_INC_PATHS)",
 				);
 				INFOPLIST_FILE = "../resources/Ee1176-CLAP-Info.plist";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.clap.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.clap.${BINARY_NAME}";
 				SKIP_INSTALL = NO;
 				WARNING_CFLAGS = "-Wno-main";
 				WRAPPER_EXTENSION = clap;
@@ -3722,7 +3722,7 @@
 					"$(IPLUG_INC_PATHS)",
 				);
 				INFOPLIST_FILE = "../resources/Ee1176-CLAP-Info.plist";
-				PRODUCT_BUNDLE_IDENTIFIER = "com.EonAudio.clap.${BINARY_NAME}";
+				PRODUCT_BUNDLE_IDENTIFIER = "audio.eon.clap.${BINARY_NAME}";
 				SKIP_INSTALL = NO;
 				WARNING_CFLAGS = "-Wno-main";
 				WRAPPER_EXTENSION = clap;

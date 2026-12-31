@@ -210,8 +210,8 @@ BEGIN
             VALUE "FileDescription", "EonGain"
             VALUE "InternalName", "EonGain"
             VALUE "ProductName", "EonGain"
-            VALUE "CompanyName", "EonAudio"
-            VALUE "LegalCopyright", "Copyright 2020 Acme Inc"
+            VALUE "CompanyName", "EON Audio"
+            VALUE "LegalCopyright", "Copyright 2026 EON Audio"
             VALUE "LegalTrademarks", "VST is a trademark of Steinberg Media Technologies GmbH, Audio Unit is a trademark of Apple, Inc."
         END
     END

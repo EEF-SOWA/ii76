@@ -7,9 +7,9 @@
 	<key>CFBundleExecutable</key>
 	<string>EonGain</string>
 	<key>CFBundleGetInfoString</key>
-	<string>EonGain v1.0.0 Copyright 2025 Acme Inc</string>
+	<string>EonGain v1.0.0 Copyright 2026 EON Audio</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.EonAudio.vst3.EonGain</string>
+	<string>audio.eon.vst3.EonGain</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
@@ -19,7 +19,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>1.0.0</string>
 	<key>CFBundleSignature</key>
-	<string>Ipef</string>
+	<string>Ee76</string>
 	<key>CFBundleVersion</key>
 	<string>1.0.0</string>
 	<key>CSResourcesFileMapped</key>
