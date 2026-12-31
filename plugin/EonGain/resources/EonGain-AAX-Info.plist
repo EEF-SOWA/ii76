@@ -9,7 +9,7 @@
 	<key>CFBundleGetInfoString</key>
 	<string>EonGain v1.0.0 Copyright 2026 EON Audio</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.EonAudio.aax.EonGain</string>
+	<string>audio.eon.aax.EonGain</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>

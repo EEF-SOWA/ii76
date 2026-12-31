@@ -3,15 +3,15 @@
 #define PLUG_VERSION_HEX 0x00010000
 #define PLUG_VERSION_STR "1.0.0"
 #define PLUG_UNIQUE_ID 'Ee76'
-#define PLUG_MFR_ID 'EEFL'
+#define PLUG_MFR_ID 'EONA'
 #define PLUG_URL_STR "https://example.com"
 #define PLUG_EMAIL_STR "contact@example.com"
 #define PLUG_COPYRIGHT_STR "Copyright 2026 EON Audio"
 #define PLUG_CLASS_NAME EonGain
 
 #define BUNDLE_NAME "EonGain"
-#define BUNDLE_MFR "eeflabs"
-#define BUNDLE_DOMAIN "com"
+#define BUNDLE_MFR "eon"
+#define BUNDLE_DOMAIN "audio"
 
 #define SHARED_RESOURCES_SUBPATH "EonGain"
 
